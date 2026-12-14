@@ -1,0 +1,22 @@
+// Icone SVG disegnate a mano (nessuna libreria esterna).
+// Usano "currentColor", quindi prendono il colore del testo che le contiene.
+
+const svg = (contenuto) => `<svg viewBox="0 0 24 24" aria-hidden="true">${contenuto}</svg>`;
+
+export const icone = {
+  calendario: svg('<rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M3 10h18M8 3v4M16 3v4"/>'),
+  cuore: svg('<path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.2a4.3 4.3 0 0 1 7.5 2.6C19.5 15.4 12 20 12 20z"/>'),
+  medaglia: svg('<path d="M7 2.5L10.2 9M17 2.5L13.8 9"/><circle cx="12" cy="15" r="6"/><path d="M12 12.5v5"/>'),
+  grafico: svg('<path d="M4 20.5h16M7 17v-5M12 17V6M17 17V9"/>'),
+  ingranaggio: svg('<circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="6.5"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/>'),
+};
+
+/** Riquadro "stato vuoto" usato dalle schede quando non ci sono ancora gare. */
+export function statoVuoto(icona, titolo, testo) {
+  return `
+    <section class="vuoto">
+      ${icona}
+      <h2>${titolo}</h2>
+      <p>${testo}</p>
+    </section>`;
+}

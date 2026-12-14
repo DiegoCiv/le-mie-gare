@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <!-- Icona provvisoria: pettorale con la lettera G -->
+  <rect width="100" height="100" rx="22" fill="#E8552D"/>
+  <rect x="19" y="27" width="62" height="50" rx="6" fill="#fff"/>
+  <g fill="#E8552D">
+    <circle cx="25" cy="33" r="2.2"/><circle cx="75" cy="33" r="2.2"/>
+    <circle cx="25" cy="71" r="2.2"/><circle cx="75" cy="71" r="2.2"/>
+  </g>
+  <path d="M58.84 42.47A13.75 13.75 0 1 0 63.75 53" fill="none" stroke="#1F2328" stroke-width="5.5"/>
+  <rect x="50.5" y="50.25" width="16.5" height="5.5" fill="#1F2328"/>
+</svg>

@@ -1,0 +1,100 @@
+// Service worker di "Le mie gare".
+// Tiene in cache tutti i file dell'app così funziona anche offline (modalità aereo).
+//
+// IMPORTANTE: a ogni modifica di un file dell'app incrementa VERSIONE
+// (gare-v1 → gare-v2 → ...). È così che l'iPhone capisce che c'è un aggiornamento.
+
+const VERSIONE = 'gare-v2';
+
+// Elenco esplicito dei file da precaricare (percorsi relativi a questo file).
+const FILE_APP = [
+  './',
+  './index.html',
+  './manifest.webmanifest',
+  './css/style.css',
+  './js/app.js',
+  './js/pwa.js',
+  './js/icone.js',
+  './js/views/in-programma.js',
+  './js/views/medagliere.js',
+  './js/views/statistiche.js',
+  './js/views/impostazioni.js',
+  './icons/icon.svg',
+  './icons/icon-192.png',
+  './icons/icon-512.png',
+  './icons/icon-maskable-512.png',
+  './icons/apple-touch-icon.png',
+];
+
+// Sul PC (Live Server, localhost) preferiamo la rete: così vedi subito le modifiche
+// senza dover cambiare VERSIONE ogni volta. Se la rete manca, si usa la cache.
+const IN_SVILUPPO = ['localhost', '127.0.0.1'].includes(self.location.hostname);
+
+// ---------- Installazione: scarica e salva tutti i file ----------
+self.addEventListener('install', (evento) => {
+  evento.waitUntil(
+    caches.open(VERSIONE).then((cache) =>
+      // cache: 'reload' evita di salvare copie vecchie dalla cache HTTP del browser
+      cache.addAll(FILE_APP.map((url) => new Request(url, { cache: 'reload' })))
+    )
+  );
+  // Niente skipWaiting automatico: aspettiamo che l'utente tocchi "aggiorna".
+});
+
+// ---------- Attivazione: elimina le cache delle versioni vecchie ----------
+self.addEventListener('activate', (evento) => {
+  evento.waitUntil(
+    (async () => {
+      const nomi = await caches.keys();
+      await Promise.all(
+        nomi
+          .filter((nome) => nome.startsWith('gare-') && nome !== VERSIONE)
+          .map((nome) => caches.delete(nome))
+      );
+      await self.clients.claim();
+    })()
+  );
+});
+
+// ---------- Messaggi dall'app ----------
+self.addEventListener('message', (evento) => {
+  const tipo = evento.data?.tipo;
+  if (tipo === 'AGGIORNA') {
+    // L'utente ha toccato "Nuova versione disponibile"
+    self.skipWaiting();
+  } else if (tipo === 'VERSIONE') {
+    evento.ports[0]?.postMessage(VERSIONE);
+  }
+});
+
+// ---------- Richieste: prima la cache, poi la rete ----------
+self.addEventListener('fetch', (evento) => {
+  const richiesta = evento.request;
+  if (richiesta.method !== 'GET') return;
+
+  const url = new URL(richiesta.url);
+  if (url.origin !== self.location.origin) return; // risorse esterne: non le gestiamo
+
+  evento.respondWith(IN_SVILUPPO ? primaLaRete(richiesta) : primaLaCache(richiesta));
+});
+
+async function primaLaCache(richiesta) {
+  const cache = await caches.open(VERSIONE);
+  const trovata = await cache.match(richiesta, { ignoreSearch: true });
+  if (trovata) return trovata;
+
+  // Apertura dell'app (navigazione) non trovata in cache: restituiamo la pagina principale
+  if (richiesta.mode === 'navigate') {
+    const pagina = await cache.match('./index.html');
+    if (pagina) return pagina;
+  }
+  return fetch(richiesta);
+}
+
+async function primaLaRete(richiesta) {
+  try {
+    return await fetch(richiesta, { cache: 'no-store' });
+  } catch {
+    return primaLaCache(richiesta);
+  }
+}

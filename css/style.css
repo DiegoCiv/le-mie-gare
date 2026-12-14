@@ -1,0 +1,443 @@
+/* ==========================================================
+   Le mie gare – stile
+   Mobile first, pensato per iPhone. Tema chiaro/scuro automatico.
+   ========================================================== */
+
+/* ---------- Colori e misure (tema chiaro) ---------- */
+:root {
+  color-scheme: light dark;
+
+  --sfondo: #f2f2f7;
+  --superficie: #ffffff;
+  --testo: #1c1c1e;
+  --testo-secondario: #6c6c70;
+  --bordo: rgba(60, 60, 67, 0.18);
+  --barra: rgba(249, 249, 249, 0.92);
+
+  --accento: #c2410c;          /* arancio "pettorale" */
+  --accento-testo: #ffffff;
+  --accento-tenue: rgba(194, 65, 12, 0.12);
+
+  --altezza-schede: 50px;      /* barra in basso, senza l'area sicura */
+  --raggio: 14px;
+  --ombra: 0 1px 2px rgba(0, 0, 0, 0.06), 0 4px 14px rgba(0, 0, 0, 0.06);
+
+  /* aree sicure (notch e barra Home) */
+  --sicura-alto: env(safe-area-inset-top, 0px);
+  --sicura-basso: env(safe-area-inset-bottom, 0px);
+  --sicura-sx: env(safe-area-inset-left, 0px);
+  --sicura-dx: env(safe-area-inset-right, 0px);
+}
+
+/* ---------- Tema scuro ---------- */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --sfondo: #000000;
+    --superficie: #1c1c1e;
+    --testo: #f2f2f7;
+    --testo-secondario: #98989f;
+    --bordo: rgba(84, 84, 88, 0.6);
+    --barra: rgba(22, 22, 24, 0.92);
+
+    --accento: #ff8a50;
+    --accento-testo: #1c1c1e;
+    --accento-tenue: rgba(255, 138, 80, 0.16);
+
+    --ombra: none;
+  }
+}
+
+/* ---------- Base ---------- */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  min-height: 100dvh;
+  background: var(--sfondo);
+  color: var(--testo);
+  font-family: -apple-system, system-ui, "Segoe UI", Roboto, sans-serif;
+  font-size: 17px;
+  line-height: 1.4;
+}
+
+h1, h2, h3, p {
+  margin: 0;
+}
+
+a {
+  color: var(--accento);
+}
+
+/* Testo minimo 16 px negli input: evita lo zoom automatico di Safari */
+input,
+select,
+textarea,
+button {
+  font: inherit;
+  color: inherit;
+}
+
+input,
+select,
+textarea {
+  font-size: max(16px, 1rem);
+}
+
+:focus-visible {
+  outline: 3px solid var(--accento);
+  outline-offset: 2px;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* ---------- Testata in alto ---------- */
+.testata {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-height: calc(56px + var(--sicura-alto));
+  padding: var(--sicura-alto) calc(8px + var(--sicura-dx)) 0 calc(16px + var(--sicura-sx));
+  background: var(--barra);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  backdrop-filter: saturate(180%) blur(20px);
+  border-bottom: 0.5px solid var(--bordo);
+}
+
+.testata h1 {
+  flex: 1;
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Quando c'è "Indietro" il titolo si stringe un po' */
+.testata-indietro:not([hidden]) + h1 {
+  font-size: 20px;
+}
+
+/* Nelle schede principali la testata non ha titolo: resta solo l'ingranaggio a destra,
+   senza barra né bordo, e scorre via con la pagina. */
+.in-scheda .testata {
+  position: static;
+  justify-content: flex-end;
+  min-height: calc(48px + var(--sicura-alto));
+  background: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  border-bottom: 0;
+}
+
+.in-scheda main {
+  padding-top: 0;
+}
+
+/* Testo nascosto alla vista ma letto dai lettori di schermo (VoiceOver) */
+.solo-lettori {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.pulsante-icona {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 6px;
+  border: 0;
+  border-radius: 12px;
+  background: none;
+  color: var(--accento);
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.pulsante-icona svg {
+  width: 26px;
+  height: 26px;
+}
+
+.testata-indietro {
+  margin-left: -10px;
+  padding-right: 8px;
+}
+
+.pulsante-icona:active {
+  background: var(--accento-tenue);
+}
+
+/* ---------- Contenuto ---------- */
+main {
+  padding: 16px calc(16px + var(--sicura-dx)) calc(var(--altezza-schede) + var(--sicura-basso) + 96px) calc(16px + var(--sicura-sx));
+  outline: none;
+}
+
+/* Stato vuoto delle schede */
+.vuoto {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 10px;
+  max-width: 340px;
+  margin: 12vh auto 0;
+  color: var(--testo-secondario);
+}
+
+.vuoto svg {
+  width: 56px;
+  height: 56px;
+  color: var(--accento);
+  stroke-width: 1.4;
+  margin-bottom: 4px;
+}
+
+.vuoto h2 {
+  color: var(--testo);
+  font-size: 20px;
+  font-weight: 600;
+}
+
+.vuoto p {
+  font-size: 15px;
+}
+
+/* Sezioni di una scheda (es. "In calendario" e "Mi piacciono") */
+.sezione-titolo {
+  margin: 0 4px 10px;
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.separatore {
+  height: 0;
+  margin: 28px 4px;
+  border: 0;
+  border-top: 1px solid var(--bordo);
+}
+
+.vuoto-sezione {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px;
+  border-radius: var(--raggio);
+  background: var(--superficie);
+  box-shadow: var(--ombra);
+  color: var(--testo-secondario);
+  font-size: 15px;
+}
+
+.vuoto-sezione svg {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  color: var(--accento);
+  stroke-width: 1.5;
+}
+
+/* Riquadri a gruppo, stile impostazioni iOS */
+.gruppo {
+  background: var(--superficie);
+  border-radius: var(--raggio);
+  box-shadow: var(--ombra);
+  overflow: hidden;
+  margin-bottom: 24px;
+}
+
+.gruppo-titolo {
+  margin: 0 16px 6px;
+  font-size: 13px;
+  font-weight: 400;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--testo-secondario);
+}
+
+.riga {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 44px;
+  padding: 11px 16px;
+}
+
+.riga + .riga {
+  border-top: 0.5px solid var(--bordo);
+}
+
+.riga-valore {
+  color: var(--testo-secondario);
+  text-align: right;
+}
+
+.nota {
+  margin: 0 16px;
+  font-size: 13px;
+  color: var(--testo-secondario);
+}
+
+/* ---------- Pulsante "+" fluttuante ---------- */
+.pulsante-aggiungi {
+  position: fixed;
+  z-index: 20;
+  right: calc(16px + var(--sicura-dx));
+  bottom: calc(var(--altezza-schede) + var(--sicura-basso) + 16px);
+  width: 58px;
+  height: 58px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 50%;
+  background: var(--accento);
+  color: var(--accento-testo);
+  box-shadow: 0 6px 18px rgba(194, 65, 12, 0.35);
+  cursor: pointer;
+}
+
+.pulsante-aggiungi svg {
+  width: 28px;
+  height: 28px;
+  stroke-width: 2.4;
+}
+
+.pulsante-aggiungi:active {
+  transform: scale(0.94);
+}
+
+/* ---------- Barra delle schede in basso ---------- */
+.schede {
+  position: fixed;
+  z-index: 30;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  padding: 0 var(--sicura-dx) var(--sicura-basso) var(--sicura-sx);
+  background: var(--barra);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  backdrop-filter: saturate(180%) blur(20px);
+  border-top: 0.5px solid var(--bordo);
+}
+
+.schede a {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-height: var(--altezza-schede);
+  padding: 4px 2px;
+  color: var(--testo-secondario);
+  text-decoration: none;
+  font-size: 11px;
+  font-weight: 500;
+}
+
+.schede svg {
+  width: 26px;
+  height: 26px;
+}
+
+.schede a[aria-current="page"] {
+  color: var(--accento);
+}
+
+.schede a[aria-current="page"] svg {
+  stroke-width: 2.2;
+}
+
+/* ---------- Avviso "Nuova versione disponibile" ---------- */
+.avviso-aggiornamento {
+  position: fixed;
+  z-index: 40;
+  left: 50%;
+  top: calc(var(--sicura-alto) + 8px);
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: calc(100% - 32px);
+  min-height: 44px;
+  padding: 10px 18px;
+  border: 0;
+  border-radius: 22px;
+  background: var(--testo);
+  color: var(--sfondo);
+  font-size: 15px;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
+  cursor: pointer;
+}
+
+/* ---------- Toast (messaggi brevi) ---------- */
+.toast {
+  position: fixed;
+  z-index: 40;
+  left: 50%;
+  bottom: calc(var(--altezza-schede) + var(--sicura-basso) + 88px);
+  transform: translate(-50%, 8px);
+  max-width: calc(100% - 32px);
+  padding: 10px 16px;
+  border-radius: 12px;
+  background: var(--testo);
+  color: var(--sfondo);
+  font-size: 15px;
+  text-align: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s, transform 0.2s;
+}
+
+.toast.visibile {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+.avviso-noscript {
+  padding: 16px;
+  text-align: center;
+}
+
+/* ---------- Meno animazioni se richiesto dal sistema ---------- */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}

@@ -1,0 +1,325 @@
+# Specifiche – Web app "Le mie gare" (PWA per iPhone)
+
+Versione 1.0 · dicembre 2026 · uso personale (un solo utente)
+
+## 1. Obiettivo
+
+Una web app installabile sulla schermata Home dell'iPhone (PWA) per tenere traccia delle gare podistiche:
+
+- **In programma**: sopra le gare **in calendario** (quelle che correrò davvero), con lo stato di iscrizione e pagamento sempre in vista; sotto le gare che **mi piacciono**, trovate su garepodistiche.com, podistiche.it, social, passaparola.
+- **Medagliere**: le gare disputate, mostrate come una bacheca di medaglie, con risultati, foto della medaglia e note.
+- **Statistiche**: record personali per distanza, km totali, gare per anno.
+
+L'utente è un podista tesserato FIDAL con una ASD campana. Corre soprattutto in Campania, a volte fuori regione. Spesso si iscrive tramite la società: prima viene prenotato, poi deve pagare per completare l'iscrizione.
+
+## 2. Vincoli tecnici (decisi)
+
+| Tema | Decisione |
+|---|---|
+| Tipo di app | PWA (HTML + CSS + JavaScript), niente app nativa |
+| Framework | Nessuno: JavaScript "vanilla" con moduli ES. Nessun passaggio di build (niente npm, bundler, TypeScript) |
+| Dati | Solo sul telefono, in IndexedDB. Nessun server, nessun account, nessun cloud |
+| Offline | Funziona completamente offline grazie a un service worker |
+| Hosting | GitHub Pages (gratis), sotto un sottopercorso tipo `https://utente.github.io/le-mie-gare/` |
+| Dati esterni | Nessuno scraping nella v1. Inserimento manuale con link alla pagina della gara |
+| Notifiche | Niente notifiche push. Avvisi visivi dentro l'app (vedi §7) |
+| Lingua | Interfaccia solo in italiano. Date in formato italiano (es. "dom 15 mar 2026"), fuso Europe/Rome |
+| Dispositivo principale | iPhone con Safari, app aggiunta alla Home. Deve funzionare anche su browser desktop per i test |
+
+## 3. Modello dati
+
+Due archivi (object store) in IndexedDB, database `le-mie-gare`, versione 1.
+
+### 3.1 `gare`
+
+```js
+{
+  id: "g_1733932800000_ab12",      // stringa univoca generata al momento della creazione
+  nome: "Napoli City Half Marathon",
+  data: "2027-02-28",              // stringa YYYY-MM-DD (MAI oggetti Date salvati, evita problemi di fuso)
+  ora: "09:00",                    // stringa HH:MM, opzionale
+  citta: "Napoli",
+  provincia: "NA",                 // opzionale
+  luogoRitrovo: "Via Caracciolo",  // opzionale
+
+  distanzaKm: 21.097,              // numero, obbligatorio: distanza UFFICIALE, come la annuncia l'organizzatore
+  distanzaMisurata: null,          // numero, opzionale: distanza reale (GPS o percorso misurato), es. 9.9
+  distanzaStandard: "mezza",       // "5k" | "10k" | "15k" | "mezza" | "30k" | "maratona" | "altra"
+  tipo: "strada",                  // "strada" | "trail" | "pista" | "cross" | "montagna" | "altro"
+  competitiva: true,               // true = competitiva FIDAL, false = non competitiva/ludico-motoria
+
+  link: "https://...",             // pagina della gara (garepodistiche, sito ufficiale, ecc.)
+  organizzatore: "",               // opzionale
+
+  stato: "in_programma",           // "mi_piace" | "in_programma" | "disputata" | "non_partecipato"
+
+  iscrizione: {
+    stato: "prenotato",            // "non_iscritto" | "prenotato" | "iscritto"
+                                   // prenotato = prenotato tramite società, iscrizione non ancora completata
+    pagato: false,
+    modalita: "societa",           // "societa" | "singolo"
+    scadenza: "2027-02-20",        // YYYY-MM-DD, data limite iscrizioni, opzionale
+    prezzo: 20,                    // numero in euro, prezzo attuale, opzionale
+    notaPrezzo: "sale a 25 € dal 1/2", // testo libero sui cambi di prezzo
+    limiteIscritti: 3000,          // numero, modificabile in ogni momento, opzionale
+    pettorale: "",                 // testo, opzionale
+    dataPagamento: null            // YYYY-MM-DD quando segno "pagato"
+  },
+
+  risultato: {                     // compilato solo per le gare disputate
+    tempoSecondi: 5730,            // tempo ufficiale (real time se disponibile)
+    posizioneAssoluta: 412,
+    totaleArrivati: 2800,
+    categoria: "SM40",
+    posizioneCategoria: 35,
+    totaleCategoria: 260,
+    note: ""
+  },
+
+  allegati: ["a_..."],             // id degli allegati (vedi 3.2), in ordine
+  fotoMedagliaId: null,            // id di un allegato di tipo "medaglia"
+  note: "",                        // note libere sulla gara
+  daCompletare: false,             // true per le gare importate con dati ancora da verificare
+  creatoIl: "2026-12-11T16:40:00Z",
+  aggiornatoIl: "2026-12-11T16:40:00Z"
+}
+```
+
+Indici: `data`, `stato`.
+
+**Archivi del database** (deciso): un solo database `le-mie-gare`, versione 1, con tre store:
+- `gare` (chiave `id`, indici `data` e `stato`);
+- `allegati` (chiave `id`, indice `garaId`): file e miniatura stanno nello stesso record come `Blob` (IndexedDB non carica il file in memoria finché non lo si apre);
+- `impostazioni` (chiave = nome dell'impostazione).
+L'elenco delle gare non legge mai gli allegati: le miniature si caricano solo quando servono. L'eliminazione di una gara e dei suoi allegati avviene in un'unica transazione.
+
+**Passo** (min/km): non si salva, si calcola sempre da `tempoSecondi / distanza`, dove distanza = `distanzaMisurata` se presente, altrimenti `distanzaKm`. Si mostra come `4'32"/km`.
+
+**Distanza: arrotondata fuori, precisa nel dettaglio** (deciso con l'utente, dic 2026). Come fanno tutti i siti di gare, la distanza si arrotonda: una gara annunciata come 10 km può misurarne 9,9, ma resta "la 10 km".
+- **Elenchi, schede, statistiche, avvisi**: distanza arrotondata. Se c'è una distanza standard si usa la sua etichetta ("5 km", "10 km", "Mezza", "Maratona"); altrimenti i km ufficiali arrotondati all'intero ("11 km").
+- **Dettaglio gara**: il dato preciso, se presente: "10 km · ufficiale 10 km, misurata 9,90 km".
+- Nel modulo: campo "Distanza (km)" obbligatorio e campo facoltativo "Distanza misurata (km)" con la spiegazione "se diversa da quella ufficiale".
+
+**Distanza standard**: quando l'utente inserisce i km ufficiali, l'app propone in automatico la distanza standard (tra 4,8 e 5,3 → 5k; tra 9,5 e 10,5 → 10k; tra 14,5 e 15,5 → 15k; tra 20,8 e 21,5 → mezza; tra 29,5 e 30,5 → 30k; tra 41,8 e 42,6 → maratona; altrimenti "altra"), ma l'utente può cambiarla dal menu. I record si basano su `distanzaStandard`, così una "10 km" misurata 9,9 conta comunque come 10k. Le gare "altra" hanno record raggruppati per km ufficiali arrotondati (es. "11 km").
+
+### 3.2 `allegati`
+
+```js
+{
+  id: "a_1733932800000_cd34",
+  garaId: "g_...",
+  tipo: "regolamento",             // "regolamento" | "locandina" | "medaglia" | "foto" | "altro"
+  nome: "regolamento-2027.pdf",
+  mime: "application/pdf",         // pdf, image/jpeg, image/png, image/heic se possibile
+  blob: Blob,                      // il file vero e proprio
+  dimensione: 523000,              // byte
+  creatoIl: "..."
+}
+```
+
+- Le **foto** vengono ridimensionate prima del salvataggio (lato lungo max 1600 px, JPEG qualità 0,8) con un canvas, per non riempire la memoria. Generare anche una miniatura (lato lungo 300 px) da usare negli elenchi, salvata in un campo `miniatura: Blob`.
+- I **PDF** si salvano così come sono. Avvisare se un file supera 10 MB.
+- Se si elimina una gara, si eliminano anche i suoi allegati.
+
+### 3.3 Impostazioni
+
+Store `impostazioni` in IndexedDB (chiave → valore), **non** `localStorage`: così tutti i dati stanno in un unico posto, finiscono tutti nel backup e iOS li tratta allo stesso modo. Contiene:
+- `ultimoBackup`: data dell'ultimo backup esportato
+- `societa`: nome della propria ASD (testo libero, per riferimento)
+
+## 4. Navigazione e schermate
+
+Barra di navigazione in basso, stile iOS, con 3 schede (decise con l'utente, dic 2026):
+
+1. **In programma** (scheda iniziale all'apertura): sezione "In calendario" sopra, "Mi piacciono" sotto
+2. **Medagliere**
+3. **Statistiche**
+
+Nelle schede principali **nessun titolo in alto**: solo l'icona ingranaggio a destra per **Impostazioni e backup**. Il titolo compare solo nelle schermate con "Indietro" (impostazioni, dettaglio gara). Pulsante "+" fluttuante per aggiungere una gara: in "In programma" il modulo chiede se è "In calendario" o "Mi piace" (default "Mi piace"); nel Medagliere nasce come disputata.
+
+### 4.1 In programma
+
+In cima, il **riquadro avvisi** (vedi §7). Poi due sezioni separate da una linea: **In calendario** (§4.1) e **Mi piacciono** (§4.2). Le gare in calendario saranno poche alla volta, quindi stanno sopra e sempre in vista.
+
+**In calendario**: le gare con `stato = "in_programma"`, ordinate per data crescente. Ogni scheda gara mostra:
+
+- data (giorno della settimana + giorno + mese) e "tra X giorni"
+- nome, città, distanza
+- due "pillole" di stato ben leggibili:
+  - **Iscrizione**: "Non iscritto" / "Prenotato" / "Iscritto"
+  - **Pagamento**: "Da pagare" / "Pagato"
+- se non pagato e c'è una scadenza: indicatore colorato della scadenza (vedi §7.1) con testo, es. "Scade tra 3 giorni"
+- prezzo, se presente
+
+Azioni rapide da ogni scheda (con swipe o menu "…"), senza aprire il dettaglio:
+- "Segna come pagato" (imposta `pagato = true`, `dataPagamento = oggi`, e se lo stato era "prenotato" lo porta a "iscritto")
+- "Segna come iscritto"
+
+Le gare in programma con data passata vanno mostrate in una sezione separata in fondo, "Da archiviare", con il pulsante **"Com'è andata?"** che apre il modulo risultato (§5.3) oppure "Non ho partecipato".
+
+### 4.2 Mi piacciono (sezione sotto "In calendario")
+
+Elenco delle gare con `stato = "mi_piace"`, ordinate per data. Le gare passate si nascondono (con un interruttore "mostra passate"). Sistema volutamente semplice: niente valutazioni o punteggi, una gara o ti piace o no.
+
+- Filtri semplici sopra l'elenco: "Tutte / Questo mese / Prossimi 3 mesi" e filtro per distanza standard.
+- Ogni scheda: data, nome, città, distanza, scadenza iscrizioni se presente.
+- Azione rapida principale: **"In calendario"** → sposta la gara sopra (`stato = "in_programma"`, `iscrizione.stato = "non_iscritto"`). Azione secondaria: "Non mi interessa più" (elimina, con conferma).
+- In fondo alla scheda, due link esterni comodi: "Cerca su garepodistiche.com" e "Cerca su podistiche.it" (aprono i siti nel browser; nessun dato viene letto da lì). Restano nella v1 perché costano zero; quando ci sarà l'importazione automatica (§12) verranno sostituiti dal calendario dentro l'app.
+
+### 4.3 Medagliere
+
+Deve essere la zona "bella" dell'app: una bacheca di medaglie, viva e da sfogliare. Gare con `stato = "disputata"`, dalla più recente.
+
+- Raggruppate per anno, con intestazione "2026 · 2 gare · 21 km".
+- Ogni gara è una **medaglia**: la foto della medaglia ritagliata a cerchio; se manca la foto, una medaglia disegnata con la distanza scritta sopra ("10K"). Sotto: nome breve e data.
+- **Tocco sulla medaglia**: la medaglia si gira (animazione 3D, rispettando "riduci movimento") e sul retro mostra tempo, passo, posizione e il pulsante "Dettaglio gara" (§4.4).
+- Record personale: nastrino "PB" sulla medaglia. Gare con `daCompletare = true`: piccolo segno "Dati da completare".
+- Le gare `non_partecipato` non sono nel medagliere: si vedono con un filtro "Non partecipate" in fondo.
+
+### 4.4 Dettaglio gara
+
+Si apre toccando una scheda. Mostra tutti i dati raggruppati:
+
+1. **Gara**: nome, data e ora, luogo, distanza, tipo, competitiva sì/no, link (pulsante "Apri pagina gara"), organizzatore.
+2. **Iscrizione** (nascosta per le gare che mi piacciono se vuota): stato, pagato, modalità (società/singolo), scadenza, prezzo + nota prezzo, limite iscritti, pettorale.
+3. **Risultato** (solo disputate): tempo, passo, posizione assoluta "412° su 2800", categoria "35° SM40 su 260", note.
+4. **Allegati**: griglia di miniature (foto) e icone (PDF). Tocco = apre il file (vedi §6). Pulsante "Aggiungi allegato".
+5. **Medaglia**: foto grande, se presente.
+6. **Note**.
+
+Pulsanti: "Modifica", "Sposta in…" (Mi piace / In calendario / Disputata / Non partecipato), "Elimina" (con conferma).
+
+### 4.5 Statistiche
+
+- **Record personali**: una riga per ogni distanza standard con almeno una gara disputata: miglior tempo, passo, nome e data della gara (tocco → dettaglio). Ordine: 5k, 10k, 15k, mezza, 30k, maratona.
+- **Per anno** (selettore anno, default anno corrente, più "Sempre"): numero gare disputate, km totali di gara, gara più lunga, passo medio.
+- **Gare per anno**: piccolo grafico a barre semplice fatto in HTML/CSS o SVG (niente librerie).
+- **Evoluzione su una distanza**: per la distanza selezionata, elenco cronologico dei tempi con differenza rispetto al record precedente.
+
+### 4.6 Impostazioni e backup
+
+- Nome della propria società (testo).
+- **Esporta backup** (§8).
+- **Importa backup** (§8).
+- Spazio usato (stima con `navigator.storage.estimate()`) e numero di gare/allegati.
+- Data dell'ultimo backup.
+- Versione dell'app.
+- "Elimina tutti i dati" con doppia conferma.
+
+## 5. Moduli di inserimento
+
+Un unico modulo gara, a sezioni, che mostra solo i campi utili allo stato scelto. Campi obbligatori: **nome, data, distanza**. Tutto il resto è opzionale. Usare gli input nativi iOS (`type="date"`, `type="time"`, `inputmode="decimal"` per km e prezzo, `inputmode="numeric"` per posizioni).
+
+### 5.1 Nuova gara che mi piace
+Nome, data, ora, città, provincia, distanza (km) con distanza standard proposta, tipo, competitiva, link, scadenza iscrizioni, prezzo + nota, note.
+
+### 5.2 Gara in programma
+Come sopra più la sezione Iscrizione: stato (Non iscritto / Prenotato con la società / Iscritto), pagato sì/no, modalità (Società / Singolo, default Società), scadenza, prezzo + nota, limite iscritti, pettorale.
+
+### 5.3 Risultato ("Com'è andata?")
+Modulo rapido che appare quando si porta una gara a "Disputata":
+- Tempo: tre campi separati ore / minuti / secondi (più comodo sul telefono che un testo "1:35:30"). In alternativa accettare anche un testo tipo `1:35:30` o `42:15`.
+- Passo calcolato mostrato in tempo reale.
+- Posizione assoluta e totale arrivati, categoria, posizione di categoria e totale categoria.
+- Foto medaglia (fotocamera o libreria: `<input type="file" accept="image/*">`).
+- Note.
+- Se il tempo è un nuovo record per quella distanza, mostrare un messaggio di festa ("Nuovo record sui 10 km! −0'42"").
+
+## 6. Allegati: aggiungere e aprire
+
+- **Aggiungere**: `<input type="file" accept="image/*,application/pdf">`. Su iPhone questo permette di scegliere dalla libreria foto, scattare una foto o prendere un PDF da File. Chiedere il tipo (regolamento / locandina / medaglia / foto / altro), proponendo "regolamento" per i PDF e "locandina" per le immagini.
+- **Aprire una foto**: visualizzatore a schermo intero dentro l'app (sfondo scuro, chiusura con tocco o pulsante "Chiudi", possibilmente zoom con pinch).
+- **Aprire un PDF**: creare un URL con `URL.createObjectURL(blob)` e aprirlo. Nelle PWA a schermo intero su iOS l'apertura dei blob può comportarsi in modo diverso, quindi:
+  1. tentativo principale: visualizzatore interno con `<iframe>` o `<object>` a schermo intero;
+  2. pulsante sempre presente "Condividi / Apri in…" che usa `navigator.share({ files: [file] })`, così l'utente può aprire il PDF in File o Libri.
+  Va testato sull'iPhone reale (vedi §11).
+
+## 7. Promemoria e avvisi (senza notifiche)
+
+### 7.1 Indicatore di scadenza
+Vale per le gare **in programma non pagate** (o non iscritte). La data di riferimento è `iscrizione.scadenza`; se manca, si usa la data della gara.
+
+| Giorni mancanti | Colore | Testo esempio |
+|---|---|---|
+| più di 14 | grigio/neutro | "Scade il 20 feb" |
+| da 8 a 14 | verde | "Scade tra 10 giorni" |
+| da 4 a 7 | giallo/arancio | "Scade tra 5 giorni" |
+| da 0 a 3 | rosso | "Scade domani!" / "Scade oggi!" |
+| scaduta | rosso scuro barrato | "Scadenza passata" |
+
+Le gare **iscritte e pagate** mostrano invece una spunta verde "Tutto a posto".
+Il colore non deve essere l'unico segnale: c'è sempre anche il testo (accessibilità).
+
+### 7.2 Riquadro avvisi all'apertura
+In cima a "In programma", un riquadro che riassume solo ciò che richiede un'azione, al massimo 4 righe, dal più urgente:
+- "Paga la **Napoli 10K** entro venerdì 20 (20 €)"
+- "Iscriviti alla **Corri a Pomigliano**: scade tra 6 giorni"
+- "**Domenica** corri la Mezza di Salerno, pettorale 1234"
+- "Com'è andata la **Corsa di Natale**? Inserisci il risultato"
+- "Non fai un backup da 35 giorni" (se sono passati più di 30 giorni o non è mai stato fatto e ci sono dati)
+
+Se non c'è nulla: "Niente da fare, buone corse!" in piccolo. Toccare una riga apre la gara.
+
+### 7.3 Badge sull'icona (facoltativo)
+Se `navigator.setAppBadge` è disponibile, mostrare sull'icona il numero di gare da pagare con scadenza entro 7 giorni. Se non è disponibile, ignorare senza errori.
+
+### 7.4 Esporta nel Calendario (v1.1, facoltativo)
+Pulsante nel dettaglio gara "Aggiungi al calendario" che genera un file `.ics` con l'evento gara e, se presente, un evento "Scadenza iscrizione" con promemoria (VALARM) il giorno prima. Si condivide con `navigator.share` o si scarica: il Calendario di iPhone gestirà la notifica vera. Da fare dopo che il resto funziona.
+
+## 8. Backup
+
+I dati stanno solo sul telefono, quindi il backup è essenziale.
+
+- **Esporta**: un unico file JSON `le-mie-gare-backup-AAAA-MM-GG.json` con:
+  ```js
+  { app: "le-mie-gare", versioneSchema: 1, esportatoIl: "...", impostazioni: {...},
+    gare: [...], allegati: [{...metadati, dati: "base64..."}] }
+  ```
+  Gli allegati sono inclusi codificati in base64. Su iPhone usare `navigator.share({ files: [file] })` se disponibile (così si può salvare in File, iCloud Drive o inviarlo), altrimenti download classico con link `<a download>`.
+- **Importa**: `<input type="file" accept="application/json,.json">`. Prima di importare mostrare un riepilogo ("32 gare, 18 allegati, backup del 3 dic 2026") e due scelte:
+  - **Unisci**: aggiunge le gare nuove; per quelle con lo stesso `id` vince quella con `aggiornatoIl` più recente.
+  - **Sostituisci tutto**: cancella i dati attuali e carica il backup (doppia conferma).
+- Validare il file (campo `app` e `versioneSchema`); in caso di errore, messaggio chiaro e nessuna modifica ai dati.
+- Dopo l'esportazione aggiornare `ultimoBackup`.
+
+## 9. Prime gare dell'utente (niente dati precaricati)
+
+Il repository è pubblico, quindi **nel codice non ci sono gare personali** e l'app parte vuota.
+Le prime gare dell'utente, con i dati verificati, stanno nella cartella `privato/` (esclusa da Git).
+Quando sarà pronto "Importa backup" (§8), da lì si genera un file di backup da importare sull'iPhone con "Unisci".
+Fino ad allora l'utente può inserirle a mano con il modulo gara.
+
+## 10. Requisiti PWA e iPhone
+
+- `manifest.webmanifest` con: `name: "Le mie gare"`, `short_name: "Gare"`, `display: "standalone"`, `start_url: "./"`, `scope: "./"`, `lang: "it"`, `theme_color`, `background_color`, icone 192 e 512 px (anche `maskable`).
+- **Percorsi sempre relativi** (`./`, mai `/`), perché su GitHub Pages l'app vive in un sottopercorso.
+- Nel `<head>`: `<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">`, `<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">` (180×180), `<meta name="apple-mobile-web-app-capable" content="yes">`, `<meta name="mobile-web-app-capable" content="yes">`, `<meta name="apple-mobile-web-app-title" content="Gare">`, `<meta name="apple-mobile-web-app-status-bar-style" content="default">`.
+- Rispettare le aree sicure (notch, barra Home) con `env(safe-area-inset-*)`, soprattutto per la barra di navigazione in basso.
+- **Service worker**: precache di tutti i file dell'app (strategia cache-first), con nome cache versionato (es. `gare-v1`). A ogni modifica dei file si incrementa la versione e si eliminano le cache vecchie. Mostrare un piccolo avviso "Nuova versione disponibile, tocca per aggiornare" quando c'è un aggiornamento.
+- **Persistenza**: all'avvio chiamare `navigator.storage.persist()` se disponibile, per ridurre il rischio che iOS cancelli i dati.
+- Testo minimo 16 px negli input (evita lo zoom automatico di Safari).
+- Aree toccabili di almeno 44×44 px.
+- Supporto tema chiaro e scuro automatico (`prefers-color-scheme`).
+- Nessuna risorsa da CDN o Google Fonts: tutto locale, così funziona offline. Usare il font di sistema (`-apple-system, system-ui, sans-serif`).
+
+## 11. Test di accettazione
+
+Da verificare sull'iPhone reale, con l'app aggiunta alla Home:
+
+1. L'app si apre a schermo intero dalla Home, con l'icona giusta.
+2. In modalità aereo l'app si apre e mostra tutti i dati.
+3. Aggiungo una gara che mi piace, la porto in calendario, la segno prenotata, poi pagata: le pillole e i colori cambiano correttamente.
+4. Una gara non pagata con scadenza tra 2 giorni appare rossa e compare nel riquadro avvisi.
+5. Allego un PDF del regolamento e lo riapro; allego una foto della locandina e la vedo a schermo intero.
+6. Porto una gara a "Disputata", inserisco tempo e foto medaglia: il passo è giusto e, se è record, compare il messaggio.
+7. Le statistiche mostrano record, km totali e gare per anno coerenti.
+8. Esporto il backup, elimino tutti i dati, reimporto: tutto torna, allegati compresi.
+9. Dopo aver pubblicato una modifica, l'app propone l'aggiornamento e dopo il tocco mostra la nuova versione.
+
+## 12. Fuori dalla v1 (idee future)
+
+- Importazione automatica delle gare da garepodistiche.com o podistiche.it. L'app non può leggere direttamente quei siti (il browser lo blocca: CORS). Soluzione proposta, gratuita e senza server: un'azione automatica di GitHub (GitHub Actions) che una volta al giorno legge il calendario della Campania, salva un file `dati/calendario.json` nel repository e lo pubblica insieme all'app; l'app lo mostra in "Mi piacciono" con un pulsante "Aggiungi". Prima di farlo: verificare le condizioni d'uso dei due siti e accettare che, se cambiano grafica, l'importazione si rompe finché non la si sistema. Da fare dopo che la v1 funziona.
+- Sincronizzazione tra più dispositivi.
+- Collegamento con Strava o Garmin.
+- Mappa delle gare.
+- Esportazione `.ics` nel calendario (vedi §7.4, se non fatta nella v1).
