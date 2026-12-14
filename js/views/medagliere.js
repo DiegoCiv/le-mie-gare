@@ -7,7 +7,6 @@ import { icone, statoVuoto } from '../icone.js';
 export default {
   titolo: 'Medagliere',
   scheda: 'medagliere',
-  pulsanteAggiungi: true,
 
   mostra(contenitore) {
     contenitore.innerHTML = statoVuoto(

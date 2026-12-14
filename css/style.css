@@ -142,20 +142,14 @@ svg {
   font-size: 20px;
 }
 
-/* Nelle schede principali la testata non ha titolo: resta solo l'ingranaggio a destra,
-   senza barra né bordo, e scorre via con la pagina. */
+/* Nelle schede principali la testata non c'è proprio: si vede solo nelle schermate
+   con "Indietro" (es. il futuro dettaglio gara). Il contenuto parte sotto il notch. */
 .in-scheda .testata {
-  position: static;
-  justify-content: flex-end;
-  min-height: calc(48px + var(--sicura-alto));
-  background: none;
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
-  border-bottom: 0;
+  display: none;
 }
 
 .in-scheda main {
-  padding-top: 0;
+  padding-top: calc(var(--sicura-alto) + 20px);
 }
 
 /* Testo nascosto alla vista ma letto dai lettori di schermo (VoiceOver) */
@@ -200,8 +194,12 @@ svg {
 
 /* ---------- Contenuto ---------- */
 main {
-  padding: 16px calc(16px + var(--sicura-dx)) calc(var(--altezza-schede) + var(--sicura-basso) + 96px) calc(16px + var(--sicura-sx));
+  padding: 16px calc(16px + var(--sicura-dx)) calc(var(--altezza-schede) + var(--sicura-basso) + 32px) calc(16px + var(--sicura-sx));
   outline: none;
+  min-height: 100vh;
+  min-height: 100dvh;
+  touch-action: pan-y;          /* lo swipe orizzontale lo gestiamo noi (cambio scheda) */
+  view-transition-name: contenuto;
 }
 
 /* Stato vuoto delle schede */
@@ -269,6 +267,42 @@ main {
   stroke-width: 1.5;
 }
 
+/* Contatore accanto al titolo di sezione, es. "In calendario (2)" */
+.contatore {
+  font-weight: 500;
+  color: var(--testo-secondario);
+}
+
+/* Pulsante grande principale (es. "Nuova gara") */
+.pulsante-principale {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 50px;
+  margin-bottom: 24px;
+  padding: 12px 16px;
+  border: 0;
+  border-radius: var(--raggio);
+  background: var(--accento);
+  color: var(--accento-testo);
+  font-size: 17px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 0.12s;
+}
+
+.pulsante-principale svg {
+  width: 22px;
+  height: 22px;
+  stroke-width: 2.4;
+}
+
+.pulsante-principale:active {
+  transform: scale(0.98);
+}
+
 /* Riquadri a gruppo, stile impostazioni iOS */
 .gruppo {
   background: var(--superficie);
@@ -311,35 +345,6 @@ main {
   color: var(--testo-secondario);
 }
 
-/* ---------- Pulsante "+" fluttuante ---------- */
-.pulsante-aggiungi {
-  position: fixed;
-  z-index: 20;
-  right: calc(16px + var(--sicura-dx));
-  bottom: calc(var(--altezza-schede) + var(--sicura-basso) + 16px);
-  width: 58px;
-  height: 58px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border: 0;
-  border-radius: 50%;
-  background: var(--accento);
-  color: var(--accento-testo);
-  box-shadow: 0 6px 18px rgba(194, 65, 12, 0.35);
-  cursor: pointer;
-}
-
-.pulsante-aggiungi svg {
-  width: 28px;
-  height: 28px;
-  stroke-width: 2.4;
-}
-
-.pulsante-aggiungi:active {
-  transform: scale(0.94);
-}
-
 /* ---------- Barra delle schede in basso ---------- */
 .schede {
   position: fixed;
@@ -348,7 +353,7 @@ main {
   right: 0;
   bottom: 0;
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(5, 1fr);
   padding: 0 var(--sicura-dx) var(--sicura-basso) var(--sicura-sx);
   background: var(--barra);
   -webkit-backdrop-filter: saturate(180%) blur(20px);
@@ -366,8 +371,9 @@ main {
   padding: 4px 2px;
   color: var(--testo-secondario);
   text-decoration: none;
-  font-size: 11px;
+  font-size: 10px;
   font-weight: 500;
+  white-space: nowrap;
 }
 
 .schede svg {
@@ -408,7 +414,7 @@ main {
   position: fixed;
   z-index: 40;
   left: 50%;
-  bottom: calc(var(--altezza-schede) + var(--sicura-basso) + 88px);
+  bottom: calc(var(--altezza-schede) + var(--sicura-basso) + 16px);
   transform: translate(-50%, 8px);
   max-width: calc(100% - 32px);
   padding: 10px 16px;
@@ -430,6 +436,46 @@ main {
 .avviso-noscript {
   padding: 16px;
   text-align: center;
+}
+
+/* ---------- Animazioni di passaggio tra le schede (View Transitions) ----------
+   app.js imposta data-direzione="avanti" (la nuova pagina entra da destra)
+   oppure "indietro" (entra da sinistra). La barra in basso resta ferma. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+}
+
+::view-transition-old(contenuto) {
+  animation: esci-a-sinistra 0.26s cubic-bezier(0.4, 0, 1, 1) both;
+}
+
+::view-transition-new(contenuto) {
+  animation: entra-da-destra 0.36s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+[data-direzione="indietro"]::view-transition-old(contenuto) {
+  animation-name: esci-a-destra;
+}
+
+[data-direzione="indietro"]::view-transition-new(contenuto) {
+  animation-name: entra-da-sinistra;
+}
+
+@keyframes esci-a-sinistra {
+  to { transform: translateX(-28%); opacity: 0; }
+}
+
+@keyframes esci-a-destra {
+  to { transform: translateX(28%); opacity: 0; }
+}
+
+@keyframes entra-da-destra {
+  from { transform: translateX(28%); opacity: 0; }
+}
+
+@keyframes entra-da-sinistra {
+  from { transform: translateX(-28%); opacity: 0; }
 }
 
 /* ---------- Meno animazioni se richiesto dal sistema ---------- */

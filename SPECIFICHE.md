@@ -129,13 +129,19 @@ Store `impostazioni` in IndexedDB (chiave → valore), **non** `localStorage`: c
 
 ## 4. Navigazione e schermate
 
-Barra di navigazione in basso, stile iOS, con 3 schede (decise con l'utente, dic 2026):
+Barra di navigazione in basso, stile iOS, con 5 schede (decise con l'utente, dic 2026):
 
 1. **In programma** (scheda iniziale all'apertura): sezione "In calendario" sopra, "Mi piacciono" sotto
 2. **Medagliere**
-3. **Statistiche**
+3. **Gare**: tutte le gare e il pulsante "Nuova gara" (§4.7)
+4. **Statistiche**
+5. **Impostazioni** (icona ingranaggio)
 
-Nelle schede principali **nessun titolo in alto**: solo l'icona ingranaggio a destra per **Impostazioni e backup**. Il titolo compare solo nelle schermate con "Indietro" (impostazioni, dettaglio gara). Pulsante "+" fluttuante per aggiungere una gara: in "In programma" il modulo chiede se è "In calendario" o "Mi piace" (default "Mi piace"); nel Medagliere nasce come disputata.
+- Nelle schede principali **nessuna testata in alto**: né titolo né icone. La testata con "Indietro" e il titolo compare solo nelle schermate interne (dettaglio gara, modulo).
+- **Niente pulsante "+" fluttuante**: si aggiunge una gara solo dalla scheda Gare.
+- Ogni titolo di sezione mostra il **numero di gare** tra parentesi, es. "In calendario (2)", "Mi piacciono (5)", "Tutte le gare (12)".
+- **Passaggio tra le schede animato**: la pagina nuova scorre dentro dal lato giusto (da destra se la scheda è più a destra nella barra, da sinistra se è più a sinistra; i dettagli entrano da destra). Si usano le View Transitions del browser (Safari 18+); dove mancano, un piccolo scorrimento con dissolvenza. Con "Riduci movimento" attivo sull'iPhone niente animazioni.
+- **Swipe**: trascinando il dito a sinistra o a destra (in qualunque punto tranne la barra in basso) si passa alla scheda accanto, come sfogliare le pagine.
 
 ### 4.1 In programma
 
@@ -196,7 +202,7 @@ Pulsanti: "Modifica", "Sposta in…" (Mi piace / In calendario / Disputata / Non
 - **Gare per anno**: piccolo grafico a barre semplice fatto in HTML/CSS o SVG (niente librerie).
 - **Evoluzione su una distanza**: per la distanza selezionata, elenco cronologico dei tempi con differenza rispetto al record precedente.
 
-### 4.6 Impostazioni e backup
+### 4.6 Impostazioni e backup (ultima scheda in basso)
 
 - Nome della propria società (testo).
 - **Esporta backup** (§8).
@@ -205,6 +211,15 @@ Pulsanti: "Modifica", "Sposta in…" (Mi piace / In calendario / Disputata / Non
 - Data dell'ultimo backup.
 - Versione dell'app.
 - "Elimina tutti i dati" con doppia conferma.
+
+### 4.7 Gare
+
+L'archivio completo: **tutte le gare**, in qualunque stato.
+
+- In cima il pulsante grande **"Nuova gara"**, che apre il modulo (§5). Il modulo chiede lo stato: "Mi piace" (default), "In calendario", "Disputata".
+- Sotto, "Tutte le gare (N)": casella di ricerca per nome/città e filtro per stato (Tutte / In calendario / Mi piacciono / Disputate / Non partecipate).
+- Ogni scheda: data, nome, città, distanza arrotondata e una pillola con lo stato. Tocco → dettaglio gara (§4.4), dove ci sono tutte le azioni già descritte (modifica, sposta, elimina, allegati).
+- Ordine: dalla più recente/futura alla più vecchia.
 
 ## 5. Moduli di inserimento
 

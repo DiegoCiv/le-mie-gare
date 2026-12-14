@@ -1,17 +1,24 @@
-// Avvio dell'app, router (navigazione con l'hash, es. #/in-programma) e schede.
+// Avvio dell'app, router (navigazione con l'hash, es. #/in-programma), schede,
+// animazioni di passaggio tra le schede e swipe a destra/sinistra.
 import { registraServiceWorker, richiediMemoriaPersistente } from './pwa.js';
 import inProgramma from './views/in-programma.js';
 import medagliere from './views/medagliere.js';
+import gare from './views/gare.js';
 import statistiche from './views/statistiche.js';
 import impostazioni from './views/impostazioni.js';
 
 const ROTTA_INIZIALE = '/in-programma';
+
+// Ordine delle schede nella barra in basso: serve a capire la direzione dell'animazione
+// (verso destra o verso sinistra) e a sapere quale scheda viene "dopo" con lo swipe.
+const ORDINE_SCHEDE = ['in-programma', 'medagliere', 'gare', 'statistiche', 'impostazioni'];
 
 // Elenco delle rotte: "schema" è un'espressione regolare sul percorso dopo il "#".
 // I gruppi tra parentesi diventano i parametri passati alla vista (es. l'id della gara).
 const rotte = [
   { schema: /^\/in-programma$/, vista: inProgramma },
   { schema: /^\/medagliere$/, vista: medagliere },
+  { schema: /^\/gare$/, vista: gare },
   { schema: /^\/statistiche$/, vista: statistiche },
   { schema: /^\/impostazioni$/, vista: impostazioni },
   // Prossimi passi: { schema: /^\/gara\/([\w-]+)$/, vista: dettaglioGara }, ...
@@ -19,13 +26,13 @@ const rotte = [
 
 const el = {
   contenuto: document.getElementById('contenuto'),
+  testata: document.querySelector('.testata'),
   titolo: document.getElementById('titolo'),
   indietro: document.getElementById('indietro'),
-  impostazioni: document.getElementById('link-impostazioni'),
-  aggiungi: document.getElementById('aggiungi'),
   schede: document.querySelectorAll('.schede a'),
-  toast: document.getElementById('toast'),
 };
+
+const movimentoRidotto = window.matchMedia('(prefers-reduced-motion: reduce)');
 
 let vistaCorrente = null;
 let passiNellApp = 0; // quante volte abbiamo navigato dentro l'app (serve a "Indietro")
@@ -34,6 +41,22 @@ let passiNellApp = 0; // quante volte abbiamo navigato dentro l'app (serve a "In
 function percorsoAttuale() {
   const hash = location.hash.replace(/^#/, '');
   return hash || ROTTA_INIZIALE;
+}
+
+/**
+ * Da che parte deve scorrere la nuova pagina:
+ *  - "avanti"   = entra da destra (scheda più a destra, oppure si apre un dettaglio)
+ *  - "indietro" = entra da sinistra (scheda più a sinistra, oppure si torna da un dettaglio)
+ *  - null       = nessuna animazione (stessa pagina, primo avvio)
+ */
+function direzioneVerso(nuovaVista) {
+  const vecchia = vistaCorrente;
+  if (!vecchia || vecchia === nuovaVista) return null;
+  if (nuovaVista.indietro) return 'avanti';
+  if (vecchia.indietro) return 'indietro';
+  const da = ORDINE_SCHEDE.indexOf(vecchia.scheda);
+  const a = ORDINE_SCHEDE.indexOf(nuovaVista.scheda);
+  return a > da ? 'avanti' : 'indietro';
 }
 
 /** Trova la rotta giusta e mostra la vista corrispondente. */
@@ -51,28 +74,41 @@ async function mostraRotta() {
     }
   }
 
-  // Indirizzo sconosciuto (o vuoto): torniamo alla scheda iniziale senza
-  // aggiungere un passo alla cronologia.
+  // Indirizzo sconosciuto (o vecchio, es. #/disputate): torniamo alla scheda iniziale
+  // senza aggiungere un passo alla cronologia.
   if (!trovata) {
     location.replace(`#${ROTTA_INIZIALE}`);
     return;
   }
 
   const vista = trovata.vista;
-  const stessaVista = vista === vistaCorrente;
+  const direzione = direzioneVerso(vista);
   vistaCorrente = vista;
 
-  // Testata: nelle schede principali niente titolo visibile (resta solo per i lettori
-  // di schermo); nelle schermate con "Indietro" (impostazioni, dettaglio) il titolo si vede.
+  // Tutto ciò che cambia sullo schermo sta in questa funzione,
+  // così l'animazione può "fotografare" il prima e il dopo.
+  const aggiorna = async () => {
+    aggiornaTestataESchede(vista);
+    if (direzione) window.scrollTo(0, 0);
+    try {
+      await vista.mostra(el.contenuto, parametri);
+    } catch (errore) {
+      console.error('[App] Errore nella vista', vista.titolo, errore);
+      el.contenuto.innerHTML = '<p class="nota">Si è verificato un errore. Riprova.</p>';
+    }
+  };
+
+  await conAnimazione(direzione, aggiorna);
+}
+
+function aggiornaTestataESchede(vista) {
+  // Nelle schede principali niente testata: il titolo resta solo per i lettori di schermo.
+  // Nelle schermate con "Indietro" (es. il futuro dettaglio gara) la testata si vede.
   el.titolo.textContent = vista.titolo;
   el.titolo.classList.toggle('solo-lettori', !vista.indietro);
+  el.indietro.hidden = !vista.indietro;
   document.body.classList.toggle('in-scheda', !vista.indietro);
   document.title = `${vista.titolo} · Le mie gare`;
-  el.indietro.hidden = !vista.indietro;
-  el.impostazioni.hidden = Boolean(vista.indietro);
-
-  // Pulsante "+": visibile solo dove ha senso
-  el.aggiungi.hidden = !vista.pulsanteAggiungi;
 
   // Scheda evidenziata in basso
   for (const link of el.schede) {
@@ -82,24 +118,83 @@ async function mostraRotta() {
       link.removeAttribute('aria-current');
     }
   }
-
-  if (!stessaVista) window.scrollTo(0, 0);
-
-  try {
-    await vista.mostra(el.contenuto, parametri);
-  } catch (errore) {
-    console.error('[App] Errore nella vista', vista.titolo, errore);
-    el.contenuto.innerHTML = '<p class="nota">Si è verificato un errore. Riprova.</p>';
-  }
 }
 
-/** Mostra un messaggio breve in basso che sparisce da solo. */
-let timerToast = null;
-export function mostraToast(testo, durataMs = 2500) {
-  el.toast.textContent = testo;
-  el.toast.classList.add('visibile');
-  clearTimeout(timerToast);
-  timerToast = setTimeout(() => el.toast.classList.remove('visibile'), durataMs);
+/**
+ * Esegue "aggiorna" con un'animazione di scorrimento laterale.
+ * 1. Se il browser supporta le View Transitions (Safari 18+, Chrome): la pagina vecchia
+ *    esce da un lato mentre la nuova entra dall'altro (vedi style.css).
+ * 2. Altrimenti: la pagina nuova entra con un piccolo scorrimento e dissolvenza.
+ * Con "Riduci movimento" attivo nelle impostazioni dell'iPhone: nessuna animazione.
+ */
+async function conAnimazione(direzione, aggiorna) {
+  if (!direzione || movimentoRidotto.matches) {
+    await aggiorna();
+    return;
+  }
+
+  document.documentElement.dataset.direzione = direzione;
+
+  if (document.startViewTransition) {
+    const transizione = document.startViewTransition(aggiorna);
+    try {
+      await transizione.updateCallbackDone;
+    } catch {
+      // se l'animazione fallisce la pagina è comunque aggiornata
+    }
+    return;
+  }
+
+  await aggiorna();
+  const da = direzione === 'avanti' ? 40 : -40;
+  el.contenuto.animate(
+    [
+      { transform: `translateX(${da}px)`, opacity: 0 },
+      { transform: 'translateX(0)', opacity: 1 },
+    ],
+    { duration: 280, easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)' }
+  );
+}
+
+// ---------- Swipe a destra / sinistra per cambiare scheda ----------
+// Un trascinamento orizzontale deciso (non uno scorrimento verticale) porta alla scheda
+// accanto, come sfogliare le pagine. Funziona in tutto lo schermo tranne la barra in basso,
+// e solo nelle schede principali.
+
+function attivaSwipe() {
+  let inizio = null;
+
+  document.addEventListener(
+    'touchstart',
+    (evento) => {
+      const tocco = evento.touches[0];
+      const dentroUnCampo = evento.target.closest('input, textarea, select, .schede, [data-no-swipe]');
+      inizio = evento.touches.length === 1 && !dentroUnCampo
+        ? { x: tocco.clientX, y: tocco.clientY, tempo: Date.now() }
+        : null;
+    },
+    { passive: true }
+  );
+
+  document.addEventListener(
+    'touchend',
+    (evento) => {
+      if (!inizio || !vistaCorrente || vistaCorrente.indietro) return;
+      const tocco = evento.changedTouches[0];
+      const dx = tocco.clientX - inizio.x;
+      const dy = tocco.clientY - inizio.y;
+      const durata = Date.now() - inizio.tempo;
+      inizio = null;
+
+      // Deve essere: abbastanza lungo, soprattutto orizzontale, e abbastanza veloce
+      if (Math.abs(dx) < 70 || Math.abs(dy) > Math.abs(dx) * 0.6 || durata > 700) return;
+
+      const posizione = ORDINE_SCHEDE.indexOf(vistaCorrente.scheda);
+      const prossima = ORDINE_SCHEDE[posizione + (dx < 0 ? 1 : -1)];
+      if (prossima) location.hash = `#/${prossima}`;
+    },
+    { passive: true }
+  );
 }
 
 // ---------- Eventi ----------
@@ -110,7 +205,7 @@ window.addEventListener('hashchange', () => {
 });
 
 // "Indietro": se siamo arrivati da un'altra schermata dell'app torniamo lì,
-// altrimenti (es. app aperta direttamente sulle impostazioni) andiamo alla scheda iniziale.
+// altrimenti andiamo alla scheda iniziale.
 el.indietro.addEventListener('click', () => {
   if (passiNellApp > 0) {
     history.back();
@@ -124,15 +219,10 @@ for (const link of el.schede) {
   link.addEventListener('click', (evento) => {
     if (link.getAttribute('aria-current') === 'page') {
       evento.preventDefault();
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      window.scrollTo({ top: 0, behavior: movimentoRidotto.matches ? 'auto' : 'smooth' });
     }
   });
 }
-
-// Pulsante "+": il modulo gara arriverà nel prossimo passo.
-el.aggiungi.addEventListener('click', () => {
-  mostraToast('Il modulo per aggiungere una gara arriva nel prossimo passo.');
-});
 
 // ---------- Avvio ----------
 
@@ -141,5 +231,6 @@ if (!location.hash) {
   history.replaceState(null, '', `#${ROTTA_INIZIALE}`);
 }
 mostraRotta();
+attivaSwipe();
 registraServiceWorker();
 richiediMemoriaPersistente();

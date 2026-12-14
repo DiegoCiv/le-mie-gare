@@ -4,7 +4,6 @@ import { icone, statoVuoto } from '../icone.js';
 export default {
   titolo: 'Statistiche',
   scheda: 'statistiche',
-  pulsanteAggiungi: false, // qui non ha senso aggiungere una gara
 
   mostra(contenitore) {
     contenitore.innerHTML = statoVuoto(

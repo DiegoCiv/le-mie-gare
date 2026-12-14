@@ -4,7 +4,7 @@
 // IMPORTANTE: a ogni modifica di un file dell'app incrementa VERSIONE
 // (gare-v1 → gare-v2 → ...). È così che l'iPhone capisce che c'è un aggiornamento.
 
-const VERSIONE = 'gare-v2';
+const VERSIONE = 'gare-v3';
 
 // Elenco esplicito dei file da precaricare (percorsi relativi a questo file).
 const FILE_APP = [
@@ -15,8 +15,10 @@ const FILE_APP = [
   './js/app.js',
   './js/pwa.js',
   './js/icone.js',
+  './js/toast.js',
   './js/views/in-programma.js',
   './js/views/medagliere.js',
+  './js/views/gare.js',
   './js/views/statistiche.js',
   './js/views/impostazioni.js',
   './icons/icon.svg',
