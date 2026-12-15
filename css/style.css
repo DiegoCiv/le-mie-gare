@@ -321,7 +321,7 @@ main {
   font-size: 15px;
 }
 
-/* Sezioni di una scheda (es. "In calendario" e "Mi piacciono") */
+/* Sezioni di una scheda (es. "In calendario" e "Mi piace") */
 .sezione-titolo {
   margin: 0 4px 10px;
   font-size: 22px;
@@ -875,7 +875,7 @@ main {
   color: var(--verde);
 }
 
-/* ---------- Mi piacciono e Da archiviare ---------- */
+/* ---------- Mi piace e Da archiviare ---------- */
 #filtri-mi-piacciono .filtri {
   margin-top: 0;
   margin-bottom: 4px;
@@ -901,22 +901,8 @@ main {
   margin: 12px 0 0;
 }
 
-.cerca-altre {
-  margin-top: 20px;
-}
-
-.cerca-altre .nota {
-  margin-bottom: 8px;
-}
-
-.cerca-altre .pulsante-secondario {
-  margin-bottom: 8px;
-  font-size: 15px;
-}
-
-.cerca-altre .pulsante-secondario svg {
-  width: 17px;
-  height: 17px;
+.scopri-gare {
+  margin: 16px 0 0;
 }
 
 .sezione-nota {
@@ -1013,6 +999,108 @@ main {
 
 #elenco-gare {
   margin-top: 12px;
+}
+
+/* ---------- Scheda Gare: Proposte | Le mie gare ---------- */
+.selettore-vista {
+  margin-bottom: 16px;
+}
+
+.mese-titolo {
+  margin: 20px 4px 8px;
+  font-size: 13px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--testo-secondario);
+}
+
+#elenco-proposte .mese-titolo:first-child {
+  margin-top: 8px;
+}
+
+/* Carta proposta: a destra il cuore al posto della freccia */
+.carta-proposta {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+}
+
+.carta-proposta .carta-link {
+  grid-template-columns: 52px 1fr;
+  padding-right: 0;
+}
+
+.carta-proposta .carta-info {
+  white-space: normal;  /* città, distanza e "tra N giorni" vanno a capo invece di tagliarsi */
+}
+
+.carta-esterno svg {
+  display: inline-block;
+  width: 13px;
+  height: 13px;
+  margin-left: 5px;
+  vertical-align: 1px;
+  color: var(--testo-secondario);
+  stroke-width: 2.2;
+}
+
+.cuore {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  margin-right: 4px;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--testo-secondario);
+  cursor: pointer;
+}
+
+.cuore svg {
+  width: 26px;
+  height: 26px;
+  stroke-width: 1.8;
+  transition: transform 0.15s;
+}
+
+.cuore[aria-pressed="true"] {
+  color: var(--rosa);
+}
+
+.cuore[aria-pressed="true"] svg {
+  fill: currentColor;
+}
+
+.cuore:active svg {
+  transform: scale(0.85);
+}
+
+.cuore:disabled {
+  opacity: 0.5;
+}
+
+.fonte-calendario {
+  margin: 20px 4px 12px;
+  line-height: 1.45;
+}
+
+.fonte-calendario a {
+  color: var(--accento);
+}
+
+.a-mano {
+  margin-top: 8px;
+}
+
+.riprova {
+  margin-top: 12px;
+}
+
+.caricamento {
+  margin: 24px 4px;
+  text-align: center;
 }
 
 /* ---------- Modulo gara ---------- */

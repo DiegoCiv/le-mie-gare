@@ -2,7 +2,7 @@
 //  1. riquadro "Da fare": pagamenti e iscrizioni in scadenza, gare della settimana, risultati da inserire;
 //  2. "In calendario": le gare che correrò davvero, dalla più vicina, con l'indicatore di scadenza
 //     e i pulsanti rapidi "Segna iscritto" / "Segna pagato";
-//  3. "Mi piacciono": le gare che mi interessano, con filtri per periodo e distanza,
+//  3. "Mi piace": le gare a cui hai messo il cuore (nelle Proposte della scheda Gare), con filtri,
 //     l'interruttore "Mostra passate" e i pulsanti "In calendario" / "Non mi interessa";
 //  4. "Da archiviare": le gare in calendario ormai passate → "Com'è andata?" o "Non ho partecipato".
 import { icone, vuotoSezione, titoloSezione } from '../icone.js';
@@ -15,7 +15,7 @@ import { chiediConferma } from '../conferma.js';
 import { avvisiDaFare, daArchiviare, aggiornaBadge } from '../scadenze.js';
 import { cartaGara, elencoGare } from './carta-gara.js';
 
-// Filtri di "Mi piacciono": restano come li hai lasciati quando torni da una gara
+// Filtri di "Mi piace": restano come li hai lasciati quando torni da una gara
 const scelte = { periodo: 'tutte', distanza: null, mostraPassate: false };
 
 const PERIODI = [
@@ -26,12 +26,6 @@ const PERIODI = [
 
 // I filtri compaiono solo quando le gare sono abbastanza da servire
 const SOGLIA_FILTRI = 4;
-
-// Siti dove cercare nuove gare (si aprono nel browser, l'app non legge niente da lì)
-const SITI_GARE = [
-  { nome: 'garepodistiche.com', indirizzo: 'https://www.garepodistiche.com/' },
-  { nome: 'podistiche.it', indirizzo: 'https://www.podistiche.it/' },
-];
 
 /** "YYYY-MM-DD" tra tre mesi (ora locale). */
 function traTreMesi() {
@@ -128,7 +122,7 @@ export default {
         <hr class="separatore">
 
         <section class="sezione" aria-labelledby="titolo-mi-piacciono">
-          ${titoloSezione('titolo-mi-piacciono', 'Mi piacciono', miPiaccionoFuture.length)}
+          ${titoloSezione('titolo-mi-piacciono', 'Mi piace', miPiaccionoFuture.length)}
           <div id="filtri-mi-piacciono"></div>
           <p class="nota risultati-ricerca" id="risultati-mi-piacciono" aria-live="polite"></p>
           <div id="elenco-mi-piacciono"></div>
@@ -139,13 +133,9 @@ export default {
                 <input type="checkbox" class="interruttore" id="mostra-passate" ${scelte.mostraPassate ? 'checked' : ''}>
               </label>
             </div>` : ''}
-          <div class="cerca-altre">
-            <p class="nota">Cerca altre gare (si apre il sito nel browser):</p>
-            ${SITI_GARE.map((s) => `
-              <a class="pulsante-secondario" href="${s.indirizzo}" target="_blank" rel="noopener noreferrer">
-                <span>Cerca su ${s.nome}</span>${icone.esterno}
-              </a>`).join('')}
-          </div>
+          <a class="pulsante-secondario scopri-gare" href="#/gare/proposte">
+            ${icone.cerca}<span>Scopri le prossime gare</span>
+          </a>
         </section>
 
         ${archiviare.length ? `
@@ -176,7 +166,7 @@ export default {
     });
   },
 
-  /** Filtri ed elenco di "Mi piacciono" (si ridisegnano da soli quando cambi filtro). */
+  /** Filtri ed elenco di "Mi piace" (si ridisegnano da soli quando cambi filtro). */
   mostraMiPiacciono(radice, future, passate) {
     const zonaFiltri = radice.querySelector('#filtri-mi-piacciono');
     const zonaElenco = radice.querySelector('#elenco-mi-piacciono');
@@ -196,7 +186,7 @@ export default {
     }
 
     zonaFiltri.innerHTML = conFiltri ? `
-      <div class="filtri" role="group" aria-label="Filtra le gare che mi piacciono" data-no-swipe>
+      <div class="filtri" role="group" aria-label="Filtra le gare che ti piacciono" data-no-swipe>
         ${PERIODI.map((p) => `
           <button type="button" class="filtro" data-periodo="${p.valore}" aria-pressed="${p.valore === scelte.periodo}">${esc(p.etichetta)}</button>`).join('')}
         ${distanze.length > 1 ? `<span class="filtri-divisore" aria-hidden="true"></span>
@@ -222,8 +212,8 @@ export default {
       zonaElenco.innerHTML = vuotoSezione(
         icone.cuore,
         passate.length
-          ? 'Nessuna gara in arrivo tra quelle che ti piacciono. Aggiungine di nuove dalla scheda Gare → Nuova gara.'
-          : 'Segna qui le gare che ti piacciono (dalla scheda Gare → Nuova gara). Con un tocco le porti in calendario.'
+          ? 'Nessuna gara in arrivo tra quelle che ti piacciono. Scopri le prossime gare qui sotto e metti il cuore a quelle che ti interessano.'
+          : 'Qui finiscono le gare a cui metti il cuore ♥ nelle proposte (scheda Gare). Con un tocco le porti in calendario.'
       );
     }
 

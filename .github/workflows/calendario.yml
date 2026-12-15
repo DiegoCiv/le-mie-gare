@@ -1,0 +1,40 @@
+# Aggiorna il calendario delle gare (dati/calendario.json) due volte al giorno.
+# Gira sui server di GitHub, gratis per i repository pubblici. Si può avviare anche a mano:
+# GitHub → scheda "Actions" → "Aggiorna calendario gare" → "Run workflow".
+name: Aggiorna calendario gare
+
+on:
+  schedule:
+    # orari in UTC: 5:17 e 17:17 (in Italia 6:17 e 18:17 d'inverno, 7:17 e 19:17 d'estate)
+    - cron: '17 5,17 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write   # serve per salvare il file aggiornato nel repository
+
+concurrency:
+  group: calendario
+  cancel-in-progress: false
+
+jobs:
+  aggiorna:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Scarica il repository
+        uses: actions/checkout@v4
+
+      - name: Leggi il calendario da podistiche.it
+        run: python3 strumenti/aggiorna_calendario.py
+
+      - name: Salva il calendario se è cambiato
+        run: |
+          if git diff --quiet -- dati/ && [ -z "$(git status --porcelain -- dati/)" ]; then
+            echo "Nessuna novità nel calendario."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add dati/
+          git commit -m "Calendario gare aggiornato"
+          git push

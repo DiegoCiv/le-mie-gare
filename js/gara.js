@@ -4,7 +4,7 @@ import { formattaKm, formattaKmPrecisi } from './date.js';
 
 /** Stati di una gara, nell'ordine in cui si mostrano. */
 export const STATI = {
-  mi_piace: { etichetta: 'Mi piace', plurale: 'Mi piacciono' },
+  mi_piace: { etichetta: 'Mi piace', plurale: 'Mi piace' },
   in_programma: { etichetta: 'In calendario', plurale: 'In calendario' },
   disputata: { etichetta: 'Disputata', plurale: 'Disputate' },
   non_partecipato: { etichetta: 'Non partecipato', plurale: 'Non partecipate' },
@@ -133,5 +133,5 @@ export function completaGara(gara) {
 /** Ordina dalla più futura alla più vecchia (scheda Gare). */
 export const piuRecentiPrima = (a, b) => (b.data || '').localeCompare(a.data || '') || (b.ora || '').localeCompare(a.ora || '');
 
-/** Ordina dalla più vicina alla più lontana (In calendario, Mi piacciono). */
+/** Ordina dalla più vicina alla più lontana (In calendario, Mi piace). */
 export const piuVicinePrima = (a, b) => (a.data || '').localeCompare(b.data || '') || (a.ora || '').localeCompare(b.ora || '');

@@ -135,22 +135,22 @@ Unica eccezione: il **tema** (automatico / chiaro / scuro) sta nel `localStorage
 
 Barra di navigazione in basso, stile iOS, con 4 schede (decise con l'utente, dic 2026):
 
-1. **In programma** (scheda iniziale all'apertura): sezione "In calendario" sopra, "Mi piacciono" sotto
+1. **In programma** (scheda iniziale all'apertura): sezione "In calendario" sopra, "Mi piace" sotto
 2. **Medagliere**
-3. **Gare**: tutte le gare e il pulsante "Nuova gara" (§4.7)
+3. **Gare**: le prossime gare proposte dal calendario (con ricerca e cuore) e l'archivio delle mie gare (§4.7)
 4. **Statistiche**
 
 - **Testata in alto**, sempre visibile e ferma durante le animazioni:
   - nelle schede principali: al centro il **logo con il nome "Pettorali"**, in alto a destra l'**ingranaggio** che apre le Impostazioni (§4.6);
   - nelle schermate interne (Impostazioni, dettaglio gara, modulo): "Indietro" a sinistra e il titolo della schermata al centro, niente ingranaggio.
 - **Niente pulsante "+" fluttuante**: si aggiunge una gara solo dalla scheda Gare.
-- Ogni titolo di sezione mostra il **numero di gare** tra parentesi, es. "In calendario (2)", "Mi piacciono (5)", "Tutte le gare (12)".
+- Ogni titolo di sezione mostra il **numero di gare** tra parentesi, es. "In calendario (2)", "Mi piace (5)", "Le mie gare (12)".
 - **Passaggio tra le schede animato, "di corsa"** (niente dissolvenze): la pagina vecchia esce tutta da un lato mentre la nuova entra dall'altro, attaccate. Partono veloci, la nuova supera di poco il bordo e frena tornando al suo posto; durante la corsa sono leggermente inclinate in avanti. Direzione: da destra se la scheda è più a destra nella barra, da sinistra se è più a sinistra; i dettagli entrano da destra. Durata circa mezzo secondo. Si usano le View Transitions del browser (Safari 18+); dove mancano, solo la pagina nuova entra di corsa. Con "Riduci movimento" attivo sull'iPhone niente animazioni.
 - **Swipe**: trascinando il dito a sinistra o a destra (in qualunque punto tranne la barra in basso) si passa alla scheda accanto, come sfogliare le pagine. Nelle schermate interne lo swipe verso destra torna indietro.
 
 ### 4.1 In programma
 
-In cima, il **riquadro avvisi** (vedi §7). Poi due sezioni separate da una linea: **In calendario** (§4.1) e **Mi piacciono** (§4.2). Le gare in calendario saranno poche alla volta, quindi stanno sopra e sempre in vista.
+In cima, il **riquadro avvisi** (vedi §7). Poi due sezioni separate da una linea: **In calendario** (§4.1) e **Mi piace** (§4.2). Le gare in calendario saranno poche alla volta, quindi stanno sopra e sempre in vista.
 
 **In calendario**: le gare con `stato = "in_programma"`, ordinate per data crescente. Ogni scheda gara mostra:
 
@@ -170,7 +170,9 @@ Le gare in programma con data passata vanno mostrate in una sezione separata in 
 
 Fatto (dic 2026): riquadro "Da fare" (§7.2, il nome della gara in grassetto all'inizio di ogni riga, così la frase funziona con qualunque nome); indicatore di scadenza con pallino colorato + testo e prezzo se ancora da pagare; pulsanti "Segna iscritto" / "Segna pagato" sotto ogni carta (al posto dello swipe, che serve già a cambiare scheda); "Da archiviare" in fondo alla scheda. Il controllo del backup nel riquadro si accende quando ci sarà il backup (§8). Badge sull'icona con rilevamento della funzione (da provare sull'iPhone).
 
-### 4.2 Mi piacciono (sezione sotto "In calendario")
+### 4.2 Mi piace (sezione sotto "In calendario")
+
+**Deciso con l'utente (dic 2026):** la sezione si chiama "Mi piace" e si riempie soprattutto mettendo il cuore ♥ a una gara proposta nella scheda Gare (§4.7). Al posto dei due link esterni c'è il pulsante "Scopri le prossime gare" che apre le Proposte.
 
 Elenco delle gare con `stato = "mi_piace"`, ordinate per data. Le gare passate si nascondono (con un interruttore "mostra passate"). Sistema volutamente semplice: niente valutazioni o punteggi, una gara o ti piace o no.
 
@@ -225,14 +227,32 @@ Pulsanti: "Modifica", "Sposta in…" (Mi piace / In calendario / Disputata / Non
 
 ### 4.7 Gare
 
-L'archivio completo: **tutte le gare**, in qualunque stato.
+**Rifatta con l'utente (dic 2026).** In alto un selettore a due voci: **Proposte** (si apre questa) e **Le mie gare**.
 
-- In cima il pulsante grande **"Nuova gara"**, che apre il modulo (§5). Il modulo chiede lo stato: "Mi piace" (default), "In calendario", "Disputata".
-- Sotto, "Tutte le gare (N)": casella di ricerca per nome/città e filtro per stato (Tutte / In calendario / Mi piacciono / Disputate / Non partecipate).
+**Proposte**: le prossime gare della Campania dal calendario di **podistiche.it** (file `dati/calendario.json`, vedi §4.8).
+- Ricerca per nome, città o organizzatore: cercando si guarda in tutta la regione.
+- Filtri a pillole: zona "Napoli e provincia" (scelta all'inizio) / "Tutta la Campania", e distanza (5 km, 10 km, Mezza, Maratona, Altre).
+- Elenco per mese ("DICEMBRE 2026"). Ogni carta: calendarietto, nome, città (provincia), distanza, "tra N giorni", ora; tocco = apre la scheda della gara su podistiche.it.
+- **Cuore ♥**: mette la gara in "Mi piace" (crea una gara collegata alla proposta, campo `fonte`); toccarlo di nuovo la toglie, chiedendo conferma solo se ci hai aggiunto dati tuoi. Se la gara è già "In calendario" o "Disputata" al posto del cuore c'è la pillola dello stato e il tocco apre la tua gara.
+- In fondo: fonte e ora dell'ultimo aggiornamento, e il pulsante **"Aggiungi una gara a mano"** (il modulo §5), che resta una cosa a parte.
+
+**Le mie gare**: l'archivio completo delle mie gare, in qualunque stato, con "Aggiungi una gara a mano" in cima.
+
+- In cima il pulsante grande **"Aggiungi una gara a mano"**, che apre il modulo (§5). Il modulo chiede lo stato: "Mi piace" (default), "In calendario", "Disputata".
+- Sotto, "Le mie gare (N)": casella di ricerca per nome/città e filtro per stato (Tutte / In calendario / Mi piace / Disputate / Non partecipate).
 - Ogni scheda: data, nome, città, distanza arrotondata e una pillola con lo stato. Tocco → dettaglio gara (§4.4), dove ci sono tutte le azioni già descritte (modifica, sposta, elimina, allegati).
 - Ordine: dalla più recente/futura alla più vecchia.
 - Fatto (dic 2026): ricerca senza accenti/maiuscole, filtri a "pillole" che scorrono in orizzontale con il numero di gare per stato; ricerca e filtro restano quando torni dal dettaglio.
 - Ogni carta ha a sinistra un **calendarietto** (giorno della settimana, giorno, mese e anno abbreviato se non è l'anno corrente, es. "GEN '27").
+
+### 4.8 Calendario automatico delle gare (deciso con l'utente, dic 2026)
+
+- **Fonte: podistiche.it**, pagina della Campania. Scelta perché il suo robots.txt permette la lettura automatica delle pagine delle gare e i dati sono già ordinati (schema.org `SportsEvent`). garepodistiche.com è stato scartato: il suo robots.txt vieta gli assistenti AI (`Claude-User`) e quindi non si può sviluppare su di esso; per usarlo servirebbe il permesso del gestore.
+- **Chi lo aggiorna**: GitHub Actions (`.github/workflows/calendario.yml`), **due volte al giorno** (6:17 e 18:17 ora italiana d'inverno), esegue `strumenti/aggiorna_calendario.py` (solo Python di base) e salva `dati/calendario.json` nel repository solo se è cambiato. Si può avviare anche a mano da GitHub → Actions → "Run workflow".
+- **Gentile con il sito**: una decina di pagine elenco a giro, una pausa di 2,5 s tra le richieste, la scheda di ogni gara riaperta al massimo una volta a settimana. Si salvano solo dati di fatto (nome, data, ora, luogo, provincia, distanza, prezzo, organizzatore, coordinate) e il link alla scheda; niente descrizioni né immagini.
+- **Limite noto**: ogni pagina elenco del sito mostra solo le prime 15 gare; unendo le pagine per distanza si coprono alcuni mesi, non tutto l'anno. Le gare lontane compaiono man mano che si avvicinano.
+- **Nell'app** (`js/calendario.js`): il file si scarica all'apertura e quando torni nell'app dopo almeno un'ora; il service worker tiene l'ultima copia per l'uso offline (cache `calendario-dati`, prima la rete).
+- **Le tue gare si aggiornano**: per ogni gara collegata (`fonte.id`), ancora "Mi piace" o "In calendario", se il calendario cambia un campo (nome, data, ora, città, provincia, ritrovo, distanza, link, organizzatore, prezzo) e tu quel campo non l'avevi modificato, prende il valore nuovo. Il confronto usa l'ultima versione vista (`fonte.valori`). Un messaggio avvisa: "1 tua gara aggiornata dal calendario".
 
 ## 5. Moduli di inserimento
 
@@ -346,7 +366,8 @@ Da verificare sull'iPhone reale, con l'app aggiunta alla Home:
 
 ## 12. Fuori dalla v1 (idee future)
 
-- Importazione automatica delle gare da garepodistiche.com o podistiche.it. L'app non può leggere direttamente quei siti (il browser lo blocca: CORS). Soluzione proposta, gratuita e senza server: un'azione automatica di GitHub (GitHub Actions) che una volta al giorno legge il calendario della Campania, salva un file `dati/calendario.json` nel repository e lo pubblica insieme all'app; l'app lo mostra in "Mi piacciono" con un pulsante "Aggiungi". Prima di farlo: verificare le condizioni d'uso dei due siti e accettare che, se cambiano grafica, l'importazione si rompe finché non la si sistema. Da fare dopo che la v1 funziona.
+- Altre regioni nelle Proposte (basta aggiungere le loro pagine allo script), e più mesi di calendario se il sito offre un elenco completo.
+- (Fatto in dic 2026, vedi §4.8, con podistiche.it.) Idea originale: importazione automatica delle gare da garepodistiche.com o podistiche.it. L'app non può leggere direttamente quei siti (il browser lo blocca: CORS). Soluzione proposta, gratuita e senza server: un'azione automatica di GitHub (GitHub Actions) che una volta al giorno legge il calendario della Campania, salva un file `dati/calendario.json` nel repository e lo pubblica insieme all'app; l'app lo mostra in "Mi piacciono" con un pulsante "Aggiungi". Prima di farlo: verificare le condizioni d'uso dei due siti e accettare che, se cambiano grafica, l'importazione si rompe finché non la si sistema. Da fare dopo che la v1 funziona.
 - Sincronizzazione tra più dispositivi.
 - Collegamento con Strava o Garmin.
 - Mappa delle gare.

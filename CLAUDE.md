@@ -43,10 +43,18 @@ Istruzioni per Claude in questo progetto. Le specifiche complete sono in `SPECIF
 │   ├── backup.js          # esporta / importa JSON
 │   └── views/             # una vista per schermata
 ├── icons/                 # icon-192.png, icon-512.png, icon-maskable-512.png, apple-touch-icon.png
+├── dati/
+│   └── calendario.json    # prossime gare in Campania, scritto da GitHub Actions (non a mano)
+├── strumenti/
+│   └── aggiorna_calendario.py  # legge podistiche.it; NON fa parte dell'app (gira su GitHub)
+├── .github/workflows/
+│   └── calendario.yml     # esegue lo script due volte al giorno e salva dati/calendario.json
 ├── SPECIFICHE.md
 ├── CLAUDE.md
 └── privato/               # dati personali, ESCLUSA da Git (.gitignore)
 ```
+
+Lo script in `strumenti/` è l'unica eccezione alla regola "niente build": gira su GitHub, non nel telefono, e usa solo Python di base (nessuna libreria). L'app non dipende da lui: legge solo il file `dati/calendario.json`.
 
 **Il repository è pubblico.** Nei file che finiscono su GitHub non scrivere mai dati personali dell'utente: nome, società, gare corse, tempi. Questi stanno solo in `privato/` (esclusa da Git) o nell'app sul telefono.
 

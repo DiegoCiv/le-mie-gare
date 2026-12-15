@@ -9,6 +9,8 @@ import statistiche from './views/statistiche.js';
 import impostazioni from './views/impostazioni.js';
 import dettaglioGara from './views/dettaglio-gara.js';
 import { nuovaGara, modificaGara } from './views/modulo-gara.js';
+import { aggiornaDalCalendario } from './calendario.js';
+import { mostraToast } from './toast.js';
 
 const ROTTA_INIZIALE = '/in-programma';
 
@@ -21,7 +23,7 @@ const ORDINE_SCHEDE = ['in-programma', 'medagliere', 'gare', 'statistiche'];
 const rotte = [
   { schema: /^\/in-programma$/, vista: inProgramma },
   { schema: /^\/medagliere$/, vista: medagliere },
-  { schema: /^\/gare$/, vista: gare },
+  { schema: /^\/gare(?:\/(proposte|mie))?$/, vista: gare }, // #/gare/proposte, #/gare/mie
   { schema: /^\/statistiche$/, vista: statistiche },
   { schema: /^\/impostazioni$/, vista: impostazioni }, // dall'ingranaggio in alto a destra
   { schema: /^\/gara\/nuova$/, vista: nuovaGara },
@@ -250,6 +252,27 @@ for (const link of el.schede) {
   });
 }
 
+// ---------- Calendario delle gare ----------
+// All'apertura (e quando torni nell'app dopo almeno un'ora) si scarica il calendario
+// e le tue gare collegate si aggiornano da sole (data, ora, luogo cambiati dall'organizzatore).
+const OGNI_QUANTO_MS = 60 * 60 * 1000;
+let ultimoControllo = 0;
+
+async function controllaCalendario() {
+  ultimoControllo = Date.now();
+  const { aggiornate } = await aggiornaDalCalendario({ forza: true });
+  if (!aggiornate) return;
+  mostraToast(aggiornate === 1 ? '1 tua gara aggiornata dal calendario' : `${aggiornate} tue gare aggiornate dal calendario`);
+  // ridisegna la schermata con i dati nuovi, ma mai un modulo che stai compilando
+  if (vistaCorrente && livello(vistaCorrente) < 2) mostraRotta();
+}
+
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible' && Date.now() - ultimoControllo > OGNI_QUANTO_MS) {
+    controllaCalendario();
+  }
+});
+
 // ---------- Avvio ----------
 
 if (!location.hash) {
@@ -261,3 +284,4 @@ mostraRotta();
 attivaSwipe();
 registraServiceWorker();
 richiediMemoriaPersistente();
+controllaCalendario();

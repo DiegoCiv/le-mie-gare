@@ -4,7 +4,7 @@
 // IMPORTANTE: a ogni modifica di un file dell'app incrementa VERSIONE
 // (pettorali-v5 → pettorali-v6 → ...). È così che l'iPhone capisce che c'è un aggiornamento.
 
-const VERSIONE = 'pettorali-v10';
+const VERSIONE = 'pettorali-v11';
 
 // Elenco esplicito dei file da precaricare (percorsi relativi a questo file).
 const FILE_APP = [
@@ -23,6 +23,7 @@ const FILE_APP = [
   './js/gara.js',
   './js/stats.js',
   './js/scadenze.js',
+  './js/calendario.js',
   './js/conferma.js',
   './js/views/in-programma.js',
   './js/views/medagliere.js',
@@ -89,8 +90,30 @@ self.addEventListener('fetch', (evento) => {
   const url = new URL(richiesta.url);
   if (url.origin !== self.location.origin) return; // risorse esterne: non le gestiamo
 
+  // Il calendario delle gare cambia due volte al giorno: prima la rete, e se manca l'ultima copia salvata
+  if (url.pathname.includes('/dati/')) {
+    evento.respondWith(datiPrimaLaRete(richiesta));
+    return;
+  }
+
   evento.respondWith(IN_SVILUPPO ? primaLaRete(richiesta) : primaLaCache(richiesta));
 });
+
+// Cache a parte per i dati, che non si cancella quando esce una nuova versione dell'app
+const CACHE_DATI = 'calendario-dati';
+
+async function datiPrimaLaRete(richiesta) {
+  const cache = await caches.open(CACHE_DATI);
+  try {
+    const risposta = await fetch(richiesta, { cache: 'no-cache' });
+    if (risposta.ok) await cache.put(richiesta.url.split('?')[0], risposta.clone());
+    return risposta;
+  } catch {
+    const salvata = await cache.match(richiesta.url.split('?')[0]);
+    if (salvata) return salvata;
+    throw new Error('Calendario non disponibile offline');
+  }
+}
 
 async function primaLaCache(richiesta) {
   const cache = await caches.open(VERSIONE);
