@@ -129,6 +129,8 @@ Store `impostazioni` in IndexedDB (chiave → valore), **non** `localStorage`: c
 - `ultimoBackup`: data dell'ultimo backup esportato
 - `societa`: nome della propria ASD (testo libero, per riferimento)
 
+Unica eccezione: il **tema** (automatico / chiaro / scuro) sta nel `localStorage` (chiave `pettorali-tema`), perché va letto prima di disegnare la pagina per evitare un lampo del tema sbagliato. È una preferenza del telefono, non un dato da backup.
+
 ## 4. Navigazione e schermate
 
 Barra di navigazione in basso, stile iOS, con 4 schede (decise con l'utente, dic 2026):
@@ -207,6 +209,7 @@ Pulsanti: "Modifica", "Sposta in…" (Mi piace / In calendario / Disputata / Non
 
 ### 4.6 Impostazioni e backup (dall'ingranaggio in alto a destra)
 
+- **Aspetto**: selettore a segmenti Automatico / Chiaro / Scuro. Automatico segue l'iPhone; la scelta si applica subito.
 - Nome della propria società (testo).
 - **Esporta backup** (§8).
 - **Importa backup** (§8).
@@ -317,7 +320,7 @@ Fino ad allora l'utente può inserirle a mano con il modulo gara.
 - **Persistenza**: all'avvio chiamare `navigator.storage.persist()` se disponibile, per ridurre il rischio che iOS cancelli i dati.
 - Testo minimo 16 px negli input (evita lo zoom automatico di Safari).
 - Aree toccabili di almeno 44×44 px.
-- Supporto tema chiaro e scuro automatico (`prefers-color-scheme`).
+- Tema chiaro e scuro: automatico (`prefers-color-scheme`) oppure scelto in Impostazioni (§4.6). Chiaro: grigio chiaro iOS con accento arancione. Scuro: nero e blu notte (sfondo `#060a14`, riquadri `#111a2e`) con accento **giallo** (`#ffd23f`) e testo scuro sui pulsanti gialli.
 - Nessuna risorsa da CDN o Google Fonts: tutto locale, così funziona offline. Usare il font di sistema (`-apple-system, system-ui, sans-serif`).
 
 ## 11. Test di accettazione

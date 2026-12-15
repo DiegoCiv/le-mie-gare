@@ -13,6 +13,8 @@
   --testo-secondario: #6c6c70;
   --bordo: rgba(60, 60, 67, 0.18);
   --barra: rgba(249, 249, 249, 0.92);
+  --segmenti: rgba(118, 118, 128, 0.12);  /* fondo del selettore a segmenti */
+  --segmento-scelto: #ffffff;
 
   --accento: #c2410c;          /* arancio "pettorale" */
   --accento-testo: #ffffff;
@@ -29,22 +31,52 @@
   --sicura-dx: env(safe-area-inset-right, 0px);
 }
 
-/* ---------- Tema scuro ---------- */
+/* ---------- Tema scuro: nero e blu notte, con il giallo ----------
+   Vale in due casi:
+   - tema "Automatico" (nessun data-tema) e iPhone in modalità scura;
+   - tema "Scuro" scelto in Impostazioni (data-tema="scuro" su <html>).
+   Le due regole hanno gli stessi colori: se ne cambi uno, cambialo in entrambe. */
 @media (prefers-color-scheme: dark) {
-  :root {
-    --sfondo: #000000;
-    --superficie: #1c1c1e;
-    --testo: #f2f2f7;
-    --testo-secondario: #98989f;
-    --bordo: rgba(84, 84, 88, 0.6);
-    --barra: rgba(22, 22, 24, 0.92);
+  :root:not([data-tema="chiaro"]) {
+    color-scheme: dark;
+    --sfondo: #060a14;
+    --superficie: #111a2e;
+    --testo: #eef2fa;
+    --testo-secondario: #8e9ab3;
+    --bordo: rgba(130, 150, 195, 0.22);
+    --barra: rgba(9, 14, 28, 0.9);
+    --segmenti: rgba(130, 150, 195, 0.16);
+  --segmento-scelto: #26365a;
 
-    --accento: #ff8a50;
-    --accento-testo: #1c1c1e;
-    --accento-tenue: rgba(255, 138, 80, 0.16);
+    --accento: #ffd23f;
+    --accento-testo: #0a1020;
+    --accento-tenue: rgba(255, 210, 63, 0.16);
 
     --ombra: none;
   }
+}
+
+:root[data-tema="scuro"] {
+  color-scheme: dark;
+  --sfondo: #060a14;
+  --superficie: #111a2e;
+  --testo: #eef2fa;
+  --testo-secondario: #8e9ab3;
+  --bordo: rgba(130, 150, 195, 0.22);
+  --barra: rgba(9, 14, 28, 0.9);
+  --segmenti: rgba(130, 150, 195, 0.16);
+  --segmento-scelto: #26365a;
+
+  --accento: #ffd23f;
+  --accento-testo: #0a1020;
+  --accento-tenue: rgba(255, 210, 63, 0.16);
+
+  --ombra: none;
+}
+
+/* Tema "Chiaro" scelto a mano: anche i controlli del sistema restano chiari */
+:root[data-tema="chiaro"] {
+  color-scheme: light;
 }
 
 /* ---------- Base ---------- */
@@ -380,6 +412,68 @@ main {
   margin: 0 16px;
   font-size: 13px;
   color: var(--testo-secondario);
+}
+
+/* Nota sotto un gruppo di impostazioni */
+.nota-gruppo {
+  margin: -16px 16px 24px;
+}
+
+/* Selettore a segmenti, stile iOS (es. Automatico / Chiaro / Scuro) */
+.segmenti {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 2px;
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  padding: 2px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--segmenti);
+}
+
+.segmenti label {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 40px;
+  border-radius: 8px;
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--testo-secondario);
+  cursor: pointer;
+}
+
+.segmenti svg {
+  width: 18px;
+  height: 18px;
+}
+
+/* Il pallino della scelta è invisibile ma resta toccabile e usabile con VoiceOver */
+.segmenti input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.segmenti label:has(input:checked) {
+  background: var(--segmento-scelto);
+  color: var(--testo);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+}
+
+.segmenti label:has(input:checked) svg {
+  color: var(--accento);
+}
+
+.segmenti label:has(input:focus-visible) {
+  outline: 3px solid var(--accento);
+  outline-offset: 1px;
 }
 
 /* ---------- Barra delle schede in basso ---------- */

@@ -1,6 +1,7 @@
 // Avvio dell'app, router (navigazione con l'hash, es. #/in-programma), schede,
 // animazioni di passaggio tra le schede e swipe a destra/sinistra.
 import { registraServiceWorker, richiediMemoriaPersistente } from './pwa.js';
+import { applicaTema } from './tema.js';
 import inProgramma from './views/in-programma.js';
 import medagliere from './views/medagliere.js';
 import gare from './views/gare.js';
@@ -244,6 +245,7 @@ if (!location.hash) {
   // Prima apertura (o dalla Home): scheda iniziale, senza voce in più nella cronologia
   history.replaceState(null, '', `#${ROTTA_INIZIALE}`);
 }
+applicaTema();
 mostraRotta();
 attivaSwipe();
 registraServiceWorker();
