@@ -326,12 +326,10 @@ function creaModulo(nuova) {
         base = completaGara(trovata);
       }
 
-      // "Sposta in → Disputata" dal dettaglio apre il modulo con lo stato già scelto
+      // "Sposta in → Disputata" (o "Com'è andata?") apre il modulo con lo stato già scelto.
+      // Finché non scrivi niente, uscire non chiede conferma: lo stato si salva solo con "Salva".
       const garaIniziale = { ...base };
-      if (statoRichiesto && STATI[statoRichiesto]) {
-        garaIniziale.stato = statoRichiesto;
-        modificato = statoRichiesto !== base.stato;
-      }
+      if (statoRichiesto && STATI[statoRichiesto]) garaIniziale.stato = statoRichiesto;
 
       contenitore.innerHTML = htmlModulo(garaIniziale, nuova);
       const form = contenitore.querySelector('form');

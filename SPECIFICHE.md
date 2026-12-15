@@ -168,6 +168,8 @@ Azioni rapide da ogni scheda (con swipe o menu "…"), senza aprire il dettaglio
 
 Le gare in programma con data passata vanno mostrate in una sezione separata in fondo, "Da archiviare", con il pulsante **"Com'è andata?"** che apre il modulo risultato (§5.3) oppure "Non ho partecipato".
 
+Fatto (dic 2026): riquadro "Da fare" (§7.2, il nome della gara in grassetto all'inizio di ogni riga, così la frase funziona con qualunque nome); indicatore di scadenza con pallino colorato + testo e prezzo se ancora da pagare; pulsanti "Segna iscritto" / "Segna pagato" sotto ogni carta (al posto dello swipe, che serve già a cambiare scheda); "Da archiviare" in fondo alla scheda. Il controllo del backup nel riquadro si accende quando ci sarà il backup (§8). Badge sull'icona con rilevamento della funzione (da provare sull'iPhone).
+
 ### 4.2 Mi piacciono (sezione sotto "In calendario")
 
 Elenco delle gare con `stato = "mi_piace"`, ordinate per data. Le gare passate si nascondono (con un interruttore "mostra passate"). Sistema volutamente semplice: niente valutazioni o punteggi, una gara o ti piace o no.

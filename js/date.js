@@ -8,7 +8,8 @@ const fmtSettimana = new Intl.DateTimeFormat('it-IT', { weekday: 'short' });
 const fmtMese = new Intl.DateTimeFormat('it-IT', { month: 'short' });
 const fmtKm = new Intl.NumberFormat('it-IT', { maximumFractionDigits: 2 });
 const fmtKmPrecisi = new Intl.NumberFormat('it-IT', { minimumFractionDigits: 2, maximumFractionDigits: 3 });
-const fmtEuro = new Intl.NumberFormat('it-IT', { style: 'currency', currency: 'EUR', minimumFractionDigits: 0, maximumFractionDigits: 2 });
+const fmtEuro = new Intl.NumberFormat('it-IT', { style: 'currency', currency: 'EUR', minimumFractionDigits: 0, maximumFractionDigits: 0 });
+const fmtEuroCentesimi = new Intl.NumberFormat('it-IT', { style: 'currency', currency: 'EUR', minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
 const due = (n) => String(n).padStart(2, '0');
 
@@ -94,9 +95,10 @@ export function formattaKmPrecisi(km) {
   return km == null ? '' : fmtKmPrecisi.format(km);
 }
 
-/** 20 → "20 €" · 12.5 → "12,50 €". */
+/** 20 → "20 €" · 12.5 → "12,50 €" (i centesimi, se ci sono, sempre a due cifre). */
 export function formattaEuro(euro) {
-  return euro == null ? '' : fmtEuro.format(euro);
+  if (euro == null) return '';
+  return (Number.isInteger(euro) ? fmtEuro : fmtEuroCentesimi).format(euro);
 }
 
 /** 5730 → "1:35:30" · 2535 → "42:15". */

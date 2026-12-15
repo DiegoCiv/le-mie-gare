@@ -25,6 +25,8 @@
   --rosso: #d1281d;
   --blu: #1f6fd1;
   --rosa: #d6336c;
+  --giallo: #b45309;           /* scadenza vicina (4–7 giorni): ambra, leggibile sul chiaro */
+  --rosso-scuro: #8f1d15;      /* scadenza passata */
 
   --altezza-schede: 50px;      /* barra in basso, senza l'area sicura */
   --raggio: 14px;
@@ -61,6 +63,8 @@
   --rosso: #ff6b5e;
   --blu: #6aa8ff;
   --rosa: #ff7aa8;
+  --giallo: #fbbf24;
+  --rosso-scuro: #e0564a;
 
     --ombra: none;
   }
@@ -84,6 +88,8 @@
   --rosso: #ff6b5e;
   --blu: #6aa8ff;
   --rosa: #ff7aa8;
+  --giallo: #fbbf24;
+  --rosso-scuro: #e0564a;
 
   --ombra: none;
 }
@@ -670,16 +676,66 @@ main {
   opacity: 0.6;
 }
 
-/* Pulsante rapido sotto la carta (es. "Metti in calendario") */
+/* Gare che mi piacevano ma ormai passate ("Mostra passate") */
+.carta-passata .carta-link {
+  opacity: 0.6;
+}
+
+/* Riga della scadenza sotto le pillole (§7.1): colore + testo, mai solo il colore */
+.carta-scadenza {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 5px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--testo-secondario);
+}
+
+.scadenza-punto {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.carta-scadenza svg {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  stroke-width: 3;
+}
+
+.carta-prezzo {
+  font-weight: 500;
+  color: var(--testo-secondario);
+}
+
+.scadenza-neutro { font-weight: 500; }
+.scadenza-ok { color: var(--verde); }
+.scadenza-verde { color: var(--verde); }
+.scadenza-giallo { color: var(--giallo); }
+.scadenza-rosso { color: var(--rosso); }
+.scadenza-scaduta { color: var(--rosso-scuro); }
+.scadenza-scaduta .scadenza-testo { text-decoration: line-through; }
+
+/* Pulsanti rapidi sotto la carta (es. "Segna pagato", "In calendario") */
+.carta-azioni {
+  display: flex;
+  border-top: 0.5px solid var(--bordo);
+}
+
 .carta-azione {
+  flex: 1 1 0;
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 6px;
-  width: 100%;
+  min-width: 0;
   min-height: 44px;
+  padding: 0 8px;
   border: 0;
-  border-top: 0.5px solid var(--bordo);
   background: none;
   color: var(--accento);
   font-size: 15px;
@@ -687,13 +743,184 @@ main {
   cursor: pointer;
 }
 
+.carta-azione + .carta-azione {
+  border-left: 0.5px solid var(--bordo);
+}
+
+.carta-azione span {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
 .carta-azione svg {
+  flex: none;
   width: 18px;
   height: 18px;
 }
 
+.carta-azione.pericolo {
+  color: var(--rosso);
+  font-weight: 500;
+}
+
+.carta-azione.tenue {
+  color: var(--testo-secondario);
+  font-weight: 500;
+}
+
 .carta-azione:active {
   background: var(--accento-tenue);
+}
+
+.carta-azione:disabled {
+  opacity: 0.5;
+}
+
+/* ---------- Riquadro "Da fare" in cima a In programma (§7.2) ---------- */
+.avvisi {
+  margin-bottom: 28px;
+  overflow: hidden;
+  border-radius: var(--raggio);
+  background: var(--superficie);
+  border-left: 3px solid var(--accento);
+  box-shadow: var(--ombra);
+}
+
+.avvisi-titolo {
+  padding: 12px 16px 4px;
+  font-size: 13px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--accento);
+}
+
+.avvisi-elenco {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* linea tra le righe, che parte dopo l'icona come negli elenchi iOS */
+.avvisi-elenco li + li {
+  position: relative;
+}
+
+.avvisi-elenco li + li::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 54px;
+  right: 0;
+  border-top: 0.5px solid var(--bordo);
+}
+
+.avviso {
+  display: grid;
+  grid-template-columns: 26px 1fr auto;
+  align-items: center;
+  gap: 12px;
+  min-height: 52px;
+  padding: 10px 10px 10px 16px;
+  color: var(--testo);
+  font-size: 15px;
+  line-height: 1.35;
+  text-decoration: none;
+}
+
+.avviso:active {
+  background: var(--accento-tenue);
+}
+
+.avviso-icona {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+}
+
+.avviso-icona svg {
+  width: 22px;
+  height: 22px;
+  stroke-width: 2;
+}
+
+.avviso-testo strong {
+  font-weight: 700;
+}
+
+.avviso-rosso .avviso-icona { color: var(--rosso); }
+.avviso-giallo .avviso-icona { color: var(--giallo); }
+.avviso-verde .avviso-icona { color: var(--verde); }
+.avviso-accento .avviso-icona { color: var(--accento); }
+.avviso-blu .avviso-icona { color: var(--blu); }
+.avviso-neutro .avviso-icona { color: var(--testo-secondario); }
+
+/* Niente da fare: una riga piccola e tranquilla */
+.avvisi-vuoto {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin: 0 0 20px;
+  font-size: 14px;
+  color: var(--testo-secondario);
+}
+
+.avvisi-vuoto svg {
+  width: 16px;
+  height: 16px;
+  stroke-width: 2.6;
+  color: var(--verde);
+}
+
+/* ---------- Mi piacciono e Da archiviare ---------- */
+#filtri-mi-piacciono .filtri {
+  margin-top: 0;
+  margin-bottom: 4px;
+}
+
+.filtri-divisore {
+  flex: none;
+  align-self: center;
+  width: 1px;
+  height: 24px;
+  background: var(--bordo);
+}
+
+#elenco-mi-piacciono {
+  margin-top: 8px;
+}
+
+.risultati-ricerca + #elenco-mi-piacciono {
+  margin-top: 8px;
+}
+
+.gruppo-passate {
+  margin: 12px 0 0;
+}
+
+.cerca-altre {
+  margin-top: 20px;
+}
+
+.cerca-altre .nota {
+  margin-bottom: 8px;
+}
+
+.cerca-altre .pulsante-secondario {
+  margin-bottom: 8px;
+  font-size: 15px;
+}
+
+.cerca-altre .pulsante-secondario svg {
+  width: 17px;
+  height: 17px;
+}
+
+.sezione-nota {
+  margin: -4px 4px 12px;
 }
 
 /* ---------- Ricerca e filtri (scheda Gare) ---------- */

@@ -4,14 +4,16 @@
 import { esc } from '../html.js';
 import { icone } from '../icone.js';
 import { STATI, STATI_ISCRIZIONE, etichettaDistanza, distanzaPerPasso } from '../gara.js';
-import { pezziData, formattaData, quandoRelativo, giorniDaOggi, formattaTempo, formattaPasso } from '../date.js';
+import { pezziData, formattaData, quandoRelativo, giorniDaOggi, formattaTempo, formattaPasso, formattaEuro } from '../date.js';
+import { statoScadenza, testoScadenzaMiPiace } from '../scadenze.js';
 
 /**
  * @param gara la gara
  * @param opzioni.mostraStato  aggiunge la pillola con lo stato (scheda Gare)
- * @param opzioni.azione       pulsante rapido sotto la carta: { testo, nome } (es. "In calendario")
+ * @param opzioni.azioni       pulsanti rapidi sotto la carta: [{ nome, testo, icona?, stile? }]
+ *                             (es. "In calendario", "Segna pagato"); stile "pericolo" = rosso
  */
-export function cartaGara(gara, { mostraStato = false, azione = null } = {}) {
+export function cartaGara(gara, { mostraStato = false, azioni = [] } = {}) {
   const data = pezziData(gara.data);
   const annoDiverso = data.anno !== new Date().getFullYear();
   const futura = gara.data && giorniDaOggi(gara.data) >= 0;
@@ -40,8 +42,24 @@ export function cartaGara(gara, { mostraStato = false, azione = null } = {}) {
     if (passo) pillole.push(`<span class="pillola pillola-neutra">${passo}</span>`);
   }
 
+  // Riga della scadenza (§7.1): colore + testo, mai solo il colore. Il prezzo se c'è ancora da pagare.
+  let scadenza = '';
+  const indicatore = statoScadenza(gara);
+  if (indicatore && (indicatore.livello === 'ok' || futura)) {
+    const prezzo = !gara.iscrizione?.pagato && gara.iscrizione?.prezzo != null
+      ? `<span class="carta-prezzo"> · ${esc(formattaEuro(gara.iscrizione.prezzo))}</span>` : '';
+    scadenza = `
+      <span class="carta-scadenza scadenza-${indicatore.livello}">
+        ${indicatore.livello === 'ok' ? icone.spunta : '<span class="scadenza-punto" aria-hidden="true"></span>'}
+        <span class="scadenza-testo">${esc(indicatore.testo)}</span>${prezzo}
+      </span>`;
+  } else if (gara.stato === 'mi_piace' && futura) {
+    const testo = testoScadenzaMiPiace(gara);
+    if (testo) scadenza = `<span class="carta-scadenza scadenza-neutro"><span class="scadenza-testo">${esc(testo)}</span></span>`;
+  }
+
   return `
-    <article class="carta-gara">
+    <article class="carta-gara${gara.stato === 'mi_piace' && !futura ? ' carta-passata' : ''}">
       <a class="carta-link" href="#/gara/${encodeURIComponent(gara.id)}">
         <span class="carta-data" aria-hidden="true">
           <span class="carta-settimana">${esc(data.settimana)}</span>
@@ -53,13 +71,17 @@ export function cartaGara(gara, { mostraStato = false, azione = null } = {}) {
           <span class="carta-nome">${esc(gara.nome)}</span>
           <span class="carta-info">${info.filter(Boolean).map(esc).join(' · ')}</span>
           ${pillole.length ? `<span class="carta-pillole">${pillole.join('')}</span>` : ''}
+          ${scadenza}
         </span>
         <span class="carta-freccia">${icone.freccia}</span>
       </a>
-      ${azione ? `
-        <button type="button" class="carta-azione" data-azione="${esc(azione.nome)}" data-id="${esc(gara.id)}">
-          ${azione.icona ?? ''}<span>${esc(azione.testo)}</span>
-        </button>` : ''}
+      ${azioni.length ? `
+        <div class="carta-azioni">
+          ${azioni.map((a) => `
+            <button type="button" class="carta-azione${a.stile ? ` ${esc(a.stile)}` : ''}" data-azione="${esc(a.nome)}" data-id="${esc(gara.id)}">
+              ${a.icona ?? ''}<span>${esc(a.testo)}</span>
+            </button>`).join('')}
+        </div>` : ''}
     </article>`;
 }
 
