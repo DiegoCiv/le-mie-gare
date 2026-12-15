@@ -20,6 +20,12 @@
   --accento-testo: #ffffff;
   --accento-tenue: rgba(194, 65, 12, 0.12);
 
+  /* colori di stato (pillole, errori, conferme) */
+  --verde: #1d8a3a;
+  --rosso: #d1281d;
+  --blu: #1f6fd1;
+  --rosa: #d6336c;
+
   --altezza-schede: 50px;      /* barra in basso, senza l'area sicura */
   --raggio: 14px;
   --ombra: 0 1px 2px rgba(0, 0, 0, 0.06), 0 4px 14px rgba(0, 0, 0, 0.06);
@@ -51,6 +57,10 @@
     --accento: #ffd23f;
     --accento-testo: #0a1020;
     --accento-tenue: rgba(255, 210, 63, 0.16);
+  --verde: #4ade80;
+  --rosso: #ff6b5e;
+  --blu: #6aa8ff;
+  --rosa: #ff7aa8;
 
     --ombra: none;
   }
@@ -70,6 +80,10 @@
   --accento: #ffd23f;
   --accento-testo: #0a1020;
   --accento-tenue: rgba(255, 210, 63, 0.16);
+  --verde: #4ade80;
+  --rosso: #ff6b5e;
+  --blu: #6aa8ff;
+  --rosa: #ff7aa8;
 
   --ombra: none;
 }
@@ -358,6 +372,7 @@ main {
   color: var(--accento-testo);
   font-size: 17px;
   font-weight: 600;
+  text-decoration: none;  /* può essere anche un link (es. "Nuova gara") */
   cursor: pointer;
   transition: transform 0.12s;
 }
@@ -422,7 +437,8 @@ main {
 /* Selettore a segmenti, stile iOS (es. Automatico / Chiaro / Scuro) */
 .segmenti {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;       /* tante colonne quante le scelte */
   gap: 2px;
   width: 100%;
   min-width: 0;
@@ -482,6 +498,590 @@ main {
 .segmenti label:has(input:focus-visible) {
   outline: 3px solid var(--accento);
   outline-offset: 1px;
+}
+
+/* Selettore a segmenti su due righe (es. i 4 stati di una gara) */
+.segmenti.due-righe {
+  grid-auto-flow: row;
+  grid-template-columns: 1fr 1fr;
+}
+
+/* ---------- Pulsanti secondari ---------- */
+.pulsante-secondario {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 48px;
+  margin-bottom: 24px;
+  padding: 10px 14px;
+  border: 0;
+  border-radius: var(--raggio);
+  background: var(--superficie);
+  box-shadow: var(--ombra);
+  color: var(--accento);
+  font-size: 16px;
+  font-weight: 600;
+  text-decoration: none;
+  text-align: center;
+  cursor: pointer;
+}
+
+.pulsante-secondario svg {
+  flex: none;
+  width: 20px;
+  height: 20px;
+}
+
+.pulsante-secondario:active {
+  background: var(--accento-tenue);
+}
+
+.pulsante-secondario.pericolo {
+  color: var(--rosso);
+}
+
+/* ---------- Pillole (stato della gara, iscrizione, pagamento) ----------
+   Ognuna imposta solo il colore: lo sfondo è lo stesso colore, molto tenue. */
+.pillola {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: color-mix(in srgb, currentColor 16%, transparent);
+  color: var(--testo-secondario);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+
+.pillola svg {
+  width: 12px;
+  height: 12px;
+  stroke-width: 3;
+}
+
+.pillola-mi_piace { color: var(--rosa); }
+.pillola-in_programma { color: var(--accento); }
+.pillola-disputata { color: var(--verde); }
+.pillola-iscrizione-prenotato { color: var(--blu); }
+.pillola-iscrizione-iscritto { color: var(--verde); }
+.pillola-pagato { color: var(--verde); }
+.pillola-da-pagare { color: var(--rosso); }
+
+/* ---------- Carte delle gare negli elenchi ---------- */
+.elenco-gare {
+  display: grid;
+  gap: 10px;
+}
+
+.carta-gara {
+  overflow: hidden;
+  border-radius: var(--raggio);
+  background: var(--superficie);
+  box-shadow: var(--ombra);
+}
+
+.carta-link {
+  display: grid;
+  grid-template-columns: 52px 1fr auto;
+  align-items: center;
+  gap: 12px;
+  min-height: 72px;
+  padding: 12px 10px 12px 12px;
+  color: var(--testo);
+  text-decoration: none;
+}
+
+.carta-link:active {
+  background: var(--accento-tenue);
+}
+
+/* Il calendarietto con la data */
+.carta-data {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 6px 0 7px;
+  border-radius: 10px;
+  background: var(--sfondo);
+  box-shadow: inset 0 0 0 1px var(--bordo);
+  line-height: 1.05;
+  text-transform: uppercase;
+}
+
+.carta-settimana {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--accento);
+}
+
+.carta-giorno {
+  font-size: 22px;
+  font-weight: 800;
+}
+
+.carta-mese {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--testo-secondario);
+}
+
+.carta-corpo {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.carta-nome {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.carta-info {
+  overflow: hidden;
+  font-size: 14px;
+  color: var(--testo-secondario);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.carta-pillole {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 4px;
+}
+
+.carta-freccia svg {
+  width: 18px;
+  height: 18px;
+  color: var(--testo-secondario);
+  opacity: 0.6;
+}
+
+/* Pulsante rapido sotto la carta (es. "Metti in calendario") */
+.carta-azione {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  min-height: 44px;
+  border: 0;
+  border-top: 0.5px solid var(--bordo);
+  background: none;
+  color: var(--accento);
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.carta-azione svg {
+  width: 18px;
+  height: 18px;
+}
+
+.carta-azione:active {
+  background: var(--accento-tenue);
+}
+
+/* ---------- Ricerca e filtri (scheda Gare) ---------- */
+.ricerca {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 12px;
+  border-radius: 12px;
+  background: var(--superficie);
+  box-shadow: var(--ombra);
+  color: var(--testo-secondario);
+}
+
+.ricerca:focus-within {
+  outline: 2px solid var(--accento);
+}
+
+.ricerca svg {
+  flex: none;
+  width: 18px;
+  height: 18px;
+}
+
+.ricerca input {
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  border: 0;
+  outline: none;
+  background: none;
+  color: var(--testo);
+}
+
+/* Riga di filtri che scorre in orizzontale */
+.filtri {
+  position: relative;  /* le posizioni dei filtri si misurano da qui (gare.js) */
+  display: flex;
+  gap: 8px;
+  margin: 12px calc(-16px - var(--sicura-dx)) 0 calc(-16px - var(--sicura-sx));
+  padding: 0 calc(16px + var(--sicura-dx)) 4px calc(16px + var(--sicura-sx));
+  overflow-x: auto;
+  scrollbar-width: none;
+  touch-action: pan-x;
+}
+
+.filtri::-webkit-scrollbar {
+  display: none;
+}
+
+.filtro {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 0 14px;
+  border: 1px solid var(--bordo);
+  border-radius: 999px;
+  background: var(--superficie);
+  color: var(--testo);
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.filtro-numero {
+  font-size: 12px;
+  color: var(--testo-secondario);
+}
+
+.filtro[aria-pressed="true"] {
+  border-color: transparent;
+  background: var(--accento);
+  color: var(--accento-testo);
+}
+
+.filtro[aria-pressed="true"] .filtro-numero {
+  color: inherit;
+  opacity: 0.75;
+}
+
+.risultati-ricerca {
+  margin: 10px 4px 0;
+}
+
+.risultati-ricerca:empty {
+  display: none;
+}
+
+#elenco-gare {
+  margin-top: 12px;
+}
+
+/* ---------- Modulo gara ---------- */
+.modulo .gruppo > * + *,
+.modulo .gruppo > [hidden] + * {
+  border-top: 0.5px solid var(--bordo);
+}
+
+.campo {
+  display: block;
+  min-width: 0;
+  padding: 9px 16px 10px;
+}
+
+.campo-etichetta {
+  display: block;
+  margin-bottom: 3px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--testo-secondario);
+}
+
+.campo:focus-within > .campo-etichetta {
+  color: var(--accento);
+}
+
+.campo-input {
+  display: block;
+  width: 100%;
+  min-height: 34px;
+  padding: 4px 0;
+  border: 0;
+  border-radius: 0;
+  outline: none;
+  background: none;
+  color: var(--testo);
+  font-size: 17px;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.campo-input::placeholder {
+  color: var(--testo-secondario);
+  opacity: 0.55;
+}
+
+/* Date e ore di iOS: allineate a sinistra come gli altri campi */
+.campo-input::-webkit-date-and-time-value {
+  text-align: left;
+}
+
+select.campo-input {
+  padding-right: 22px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238e9ab3' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 10l5 5 5-5'/%3E%3C/svg%3E") no-repeat right center / 18px;
+}
+
+textarea.campo-input {
+  resize: vertical;
+  line-height: 1.4;
+}
+
+.campo-aiuto {
+  margin-top: 4px;
+  font-size: 13px;
+  color: var(--testo-secondario);
+}
+
+.campo-errore {
+  margin-top: 4px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--rosso);
+}
+
+.campo:has([aria-invalid="true"]) > .campo-etichetta {
+  color: var(--rosso);
+}
+
+/* Due campi sulla stessa riga (es. Data e Ora) */
+.campi-affiancati {
+  display: flex;
+}
+
+.campi-affiancati > .campo {
+  flex: 1;
+}
+
+.campi-affiancati > .campo + .campo {
+  border-left: 0.5px solid var(--bordo);
+}
+
+.campi-affiancati > .campo-stretto {
+  flex: 0 0 86px;
+}
+
+.campo .segmenti {
+  margin-top: 4px;
+}
+
+/* Interruttore acceso/spento, stile iOS */
+.campo-interruttore {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 54px;
+  cursor: pointer;
+}
+
+.interruttore {
+  position: relative;
+  flex: none;
+  width: 51px;
+  height: 31px;
+  margin: 0;
+  border-radius: 16px;
+  background: var(--segmenti);
+  -webkit-appearance: none;
+  appearance: none;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.interruttore::before {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 27px;
+  height: 27px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.25);
+  transition: transform 0.2s;
+}
+
+.interruttore:checked {
+  background: var(--accento);
+}
+
+.interruttore:checked::before {
+  transform: translateX(20px);
+}
+
+/* Tempo: ore, minuti, secondi */
+.tempo {
+  display: flex;
+  gap: 10px;
+}
+
+.tempo label {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.tempo .campo-input {
+  min-width: 0;
+  padding: 6px 4px;
+  border-radius: 8px;
+  background: var(--segmenti);
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.tempo span {
+  font-size: 14px;
+  color: var(--testo-secondario);
+}
+
+.passo-calcolato {
+  margin-top: 8px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--accento);
+}
+
+.passo-calcolato:empty {
+  display: none;
+}
+
+.modulo .pulsante-principale {
+  margin-top: 4px;
+}
+
+.modulo .pulsante-principale:disabled {
+  opacity: 0.6;
+}
+
+/* ---------- Dettaglio gara ---------- */
+.dettaglio-testa {
+  margin: 4px 4px 20px;
+}
+
+.dettaglio-nome {
+  margin: 8px 0 4px;
+  font-size: 26px;
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+
+.dettaglio-quando {
+  font-size: 15px;
+  color: var(--testo-secondario);
+}
+
+.dettaglio-relativo {
+  margin-left: 6px;
+  font-weight: 600;
+  color: var(--accento);
+}
+
+.riga > span:first-child {
+  flex: none;
+}
+
+.riga-testo {
+  display: block;
+  white-space: pre-wrap;
+}
+
+.azioni-dettaglio {
+  margin-top: 8px;
+}
+
+.sposta {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-bottom: 24px;
+}
+
+.sposta .pulsante-secondario {
+  margin: 0;
+  padding: 8px 6px;
+  font-size: 14px;
+  line-height: 1.2;
+}
+
+/* ---------- Finestra di conferma ---------- */
+.dialogo {
+  width: min(320px, calc(100% - 48px));
+  padding: 0;
+  border: 0;
+  border-radius: 14px;
+  background: var(--superficie);
+  color: var(--testo);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+}
+
+.dialogo::backdrop {
+  background: rgba(0, 0, 0, 0.55);
+}
+
+.dialogo-titolo {
+  padding: 20px 18px 6px;
+  font-size: 17px;
+  font-weight: 600;
+  text-align: center;
+}
+
+.dialogo-testo {
+  padding: 0 18px 18px;
+  font-size: 14px;
+  text-align: center;
+  color: var(--testo-secondario);
+}
+
+.dialogo-pulsanti {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  border-top: 0.5px solid var(--bordo);
+}
+
+.dialogo-pulsante {
+  min-height: 48px;
+  padding: 8px;
+  border: 0;
+  background: none;
+  color: var(--accento);
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.dialogo-pulsante + .dialogo-pulsante {
+  border-left: 0.5px solid var(--bordo);
+}
+
+.dialogo-pulsante-forte {
+  font-weight: 600;
+}
+
+.dialogo-pulsante.pericolo {
+  color: var(--rosso);
 }
 
 /* ---------- Barra delle schede in basso ---------- */

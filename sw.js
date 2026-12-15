@@ -4,7 +4,7 @@
 // IMPORTANTE: a ogni modifica di un file dell'app incrementa VERSIONE
 // (pettorali-v5 → pettorali-v6 → ...). È così che l'iPhone capisce che c'è un aggiornamento.
 
-const VERSIONE = 'pettorali-v7';
+const VERSIONE = 'pettorali-v9';
 
 // Elenco esplicito dei file da precaricare (percorsi relativi a questo file).
 const FILE_APP = [
@@ -17,11 +17,20 @@ const FILE_APP = [
   './js/icone.js',
   './js/toast.js',
   './js/tema.js',
+  './js/db.js',
+  './js/date.js',
+  './js/html.js',
+  './js/gara.js',
+  './js/stats.js',
+  './js/conferma.js',
   './js/views/in-programma.js',
   './js/views/medagliere.js',
   './js/views/gare.js',
   './js/views/statistiche.js',
   './js/views/impostazioni.js',
+  './js/views/carta-gara.js',
+  './js/views/dettaglio-gara.js',
+  './js/views/modulo-gara.js',
   './icons/icon.svg',
   './icons/icon-192.png',
   './icons/icon-512.png',

@@ -1,0 +1,144 @@
+// Dettaglio di una gara (SPECIFICHE §4.4): tutti i dati raggruppati, con le azioni
+// "Modifica", "Sposta in…" ed "Elimina" (con conferma).
+// Allegati e foto della medaglia arriveranno nei prossimi passi.
+import { icone } from '../icone.js';
+import { esc, linkSicuro } from '../html.js';
+import { leggiGara, salvaGara, eliminaGara } from '../db.js';
+import { mostraToast } from '../toast.js';
+import { chiediConferma } from '../conferma.js';
+import {
+  STATI, TIPI, STATI_ISCRIZIONE, MODALITA_ISCRIZIONE,
+  completaGara, dettaglioDistanza, distanzaPerPasso,
+} from '../gara.js';
+import {
+  formattaData, quandoRelativo, giorniDaOggi, formattaEuro, formattaTempo, formattaPasso,
+} from '../date.js';
+
+/** Una riga "etichetta → valore"; se il valore è vuoto la riga non c'è. Il valore è già HTML sicuro. */
+function riga(etichetta, valoreHtml) {
+  if (valoreHtml === '' || valoreHtml == null) return '';
+  return `<div class="riga"><span>${esc(etichetta)}</span><span class="riga-valore">${valoreHtml}</span></div>`;
+}
+
+function gruppo(titolo, righe) {
+  const contenuto = righe.filter(Boolean).join('');
+  if (!contenuto) return '';
+  return `<h2 class="gruppo-titolo">${esc(titolo)}</h2><div class="gruppo">${contenuto}</div>`;
+}
+
+const posizione = (pos, totale, prima = '') =>
+  pos ? `${pos}°${prima ? ` ${esc(prima)}` : ''}${totale ? ` su ${totale}` : ''}` : '';
+
+function htmlDettaglio(gara) {
+  const isc = gara.iscrizione;
+  const ris = gara.risultato ?? {};
+  const link = linkSicuro(gara.link);
+  const futura = giorniDaOggi(gara.data) >= 0;
+  const luogo = [gara.citta && `${gara.citta}${gara.provincia ? ` (${gara.provincia})` : ''}`, gara.luogoRitrovo]
+    .filter(Boolean).map(esc).join(' · ');
+
+  // Iscrizione: sempre per le gare in calendario; per le altre solo se c'è qualcosa da mostrare
+  const mostraIscrizione = gara.stato === 'in_programma' || isc.scadenza || isc.prezzo != null || isc.pettorale;
+  const iscrizione = mostraIscrizione ? gruppo('Iscrizione', [
+    gara.stato === 'in_programma' && riga('Stato', esc(STATI_ISCRIZIONE[isc.stato] ?? '')),
+    gara.stato === 'in_programma' && riga('Pagato', isc.pagato
+      ? `Sì${isc.dataPagamento ? `, ${esc(formattaData(isc.dataPagamento))}` : ''}`
+      : 'Non ancora'),
+    gara.stato === 'in_programma' && riga('Modalità', esc(MODALITA_ISCRIZIONE[isc.modalita] ?? '')),
+    isc.scadenza && riga('Scadenza', `${esc(formattaData(isc.scadenza))}${giorniDaOggi(isc.scadenza) >= 0 ? ` · ${esc(quandoRelativo(isc.scadenza))}` : ''}`),
+    isc.prezzo != null && riga('Prezzo', esc(formattaEuro(isc.prezzo))),
+    isc.notaPrezzo && riga('Nota prezzo', esc(isc.notaPrezzo)),
+    isc.limiteIscritti && riga('Limite iscritti', esc(String(isc.limiteIscritti))),
+    isc.pettorale && riga('Pettorale', esc(isc.pettorale)),
+  ]) : '';
+
+  const risultato = gara.stato === 'disputata' ? gruppo('Risultato', [
+    riga('Tempo', ris.tempoSecondi ? `<strong>${esc(formattaTempo(ris.tempoSecondi))}</strong>` : 'da inserire'),
+    ris.tempoSecondi && riga('Passo', esc(formattaPasso(ris.tempoSecondi, distanzaPerPasso(gara)))),
+    riga('Posizione', posizione(ris.posizioneAssoluta, ris.totaleArrivati)),
+    riga('Categoria', ris.posizioneCategoria ? posizione(ris.posizioneCategoria, ris.totaleCategoria, ris.categoria) : esc(ris.categoria ?? '')),
+    ris.note && riga('Com\'è andata', esc(ris.note)),
+  ]) : '';
+
+  const altriStati = Object.entries(STATI).filter(([v]) => v !== gara.stato);
+
+  return `
+    <header class="dettaglio-testa">
+      <span class="pillola pillola-${gara.stato}">${esc(STATI[gara.stato]?.etichetta ?? '')}</span>
+      <h2 class="dettaglio-nome">${esc(gara.nome)}</h2>
+      <p class="dettaglio-quando">
+        ${esc(formattaData(gara.data, { conAnno: true }))}${gara.ora ? ` · ore ${esc(gara.ora)}` : ''}
+        ${futura ? `<span class="dettaglio-relativo">${esc(quandoRelativo(gara.data))}</span>` : ''}
+      </p>
+    </header>
+
+    ${gruppo('Gara', [
+      riga('Luogo', luogo),
+      riga('Distanza', esc(dettaglioDistanza(gara))),
+      riga('Tipo', esc(TIPI[gara.tipo] ?? '')),
+      riga('Competitiva', gara.competitiva ? 'Sì' : 'No'),
+      gara.organizzatore && riga('Organizzatore', esc(gara.organizzatore)),
+    ])}
+    ${link ? `<a class="pulsante-secondario" href="${esc(link)}" target="_blank" rel="noopener noreferrer">${icone.esterno}<span>Apri pagina gara</span></a>` : ''}
+
+    ${risultato}
+    ${iscrizione}
+    ${gara.note ? gruppo('Note', [`<p class="riga riga-testo">${esc(gara.note)}</p>`]) : ''}
+
+    <div class="azioni-dettaglio">
+      <a class="pulsante-principale" href="#/gara/${encodeURIComponent(gara.id)}/modifica">${icone.matita}<span>Modifica</span></a>
+
+      <h2 class="gruppo-titolo">Sposta in…</h2>
+      <div class="sposta">
+        ${altriStati.map(([v, s]) => `<button type="button" class="pulsante-secondario" data-sposta="${v}">${esc(s.etichetta)}</button>`).join('')}
+      </div>
+
+      <button type="button" class="pulsante-secondario pericolo" id="elimina-gara">${icone.cestino}<span>Elimina gara</span></button>
+    </div>`;
+}
+
+export default {
+  titolo: 'Gara',
+  indietro: true,
+  livello: 1,
+
+  async mostra(contenitore, [id]) {
+    const trovata = await leggiGara(id);
+    if (!trovata) {
+      contenitore.innerHTML = `
+        <section class="vuoto">${icone.pettorale}<h2>Gara non trovata</h2><p>Forse è stata eliminata.</p>
+        <a class="pulsante-secondario" href="#/gare">Vai alle gare</a></section>`;
+      return;
+    }
+    const gara = completaGara(trovata);
+    contenitore.innerHTML = htmlDettaglio(gara);
+
+    // Sposta in… (Disputata apre il modulo, per inserire subito tempo e posizione)
+    for (const pulsante of contenitore.querySelectorAll('[data-sposta]')) {
+      pulsante.addEventListener('click', async () => {
+        const nuovoStato = pulsante.dataset.sposta;
+        if (nuovoStato === 'disputata') {
+          location.hash = `#/gara/${encodeURIComponent(gara.id)}/modifica/disputata`;
+          return;
+        }
+        await salvaGara({ ...gara, stato: nuovoStato });
+        mostraToast(`Spostata in "${STATI[nuovoStato].etichetta}"`);
+        await this.mostra(contenitore, [id]);
+      });
+    }
+
+    contenitore.querySelector('#elimina-gara').addEventListener('click', async () => {
+      const ok = await chiediConferma({
+        titolo: 'Eliminare la gara?',
+        testo: `"${gara.nome}" verrà cancellata definitivamente, con tutti i suoi dati.`,
+        conferma: 'Elimina',
+        pericolosa: true,
+      });
+      if (!ok) return;
+      await eliminaGara(gara.id);
+      mostraToast('Gara eliminata');
+      if (history.length > 1) history.back();
+      else location.replace('#/gare');
+    });
+  },
+};

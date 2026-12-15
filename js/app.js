@@ -7,6 +7,8 @@ import medagliere from './views/medagliere.js';
 import gare from './views/gare.js';
 import statistiche from './views/statistiche.js';
 import impostazioni from './views/impostazioni.js';
+import dettaglioGara from './views/dettaglio-gara.js';
+import { nuovaGara, modificaGara } from './views/modulo-gara.js';
 
 const ROTTA_INIZIALE = '/in-programma';
 
@@ -22,7 +24,10 @@ const rotte = [
   { schema: /^\/gare$/, vista: gare },
   { schema: /^\/statistiche$/, vista: statistiche },
   { schema: /^\/impostazioni$/, vista: impostazioni }, // dall'ingranaggio in alto a destra
-  // Prossimi passi: { schema: /^\/gara\/([\w-]+)$/, vista: dettaglioGara }, ...
+  { schema: /^\/gara\/nuova$/, vista: nuovaGara },
+  // es. #/gara/g_123/modifica oppure #/gara/g_123/modifica/disputata ("Sposta in → Disputata")
+  { schema: /^\/gara\/([\w-]+)\/modifica(?:\/([a-z_]+))?$/, vista: modificaGara },
+  { schema: /^\/gara\/([\w-]+)$/, vista: dettaglioGara },
 ];
 
 const el = {
@@ -46,20 +51,24 @@ function percorsoAttuale() {
   return hash || ROTTA_INIZIALE;
 }
 
+/** Quanto è "in profondità" una schermata: 0 = scheda, 1 = dettaglio/impostazioni, 2 = modulo. */
+const livello = (vista) => vista.livello ?? (vista.indietro ? 1 : 0);
+
 /**
  * Da che parte deve scorrere la nuova pagina:
- *  - "avanti"   = entra da destra (scheda più a destra, oppure si apre un dettaglio)
- *  - "indietro" = entra da sinistra (scheda più a sinistra, oppure si torna da un dettaglio)
+ *  - "avanti"   = entra da destra (scheda più a destra, oppure si va più in profondità)
+ *  - "indietro" = entra da sinistra (scheda più a sinistra, oppure si torna su)
  *  - null       = nessuna animazione (stessa pagina, primo avvio)
  */
 function direzioneVerso(nuovaVista) {
   const vecchia = vistaCorrente;
   if (!vecchia || vecchia === nuovaVista) return null;
-  if (nuovaVista.indietro) return 'avanti';
-  if (vecchia.indietro) return 'indietro';
+  if (livello(nuovaVista) !== livello(vecchia)) {
+    return livello(nuovaVista) > livello(vecchia) ? 'avanti' : 'indietro';
+  }
   const da = ORDINE_SCHEDE.indexOf(vecchia.scheda);
   const a = ORDINE_SCHEDE.indexOf(nuovaVista.scheda);
-  return a > da ? 'avanti' : 'indietro';
+  return a >= da ? 'avanti' : 'indietro';
 }
 
 /** Trova la rotta giusta e mostra la vista corrispondente. */
@@ -107,7 +116,7 @@ async function mostraRotta() {
 function aggiornaTestataESchede(vista) {
   // Nelle schede principali: al centro il logo "Pettorali" e a destra l'ingranaggio;
   // il nome della scheda resta solo per i lettori di schermo (VoiceOver).
-  // Nelle schermate interne (es. Impostazioni, il futuro dettaglio gara): "Indietro" a
+  // Nelle schermate interne (Impostazioni, dettaglio gara, modulo): "Indietro" a
   // sinistra e il titolo della schermata al centro, al posto del logo.
   const interna = Boolean(vista.indietro);
   el.marchio.hidden = interna;
@@ -200,7 +209,8 @@ function attivaSwipe() {
       if (Math.abs(dx) < 70 || Math.abs(dy) > Math.abs(dx) * 0.6 || durata > 700) return;
 
       if (vistaCorrente.indietro) {
-        if (dx > 0) el.indietro.click();
+        // nel modulo gara niente swipe: si perderebbe quello che hai scritto
+        if (dx > 0 && !vistaCorrente.senzaSwipe) el.indietro.click();
         return;
       }
 
@@ -220,8 +230,9 @@ window.addEventListener('hashchange', () => {
 });
 
 // "Indietro": se siamo arrivati da un'altra schermata dell'app torniamo lì,
-// altrimenti andiamo alla scheda iniziale.
-el.indietro.addEventListener('click', () => {
+// altrimenti andiamo alla scheda iniziale. Il modulo gara può chiedere conferma prima.
+el.indietro.addEventListener('click', async () => {
+  if (vistaCorrente?.puoUscire && !(await vistaCorrente.puoUscire())) return;
   if (passiNellApp > 0) {
     history.back();
   } else {

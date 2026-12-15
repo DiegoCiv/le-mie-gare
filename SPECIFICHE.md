@@ -186,6 +186,7 @@ Deve essere la zona "bella" dell'app: una bacheca di medaglie, viva e da sfoglia
 - **Tocco sulla medaglia**: la medaglia si gira (animazione 3D, rispettando "riduci movimento") e sul retro mostra tempo, passo, posizione e il pulsante "Dettaglio gara" (§4.4).
 - Record personale: nastrino "PB" sulla medaglia. Gare con `daCompletare = true`: piccolo segno "Dati da completare".
 - Le gare `non_partecipato` non sono nel medagliere: si vedono con un filtro "Non partecipate" in fondo.
+- Provvisorio (finché non c'è la bacheca): elenco semplice delle disputate, per anno, con tempo e passo.
 
 ### 4.4 Dettaglio gara
 
@@ -199,6 +200,8 @@ Si apre toccando una scheda. Mostra tutti i dati raggruppati:
 6. **Note**.
 
 Pulsanti: "Modifica", "Sposta in…" (Mi piace / In calendario / Disputata / Non partecipato), "Elimina" (con conferma).
+
+"Sposta in → Disputata" apre il modulo con lo stato già su Disputata, per inserire subito il risultato. Le conferme (elimina, uscire dal modulo senza salvare) usano una finestra dentro l'app (`<dialog>`), non il `confirm()` del browser. Nel modulo lo swipe "indietro" è disattivato, e "Indietro" chiede conferma se ci sono modifiche non salvate.
 
 ### 4.5 Statistiche
 
@@ -226,6 +229,8 @@ L'archivio completo: **tutte le gare**, in qualunque stato.
 - Sotto, "Tutte le gare (N)": casella di ricerca per nome/città e filtro per stato (Tutte / In calendario / Mi piacciono / Disputate / Non partecipate).
 - Ogni scheda: data, nome, città, distanza arrotondata e una pillola con lo stato. Tocco → dettaglio gara (§4.4), dove ci sono tutte le azioni già descritte (modifica, sposta, elimina, allegati).
 - Ordine: dalla più recente/futura alla più vecchia.
+- Fatto (dic 2026): ricerca senza accenti/maiuscole, filtri a "pillole" che scorrono in orizzontale con il numero di gare per stato; ricerca e filtro restano quando torni dal dettaglio.
+- Ogni carta ha a sinistra un **calendarietto** (giorno della settimana, giorno, mese e anno abbreviato se non è l'anno corrente, es. "GEN '27").
 
 ## 5. Moduli di inserimento
 
@@ -314,7 +319,7 @@ Fino ad allora l'utente può inserirle a mano con il modulo gara.
 
 - `manifest.webmanifest` con: `name: "Pettorali"`, `short_name: "Pettorali"`, `display: "standalone"`, `start_url: "./"`, `scope: "./"`, `lang: "it"`, `theme_color`, `background_color`, icone 192 e 512 px (anche `maskable`).
 - **Percorsi sempre relativi** (`./`, mai `/`), perché su GitHub Pages l'app vive in un sottopercorso.
-- Nel `<head>`: `<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">`, `<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">` (180×180), `<meta name="apple-mobile-web-app-capable" content="yes">`, `<meta name="mobile-web-app-capable" content="yes">`, `<meta name="apple-mobile-web-app-title" content="Pettorali">`, `<meta name="apple-mobile-web-app-status-bar-style" content="default">`.
+- Nel `<head>`: `<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">`, `<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">` (180×180), `<meta name="apple-mobile-web-app-capable" content="yes">`, `<meta name="mobile-web-app-capable" content="yes">`, `<meta name="apple-mobile-web-app-title" content="Pettorali">`, `<meta name="apple-mobile-web-app-status-bar-style" content="black">` (barra di stato scura, in tinta con il tema scuro predefinito).
 - Rispettare le aree sicure (notch, barra Home) con `env(safe-area-inset-*)`, soprattutto per la barra di navigazione in basso.
 - **Service worker**: precache di tutti i file dell'app (strategia cache-first), con nome cache versionato (es. `gare-v1`). A ogni modifica dei file si incrementa la versione e si eliminano le cache vecchie. Mostrare un piccolo avviso "Nuova versione disponibile, tocca per aggiornare" quando c'è un aggiornamento.
 - **Persistenza**: all'avvio chiamare `navigator.storage.persist()` se disponibile, per ridurre il rischio che iOS cancelli i dati.
