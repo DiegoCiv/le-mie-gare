@@ -1,7 +1,7 @@
 {
-  "name": "Le mie gare",
-  "short_name": "Gare",
-  "description": "Le mie gare podistiche: in programma, quelle che mi piacciono, medagliere e statistiche.",
+  "name": "Pettorali",
+  "short_name": "Pettorali",
+  "description": "Pettorali – le mie gare podistiche: in programma, quelle che mi piacciono, medagliere e statistiche.",
   "lang": "it",
   "dir": "ltr",
   "start_url": "./",

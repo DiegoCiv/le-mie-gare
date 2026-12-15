@@ -1,4 +1,4 @@
-# CLAUDE.md – Le mie gare
+# CLAUDE.md – Pettorali
 
 Istruzioni per Claude in questo progetto. Le specifiche complete sono in `SPECIFICHE.md`: leggile prima di scrivere codice e seguile. Se qualcosa non è chiaro o va in conflitto, chiedi all'utente.
 
@@ -10,7 +10,7 @@ Istruzioni per Claude in questo progetto. Le specifiche complete sono in `SPECIF
 
 ## Cosa stiamo costruendo
 
-Una PWA personale per tracciare gare podistiche (in programma: in calendario e mi piacciono; medagliere; statistiche), installata sulla Home dell'iPhone e pubblicata su GitHub Pages. Dati solo locali in IndexedDB, nessun server.
+**Pettorali**: una PWA personale per tracciare gare podistiche (in programma: in calendario e mi piacciono; medagliere; statistiche), installata sulla Home dell'iPhone e pubblicata su GitHub Pages. Dati solo locali in IndexedDB, nessun server.
 
 ## Stack e regole tecniche
 
@@ -55,7 +55,7 @@ Puoi adattarla se serve, ma spiega il motivo.
 ## Service worker
 
 - Strategia cache-first con elenco esplicito dei file da precaricare.
-- Costante `VERSIONE` (es. `"gare-v3"`) in `sw.js`: **incrementala a ogni modifica dei file dell'app** e ricorda all'utente che serve per vedere l'aggiornamento sull'iPhone.
+- Costante `VERSIONE` (es. `"pettorali-v5"`) in `sw.js`: **incrementala a ogni modifica dei file dell'app** e ricorda all'utente che serve per vedere l'aggiornamento sull'iPhone.
 - Elimina le cache vecchie in `activate`. Mostra nell'app un avviso "Nuova versione disponibile" con aggiornamento al tocco.
 
 ## Modo di lavorare
@@ -64,7 +64,7 @@ Puoi adattarla se serve, ma spiega il motivo.
 2. Alla fine di ogni passo: elenca i file toccati, spiega come provarlo in locale e proponi il messaggio di commit.
 3. Prova in locale con l'estensione **Live Server** di VS Code (oppure `python -m http.server 8000` se Python è installato). Ricorda che il service worker funziona solo su `localhost` o `https`.
 4. Non toccare mai i dati dell'utente in modo distruttivo senza conferma nell'interfaccia (eliminazioni, import "sostituisci tutto").
-5. Le icone provvisorie si possono generare come SVG/PNG semplici (es. un omino che corre o un pettorale con "G"); l'utente potrà sostituirle.
+5. Le icone provvisorie si possono generare come SVG/PNG semplici (es. un omino che corre o un pettorale con "G"); l'utente potrà sostituirle. Le icone attuali (due pettorali con la "P") hanno il sorgente in `icons/icon.svg`.
 6. Le funzioni iOS meno sicure (apertura PDF da blob in modalità standalone, `navigator.share` con file, `setAppBadge`) vanno scritte con rilevamento della funzione e alternativa, e segnalate all'utente come "da provare sull'iPhone".
 
 ## Comandi Git utili (Windows, terminale di VS Code)

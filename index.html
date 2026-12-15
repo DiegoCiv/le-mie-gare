@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Le mie gare</title>
-  <meta name="description" content="Le mie gare podistiche: in programma, quelle che mi piacciono, medagliere e statistiche.">
+  <title>Pettorali</title>
+  <meta name="description" content="Pettorali – le mie gare podistiche: in programma, quelle che mi piacciono, medagliere e statistiche.">
   <meta name="color-scheme" content="light dark">
   <meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
@@ -15,7 +15,7 @@
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-title" content="Gare">
+  <meta name="apple-mobile-web-app-title" content="Pettorali">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
 
   <link rel="stylesheet" href="css/style.css">
@@ -23,15 +23,39 @@
 </head>
 <body>
   <header class="testata">
-    <button type="button" class="pulsante-icona testata-indietro" id="indietro" hidden aria-label="Indietro">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
-      <span>Indietro</span>
-    </button>
-    <h1 id="titolo">Le mie gare</h1>
+    <div class="testata-sx">
+      <button type="button" class="pulsante-icona testata-indietro" id="indietro" hidden aria-label="Indietro">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+        <span>Indietro</span>
+      </button>
+    </div>
+
+    <h1 class="testata-centro">
+      <!-- Logo: due pettorali sovrapposti, quello davanti con la "P" -->
+      <span class="marchio" id="marchio">
+        <svg class="logo" viewBox="0 0 40 32" aria-hidden="true">
+          <rect class="logo-dietro" x="15" y="3" width="22" height="17" rx="2.2" transform="rotate(9 26 11.5)"/>
+          <g transform="rotate(-6 15.5 19)">
+            <rect class="logo-davanti" x="3" y="9" width="25" height="20" rx="2.4"/>
+            <circle class="logo-foro" cx="6" cy="12" r="1.1"/><circle class="logo-foro" cx="25" cy="12" r="1.1"/>
+            <circle class="logo-foro" cx="6" cy="26" r="1.1"/><circle class="logo-foro" cx="25" cy="26" r="1.1"/>
+            <path class="logo-lettera" d="M12.6 24.5V13.5h4a3.6 3.6 0 0 1 0 7.2h-4"/>
+          </g>
+        </svg>
+        <span class="marchio-nome">Pettorali</span>
+      </span>
+      <span id="titolo"></span>
+    </h1>
+
+    <div class="testata-dx">
+      <a href="#/impostazioni" class="pulsante-icona" id="link-impostazioni" aria-label="Impostazioni">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="6.5"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></svg>
+      </a>
+    </div>
   </header>
 
   <main id="contenuto" tabindex="-1">
-    <noscript><p class="avviso-noscript">Per usare "Le mie gare" serve JavaScript attivo.</p></noscript>
+    <noscript><p class="avviso-noscript">Per usare "Pettorali" serve JavaScript attivo.</p></noscript>
   </main>
 
   <nav class="schede" aria-label="Sezioni">
@@ -50,10 +74,6 @@
     <a href="#/statistiche" data-scheda="statistiche">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20.5h16M7 17v-5M12 17V6M17 17V9"/></svg>
       <span>Statistiche</span>
-    </a>
-    <a href="#/impostazioni" data-scheda="impostazioni">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="6.5"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></svg>
-      <span>Impostazioni</span>
     </a>
   </nav>
 

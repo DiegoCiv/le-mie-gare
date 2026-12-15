@@ -51,7 +51,7 @@ Questa guida si fa una volta sola; dopo, per aggiornare l'app basta un `push`.
 1. Apri **Safari** (deve essere Safari) e vai all'indirizzo di sopra.
 2. Tocca il pulsante **Condividi** (quadrato con la freccia in su; nelle versioni recenti di iOS può essere dentro il menu "…").
 3. Scorri e tocca **Aggiungi alla schermata Home**. Se vedi l'opzione "Apri come app web", lasciala attiva.
-4. Tocca **Aggiungi**. L'icona "Gare" compare sulla Home e si apre a schermo intero, come un'app.
+4. Tocca **Aggiungi**. L'icona "Pettorali" compare sulla Home e si apre a schermo intero, come un'app.
 
 ## Aggiornare l'app in futuro
 

@@ -1,4 +1,6 @@
-# Specifiche – Web app "Le mie gare" (PWA per iPhone)
+# Specifiche – Web app "Pettorali" (PWA per iPhone)
+
+Nome dell'app: **Pettorali** (scelto dall'utente, dic 2026; prima "Le mie gare"). Logo: due pettorali sovrapposti, quello davanti con la "P", accanto al nome scritto in corsivo pesante. L'indirizzo su GitHub Pages resta `.../le-mie-gare/`.
 
 Versione 1.0 · dicembre 2026 · uso personale (un solo utente)
 
@@ -28,7 +30,7 @@ L'utente è un podista tesserato FIDAL con una ASD campana. Corre soprattutto in
 
 ## 3. Modello dati
 
-Due archivi (object store) in IndexedDB, database `le-mie-gare`, versione 1.
+Due archivi (object store) in IndexedDB, database `pettorali`, versione 1.
 
 ### 3.1 `gare`
 
@@ -87,7 +89,7 @@ Due archivi (object store) in IndexedDB, database `le-mie-gare`, versione 1.
 
 Indici: `data`, `stato`.
 
-**Archivi del database** (deciso): un solo database `le-mie-gare`, versione 1, con tre store:
+**Archivi del database** (deciso): un solo database `pettorali`, versione 1, con tre store:
 - `gare` (chiave `id`, indici `data` e `stato`);
 - `allegati` (chiave `id`, indice `garaId`): file e miniatura stanno nello stesso record come `Blob` (IndexedDB non carica il file in memoria finché non lo si apre);
 - `impostazioni` (chiave = nome dell'impostazione).
@@ -129,19 +131,20 @@ Store `impostazioni` in IndexedDB (chiave → valore), **non** `localStorage`: c
 
 ## 4. Navigazione e schermate
 
-Barra di navigazione in basso, stile iOS, con 5 schede (decise con l'utente, dic 2026):
+Barra di navigazione in basso, stile iOS, con 4 schede (decise con l'utente, dic 2026):
 
 1. **In programma** (scheda iniziale all'apertura): sezione "In calendario" sopra, "Mi piacciono" sotto
 2. **Medagliere**
 3. **Gare**: tutte le gare e il pulsante "Nuova gara" (§4.7)
 4. **Statistiche**
-5. **Impostazioni** (icona ingranaggio)
 
-- Nelle schede principali **nessuna testata in alto**: né titolo né icone. La testata con "Indietro" e il titolo compare solo nelle schermate interne (dettaglio gara, modulo).
+- **Testata in alto**, sempre visibile e ferma durante le animazioni:
+  - nelle schede principali: al centro il **logo con il nome "Pettorali"**, in alto a destra l'**ingranaggio** che apre le Impostazioni (§4.6);
+  - nelle schermate interne (Impostazioni, dettaglio gara, modulo): "Indietro" a sinistra e il titolo della schermata al centro, niente ingranaggio.
 - **Niente pulsante "+" fluttuante**: si aggiunge una gara solo dalla scheda Gare.
 - Ogni titolo di sezione mostra il **numero di gare** tra parentesi, es. "In calendario (2)", "Mi piacciono (5)", "Tutte le gare (12)".
 - **Passaggio tra le schede animato, "di corsa"** (niente dissolvenze): la pagina vecchia esce tutta da un lato mentre la nuova entra dall'altro, attaccate. Partono veloci, la nuova supera di poco il bordo e frena tornando al suo posto; durante la corsa sono leggermente inclinate in avanti. Direzione: da destra se la scheda è più a destra nella barra, da sinistra se è più a sinistra; i dettagli entrano da destra. Durata circa mezzo secondo. Si usano le View Transitions del browser (Safari 18+); dove mancano, solo la pagina nuova entra di corsa. Con "Riduci movimento" attivo sull'iPhone niente animazioni.
-- **Swipe**: trascinando il dito a sinistra o a destra (in qualunque punto tranne la barra in basso) si passa alla scheda accanto, come sfogliare le pagine.
+- **Swipe**: trascinando il dito a sinistra o a destra (in qualunque punto tranne la barra in basso) si passa alla scheda accanto, come sfogliare le pagine. Nelle schermate interne lo swipe verso destra torna indietro.
 
 ### 4.1 In programma
 
@@ -202,7 +205,7 @@ Pulsanti: "Modifica", "Sposta in…" (Mi piace / In calendario / Disputata / Non
 - **Gare per anno**: piccolo grafico a barre semplice fatto in HTML/CSS o SVG (niente librerie).
 - **Evoluzione su una distanza**: per la distanza selezionata, elenco cronologico dei tempi con differenza rispetto al record precedente.
 
-### 4.6 Impostazioni e backup (ultima scheda in basso)
+### 4.6 Impostazioni e backup (dall'ingranaggio in alto a destra)
 
 - Nome della propria società (testo).
 - **Esporta backup** (§8).
@@ -285,9 +288,9 @@ Pulsante nel dettaglio gara "Aggiungi al calendario" che genera un file `.ics` c
 
 I dati stanno solo sul telefono, quindi il backup è essenziale.
 
-- **Esporta**: un unico file JSON `le-mie-gare-backup-AAAA-MM-GG.json` con:
+- **Esporta**: un unico file JSON `pettorali-backup-AAAA-MM-GG.json` con:
   ```js
-  { app: "le-mie-gare", versioneSchema: 1, esportatoIl: "...", impostazioni: {...},
+  { app: "pettorali", versioneSchema: 1, esportatoIl: "...", impostazioni: {...},
     gare: [...], allegati: [{...metadati, dati: "base64..."}] }
   ```
   Gli allegati sono inclusi codificati in base64. Su iPhone usare `navigator.share({ files: [file] })` se disponibile (così si può salvare in File, iCloud Drive o inviarlo), altrimenti download classico con link `<a download>`.
@@ -306,9 +309,9 @@ Fino ad allora l'utente può inserirle a mano con il modulo gara.
 
 ## 10. Requisiti PWA e iPhone
 
-- `manifest.webmanifest` con: `name: "Le mie gare"`, `short_name: "Gare"`, `display: "standalone"`, `start_url: "./"`, `scope: "./"`, `lang: "it"`, `theme_color`, `background_color`, icone 192 e 512 px (anche `maskable`).
+- `manifest.webmanifest` con: `name: "Pettorali"`, `short_name: "Pettorali"`, `display: "standalone"`, `start_url: "./"`, `scope: "./"`, `lang: "it"`, `theme_color`, `background_color`, icone 192 e 512 px (anche `maskable`).
 - **Percorsi sempre relativi** (`./`, mai `/`), perché su GitHub Pages l'app vive in un sottopercorso.
-- Nel `<head>`: `<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">`, `<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">` (180×180), `<meta name="apple-mobile-web-app-capable" content="yes">`, `<meta name="mobile-web-app-capable" content="yes">`, `<meta name="apple-mobile-web-app-title" content="Gare">`, `<meta name="apple-mobile-web-app-status-bar-style" content="default">`.
+- Nel `<head>`: `<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">`, `<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">` (180×180), `<meta name="apple-mobile-web-app-capable" content="yes">`, `<meta name="mobile-web-app-capable" content="yes">`, `<meta name="apple-mobile-web-app-title" content="Pettorali">`, `<meta name="apple-mobile-web-app-status-bar-style" content="default">`.
 - Rispettare le aree sicure (notch, barra Home) con `env(safe-area-inset-*)`, soprattutto per la barra di navigazione in basso.
 - **Service worker**: precache di tutti i file dell'app (strategia cache-first), con nome cache versionato (es. `gare-v1`). A ogni modifica dei file si incrementa la versione e si eliminano le cache vecchie. Mostrare un piccolo avviso "Nuova versione disponibile, tocca per aggiornare" quando c'è un aggiornamento.
 - **Persistenza**: all'avvio chiamare `navigator.storage.persist()` se disponibile, per ridurre il rischio che iOS cancelli i dati.

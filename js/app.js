@@ -11,7 +11,7 @@ const ROTTA_INIZIALE = '/in-programma';
 
 // Ordine delle schede nella barra in basso: serve a capire la direzione dell'animazione
 // (verso destra o verso sinistra) e a sapere quale scheda viene "dopo" con lo swipe.
-const ORDINE_SCHEDE = ['in-programma', 'medagliere', 'gare', 'statistiche', 'impostazioni'];
+const ORDINE_SCHEDE = ['in-programma', 'medagliere', 'gare', 'statistiche'];
 
 // Elenco delle rotte: "schema" è un'espressione regolare sul percorso dopo il "#".
 // I gruppi tra parentesi diventano i parametri passati alla vista (es. l'id della gara).
@@ -20,15 +20,17 @@ const rotte = [
   { schema: /^\/medagliere$/, vista: medagliere },
   { schema: /^\/gare$/, vista: gare },
   { schema: /^\/statistiche$/, vista: statistiche },
-  { schema: /^\/impostazioni$/, vista: impostazioni },
+  { schema: /^\/impostazioni$/, vista: impostazioni }, // dall'ingranaggio in alto a destra
   // Prossimi passi: { schema: /^\/gara\/([\w-]+)$/, vista: dettaglioGara }, ...
 ];
 
 const el = {
   contenuto: document.getElementById('contenuto'),
   testata: document.querySelector('.testata'),
+  marchio: document.getElementById('marchio'),
   titolo: document.getElementById('titolo'),
   indietro: document.getElementById('indietro'),
+  impostazioni: document.getElementById('link-impostazioni'),
   schede: document.querySelectorAll('.schede a'),
 };
 
@@ -102,13 +104,17 @@ async function mostraRotta() {
 }
 
 function aggiornaTestataESchede(vista) {
-  // Nelle schede principali niente testata: il titolo resta solo per i lettori di schermo.
-  // Nelle schermate con "Indietro" (es. il futuro dettaglio gara) la testata si vede.
-  el.titolo.textContent = vista.titolo;
-  el.titolo.classList.toggle('solo-lettori', !vista.indietro);
-  el.indietro.hidden = !vista.indietro;
-  document.body.classList.toggle('in-scheda', !vista.indietro);
-  document.title = `${vista.titolo} · Le mie gare`;
+  // Nelle schede principali: al centro il logo "Pettorali" e a destra l'ingranaggio;
+  // il nome della scheda resta solo per i lettori di schermo (VoiceOver).
+  // Nelle schermate interne (es. Impostazioni, il futuro dettaglio gara): "Indietro" a
+  // sinistra e il titolo della schermata al centro, al posto del logo.
+  const interna = Boolean(vista.indietro);
+  el.marchio.hidden = interna;
+  el.titolo.textContent = interna ? vista.titolo : ` – ${vista.titolo}`;
+  el.titolo.classList.toggle('solo-lettori', !interna);
+  el.indietro.hidden = !interna;
+  el.impostazioni.hidden = interna;
+  document.title = vista.scheda === ORDINE_SCHEDE[0] ? 'Pettorali' : `${vista.titolo} · Pettorali`;
 
   // Scheda evidenziata in basso
   for (const link of el.schede) {
@@ -161,8 +167,8 @@ async function conAnimazione(direzione, aggiorna) {
 
 // ---------- Swipe a destra / sinistra per cambiare scheda ----------
 // Un trascinamento orizzontale deciso (non uno scorrimento verticale) porta alla scheda
-// accanto, come sfogliare le pagine. Funziona in tutto lo schermo tranne la barra in basso,
-// e solo nelle schede principali.
+// accanto, come sfogliare le pagine. Funziona in tutto lo schermo tranne la barra in basso.
+// Nelle schermate interne (es. Impostazioni) lo swipe verso destra fa "Indietro", come su iOS.
 
 function attivaSwipe() {
   let inizio = null;
@@ -182,7 +188,7 @@ function attivaSwipe() {
   document.addEventListener(
     'touchend',
     (evento) => {
-      if (!inizio || !vistaCorrente || vistaCorrente.indietro) return;
+      if (!inizio || !vistaCorrente) return;
       const tocco = evento.changedTouches[0];
       const dx = tocco.clientX - inizio.x;
       const dy = tocco.clientY - inizio.y;
@@ -191,6 +197,11 @@ function attivaSwipe() {
 
       // Deve essere: abbastanza lungo, soprattutto orizzontale, e abbastanza veloce
       if (Math.abs(dx) < 70 || Math.abs(dy) > Math.abs(dx) * 0.6 || durata > 700) return;
+
+      if (vistaCorrente.indietro) {
+        if (dx > 0) el.indietro.click();
+        return;
+      }
 
       const posizione = ORDINE_SCHEDE.indexOf(vistaCorrente.scheda);
       const prossima = ORDINE_SCHEDE[posizione + (dx < 0 ? 1 : -1)];

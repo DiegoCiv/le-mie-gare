@@ -1,10 +1,11 @@
-// Scheda "Impostazioni e backup": per ora mostra solo la versione dell'app.
+// Schermata "Impostazioni e backup", aperta dall'ingranaggio in alto a destra.
+// Per ora mostra solo la versione dell'app.
 // Nei prossimi passi: nome società, backup, spazio usato, elimina dati.
 import { chiediVersioneApp } from '../pwa.js';
 
 export default {
   titolo: 'Impostazioni',
-  scheda: 'impostazioni', // ultima scheda in basso
+  indietro: true, // schermata interna: "Indietro" a sinistra, nessuna scheda evidenziata in basso
 
   async mostra(contenitore) {
     contenitore.innerHTML = `

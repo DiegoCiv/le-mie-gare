@@ -1,10 +1,10 @@
-// Service worker di "Le mie gare".
+// Service worker di "Pettorali".
 // Tiene in cache tutti i file dell'app così funziona anche offline (modalità aereo).
 //
 // IMPORTANTE: a ogni modifica di un file dell'app incrementa VERSIONE
-// (gare-v1 → gare-v2 → ...). È così che l'iPhone capisce che c'è un aggiornamento.
+// (pettorali-v5 → pettorali-v6 → ...). È così che l'iPhone capisce che c'è un aggiornamento.
 
-const VERSIONE = 'gare-v4';
+const VERSIONE = 'pettorali-v5';
 
 // Elenco esplicito dei file da precaricare (percorsi relativi a questo file).
 const FILE_APP = [
@@ -50,7 +50,8 @@ self.addEventListener('activate', (evento) => {
       const nomi = await caches.keys();
       await Promise.all(
         nomi
-          .filter((nome) => nome.startsWith('gare-') && nome !== VERSIONE)
+          // 'gare-' è il prefisso delle versioni di prima, quando l'app si chiamava "Le mie gare"
+          .filter((nome) => (nome.startsWith('pettorali-') || nome.startsWith('gare-')) && nome !== VERSIONE)
           .map((nome) => caches.delete(nome))
       );
       await self.clients.claim();
