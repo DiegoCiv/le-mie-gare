@@ -209,7 +209,7 @@ Pulsanti: "Modifica", "Sposta in…" (Mi piace / In calendario / Disputata / Non
 
 ### 4.6 Impostazioni e backup (dall'ingranaggio in alto a destra)
 
-- **Aspetto**: selettore a segmenti Automatico / Chiaro / Scuro. Automatico segue l'iPhone; la scelta si applica subito.
+- **Aspetto**: selettore a segmenti Scuro / Chiaro / Automatico. **Scuro è il tema predefinito** (deciso con l'utente, dic 2026); Automatico segue l'iPhone; la scelta si applica subito.
 - Nome della propria società (testo).
 - **Esporta backup** (§8).
 - **Importa backup** (§8).
@@ -320,7 +320,7 @@ Fino ad allora l'utente può inserirle a mano con il modulo gara.
 - **Persistenza**: all'avvio chiamare `navigator.storage.persist()` se disponibile, per ridurre il rischio che iOS cancelli i dati.
 - Testo minimo 16 px negli input (evita lo zoom automatico di Safari).
 - Aree toccabili di almeno 44×44 px.
-- Tema chiaro e scuro: automatico (`prefers-color-scheme`) oppure scelto in Impostazioni (§4.6). Chiaro: grigio chiaro iOS con accento arancione. Scuro: nero e blu notte (sfondo `#060a14`, riquadri `#111a2e`) con accento **giallo** (`#ffd23f`) e testo scuro sui pulsanti gialli.
+- Tema: **scuro di partenza**, oppure chiaro o automatico (`prefers-color-scheme`) scelti in Impostazioni (§4.6). Icona dell'app, splash e barra di stato sono nei colori del tema scuro (icona: pettorali gialli su blu notte `#0c1427`; `apple-mobile-web-app-status-bar-style` = `black`). Chiaro: grigio chiaro iOS con accento arancione. Scuro: nero e blu notte (sfondo `#060a14`, riquadri `#111a2e`) con accento **giallo** (`#ffd23f`) e testo scuro sui pulsanti gialli.
 - Nessuna risorsa da CDN o Google Fonts: tutto locale, così funziona offline. Usare il font di sistema (`-apple-system, system-ui, sans-serif`).
 
 ## 11. Test di accettazione

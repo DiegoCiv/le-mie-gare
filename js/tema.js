@@ -1,4 +1,4 @@
-// Tema dell'app: "automatico" (segue l'iPhone), "chiaro" oppure "scuro".
+// Tema dell'app: "scuro" (quello iniziale), "chiaro" oppure "automatico" (segue l'iPhone).
 // La scelta è una preferenza di questo telefono e sta nel localStorage, perché va letta
 // subito, prima che la pagina venga disegnata (vedi il piccolo script in index.html):
 // così non si vede un lampo bianco aprendo l'app in tema scuro.
@@ -9,13 +9,15 @@ export const TEMI = ['automatico', 'chiaro', 'scuro'];
 // Colore della barra di stato / del browser per ciascun tema (uguale a --sfondo in style.css)
 const COLORE_BARRA = { chiaro: '#f2f2f7', scuro: '#060a14' };
 
-/** Il tema scelto, oppure "automatico" se non è mai stato scelto. */
+const TEMA_INIZIALE = 'scuro';
+
+/** Il tema scelto, oppure lo scuro se non è mai stato scelto. */
 export function leggiTema() {
   try {
     const tema = localStorage.getItem(CHIAVE);
-    return TEMI.includes(tema) ? tema : 'automatico';
+    return TEMI.includes(tema) ? tema : TEMA_INIZIALE;
   } catch {
-    return 'automatico'; // memoria del browser non disponibile: si segue l'iPhone
+    return TEMA_INIZIALE; // memoria del browser non disponibile
   }
 }
 
@@ -23,8 +25,7 @@ export function leggiTema() {
 export function salvaTema(tema) {
   if (!TEMI.includes(tema)) return;
   try {
-    if (tema === 'automatico') localStorage.removeItem(CHIAVE);
-    else localStorage.setItem(CHIAVE, tema);
+    localStorage.setItem(CHIAVE, tema);
   } catch {
     // se non si può salvare, il tema vale almeno finché l'app resta aperta
   }

@@ -64,7 +64,7 @@ Puoi adattarla se serve, ma spiega il motivo.
 2. Alla fine di ogni passo: elenca i file toccati, spiega come provarlo in locale e proponi il messaggio di commit.
 3. Prova in locale con l'estensione **Live Server** di VS Code (oppure `python -m http.server 8000` se Python è installato). Ricorda che il service worker funziona solo su `localhost` o `https`.
 4. Non toccare mai i dati dell'utente in modo distruttivo senza conferma nell'interfaccia (eliminazioni, import "sostituisci tutto").
-5. Le icone provvisorie si possono generare come SVG/PNG semplici (es. un omino che corre o un pettorale con "G"); l'utente potrà sostituirle. Le icone attuali (due pettorali con la "P") hanno il sorgente in `icons/icon.svg`.
+5. Le icone provvisorie si possono generare come SVG/PNG semplici (es. un omino che corre o un pettorale con "G"); l'utente potrà sostituirle. Le icone attuali (due pettorali gialli su blu notte, con la "P") hanno il sorgente in `icons/icon.svg`.
 6. Le funzioni iOS meno sicure (apertura PDF da blob in modalità standalone, `navigator.share` con file, `setAppBadge`) vanno scritte con rilevamento della funzione e alternativa, e segnalate all'utente come "da provare sull'iPhone".
 
 ## Comandi Git utili (Windows, terminale di VS Code)

@@ -6,9 +6,9 @@ import { icone } from '../icone.js';
 import { leggiTema, salvaTema } from '../tema.js';
 
 const SCELTE_TEMA = [
-  { valore: 'automatico', etichetta: 'Automatico', icona: icone.automatico },
+  { valore: 'scuro', etichetta: 'Scuro', icona: icone.luna }, // quello di partenza
   { valore: 'chiaro', etichetta: 'Chiaro', icona: icone.sole },
-  { valore: 'scuro', etichetta: 'Scuro', icona: icone.luna },
+  { valore: 'automatico', etichetta: 'Automatico', icona: icone.automatico },
 ];
 
 export default {
@@ -31,7 +31,7 @@ export default {
           </fieldset>
         </div>
       </div>
-      <p class="nota nota-gruppo">"Automatico" segue l'iPhone. Lo scuro è nero e blu notte, con il giallo.</p>
+      <p class="nota nota-gruppo">Lo scuro, nero e blu notte con il giallo, è il tema di partenza. "Automatico" segue l'iPhone.</p>
 
       <h2 class="gruppo-titolo">App</h2>
       <div class="gruppo">

@@ -441,15 +441,23 @@ main {
   gap: 6px;
   min-height: 40px;
   border-radius: 8px;
-  font-size: 15px;
+  font-size: 14px;
   font-weight: 500;
   color: var(--testo-secondario);
   cursor: pointer;
 }
 
 .segmenti svg {
-  width: 18px;
-  height: 18px;
+  flex: none;
+  width: 17px;
+  height: 17px;
+}
+
+/* iPhone stretti: solo le parole, senza icone, così "Automatico" ci sta */
+@media (max-width: 380px) {
+  .segmenti svg {
+    display: none;
+  }
 }
 
 /* Il pallino della scelta è invisibile ma resta toccabile e usabile con VoiceOver */

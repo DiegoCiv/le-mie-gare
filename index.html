@@ -1,12 +1,12 @@
 <!DOCTYPE html>
-<html lang="it">
+<html lang="it" data-tema="scuro">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Pettorali</title>
   <meta name="description" content="Pettorali – le mie gare podistiche: in programma, quelle che mi piacciono, medagliere e statistiche.">
   <meta name="color-scheme" content="light dark">
-  <meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#060a14" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#060a14" media="(prefers-color-scheme: dark)">
 
   <!-- PWA e iPhone (percorsi sempre relativi: l'app vive in un sottopercorso di GitHub Pages) -->
@@ -16,14 +16,16 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Pettorali">
-  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
 
-  <!-- Tema scelto in Impostazioni (chiaro/scuro), applicato prima di disegnare la pagina
+  <!-- Tema: si parte dallo scuro (data-tema="scuro" su <html>). Se in Impostazioni è stato
+       scelto "Chiaro" o "Automatico", lo applichiamo prima di disegnare la pagina,
        così non si vede un lampo del tema sbagliato. Il resto è in js/tema.js -->
   <script>
     try {
       var tema = localStorage.getItem('pettorali-tema');
-      if (tema === 'chiaro' || tema === 'scuro') document.documentElement.dataset.tema = tema;
+      if (tema === 'chiaro') document.documentElement.dataset.tema = 'chiaro';
+      if (tema === 'automatico') delete document.documentElement.dataset.tema;
     } catch (e) {}
   </script>
   <link rel="stylesheet" href="css/style.css">
