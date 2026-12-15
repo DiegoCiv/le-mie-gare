@@ -4,7 +4,7 @@
 // IMPORTANTE: a ogni modifica di un file dell'app incrementa VERSIONE
 // (gare-v1 → gare-v2 → ...). È così che l'iPhone capisce che c'è un aggiornamento.
 
-const VERSIONE = 'gare-v3';
+const VERSIONE = 'gare-v4';
 
 // Elenco esplicito dei file da precaricare (percorsi relativi a questo file).
 const FILE_APP = [

@@ -123,8 +123,8 @@ function aggiornaTestataESchede(vista) {
 /**
  * Esegue "aggiorna" con un'animazione di scorrimento laterale.
  * 1. Se il browser supporta le View Transitions (Safari 18+, Chrome): la pagina vecchia
- *    esce da un lato mentre la nuova entra dall'altro (vedi style.css).
- * 2. Altrimenti: la pagina nuova entra con un piccolo scorrimento e dissolvenza.
+ *    esce tutta da un lato mentre la nuova entra di corsa dall'altro e frena (vedi style.css).
+ * 2. Altrimenti: solo la pagina nuova entra di corsa, con la stessa frenata.
  * Con "Riduci movimento" attivo nelle impostazioni dell'iPhone: nessuna animazione.
  */
 async function conAnimazione(direzione, aggiorna) {
@@ -145,14 +145,17 @@ async function conAnimazione(direzione, aggiorna) {
     return;
   }
 
+  // Browser senza View Transitions: solo la pagina nuova "corre" dentro
+  // (stessi tempi e stessa frenata del CSS, ma senza la pagina vecchia che esce).
   await aggiorna();
-  const da = direzione === 'avanti' ? 40 : -40;
+  const segno = direzione === 'avanti' ? 1 : -1;
   el.contenuto.animate(
     [
-      { transform: `translateX(${da}px)`, opacity: 0 },
-      { transform: 'translateX(0)', opacity: 1 },
+      { transform: `translateX(${100 * segno}%) skewX(${3 * segno}deg)`, easing: 'cubic-bezier(0.3, 0, 0.25, 1)' },
+      { transform: `translateX(${-3 * segno}%) skewX(${-0.6 * segno}deg)`, offset: 0.62, easing: 'cubic-bezier(0.4, 0, 0.3, 1)' },
+      { transform: 'translateX(0) skewX(0)' },
     ],
-    { duration: 280, easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)' }
+    { duration: 560 }
   );
 }
 

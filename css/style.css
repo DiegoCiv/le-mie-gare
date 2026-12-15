@@ -439,43 +439,85 @@ main {
 }
 
 /* ---------- Animazioni di passaggio tra le schede (View Transitions) ----------
-   app.js imposta data-direzione="avanti" (la nuova pagina entra da destra)
+   Le pagine "corrono": la vecchia esce tutta da un lato mentre la nuova entra
+   dall'altro, attaccate come due vagoni. Partono veloci, la nuova va un pizzico
+   oltre il bordo e poi frena tornando al suo posto. Durante la corsa sono un po'
+   inclinate in avanti, come un podista. Niente dissolvenza.
+   app.js imposta data-direzione="avanti" (la nuova entra da destra)
    oppure "indietro" (entra da sinistra). La barra in basso resta ferma. */
+:root {
+  --corsa-durata: 0.56s;
+}
+
 ::view-transition-old(root),
 ::view-transition-new(root) {
   animation: none;
 }
 
-::view-transition-old(contenuto) {
-  animation: esci-a-sinistra 0.26s cubic-bezier(0.4, 0, 1, 1) both;
+/* La barra delle schede ha un suo livello sopra le pagine che corrono */
+.schede {
+  view-transition-name: schede;
 }
 
+::view-transition-old(schede) {
+  display: none;
+}
+
+::view-transition-new(schede) {
+  animation: none;
+}
+
+/* Anche l'avviso di aggiornamento e i messaggi brevi restano sopra le pagine che corrono */
+.avviso-aggiornamento { view-transition-name: avviso; }
+.toast { view-transition-name: toast; }
+
+::view-transition-old(avviso),
+::view-transition-old(toast) {
+  display: none;
+}
+
+::view-transition-new(avviso),
+::view-transition-new(toast) {
+  animation: none;
+}
+
+::view-transition-old(contenuto),
 ::view-transition-new(contenuto) {
-  animation: entra-da-destra 0.36s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation-duration: var(--corsa-durata);
+  animation-fill-mode: both;
+  animation-timing-function: linear; /* le accelerazioni sono dentro i keyframes */
 }
 
-[data-direzione="indietro"]::view-transition-old(contenuto) {
-  animation-name: esci-a-destra;
+::view-transition-old(contenuto) { animation-name: corsa-esce-a-sinistra; }
+::view-transition-new(contenuto) { animation-name: corsa-entra-da-destra; }
+
+[data-direzione="indietro"]::view-transition-old(contenuto) { animation-name: corsa-esce-a-destra; }
+[data-direzione="indietro"]::view-transition-new(contenuto) { animation-name: corsa-entra-da-sinistra; }
+
+/* Pagina nuova: scatto veloce, supera il traguardo del 3%, frena e si ferma */
+@keyframes corsa-entra-da-destra {
+  0%   { transform: translateX(100%) skewX(3deg);  animation-timing-function: cubic-bezier(0.3, 0, 0.25, 1); }
+  62%  { transform: translateX(-3%) skewX(-0.6deg); animation-timing-function: cubic-bezier(0.4, 0, 0.3, 1); }
+  100% { transform: translateX(0) skewX(0); }
 }
 
-[data-direzione="indietro"]::view-transition-new(contenuto) {
-  animation-name: entra-da-sinistra;
+@keyframes corsa-entra-da-sinistra {
+  0%   { transform: translateX(-100%) skewX(-3deg); animation-timing-function: cubic-bezier(0.3, 0, 0.25, 1); }
+  62%  { transform: translateX(3%) skewX(0.6deg);   animation-timing-function: cubic-bezier(0.4, 0, 0.3, 1); }
+  100% { transform: translateX(0) skewX(0); }
 }
 
-@keyframes esci-a-sinistra {
-  to { transform: translateX(-28%); opacity: 0; }
+/* Pagina vecchia: esce alla stessa velocità, attaccata alla nuova */
+@keyframes corsa-esce-a-sinistra {
+  0%   { transform: translateX(0) skewX(0);        animation-timing-function: cubic-bezier(0.3, 0, 0.25, 1); }
+  62%  { transform: translateX(-103%) skewX(3deg); }
+  100% { transform: translateX(-103%) skewX(3deg); }
 }
 
-@keyframes esci-a-destra {
-  to { transform: translateX(28%); opacity: 0; }
-}
-
-@keyframes entra-da-destra {
-  from { transform: translateX(28%); opacity: 0; }
-}
-
-@keyframes entra-da-sinistra {
-  from { transform: translateX(-28%); opacity: 0; }
+@keyframes corsa-esce-a-destra {
+  0%   { transform: translateX(0) skewX(0);         animation-timing-function: cubic-bezier(0.3, 0, 0.25, 1); }
+  62%  { transform: translateX(103%) skewX(-3deg); }
+  100% { transform: translateX(103%) skewX(-3deg); }
 }
 
 /* ---------- Meno animazioni se richiesto dal sistema ---------- */

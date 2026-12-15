@@ -140,7 +140,7 @@ Barra di navigazione in basso, stile iOS, con 5 schede (decise con l'utente, dic
 - Nelle schede principali **nessuna testata in alto**: né titolo né icone. La testata con "Indietro" e il titolo compare solo nelle schermate interne (dettaglio gara, modulo).
 - **Niente pulsante "+" fluttuante**: si aggiunge una gara solo dalla scheda Gare.
 - Ogni titolo di sezione mostra il **numero di gare** tra parentesi, es. "In calendario (2)", "Mi piacciono (5)", "Tutte le gare (12)".
-- **Passaggio tra le schede animato**: la pagina nuova scorre dentro dal lato giusto (da destra se la scheda è più a destra nella barra, da sinistra se è più a sinistra; i dettagli entrano da destra). Si usano le View Transitions del browser (Safari 18+); dove mancano, un piccolo scorrimento con dissolvenza. Con "Riduci movimento" attivo sull'iPhone niente animazioni.
+- **Passaggio tra le schede animato, "di corsa"** (niente dissolvenze): la pagina vecchia esce tutta da un lato mentre la nuova entra dall'altro, attaccate. Partono veloci, la nuova supera di poco il bordo e frena tornando al suo posto; durante la corsa sono leggermente inclinate in avanti. Direzione: da destra se la scheda è più a destra nella barra, da sinistra se è più a sinistra; i dettagli entrano da destra. Durata circa mezzo secondo. Si usano le View Transitions del browser (Safari 18+); dove mancano, solo la pagina nuova entra di corsa. Con "Riduci movimento" attivo sull'iPhone niente animazioni.
 - **Swipe**: trascinando il dito a sinistra o a destra (in qualunque punto tranne la barra in basso) si passa alla scheda accanto, come sfogliare le pagine.
 
 ### 4.1 In programma
