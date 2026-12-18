@@ -82,14 +82,19 @@ def nodi(blocchi):
 
 
 def eventi_elenco(pagina):
-    """Le gare di una pagina elenco: gli SportsEvent dentro l'ItemList."""
+    """Le gare di una pagina elenco, dall'ItemList. Due formati:
+    - vecchio: ogni elemento contiene un SportsEvent completo (con data, luogo, ...);
+    - nuovo (da dicembre 2026): ogni ListItem ha solo nome e link; il resto si legge
+      dalla scheda della gara."""
     eventi = []
     for nodo in nodi(blocchi_json_ld(pagina)):
         if nodo.get('@type') == 'ItemList':
             for elemento in nodo.get('itemListElement', []):
-                evento = elemento.get('item', {})
-                if evento.get('@type') == 'SportsEvent' and evento.get('url'):
+                evento = elemento.get('item')
+                if isinstance(evento, dict) and evento.get('@type') == 'SportsEvent' and evento.get('url'):
                     eventi.append(evento)
+                elif '/gare/' in str(elemento.get('url', '')):
+                    eventi.append({'url': elemento['url'], 'name': elemento.get('name', '')})
     return eventi
 
 
@@ -233,21 +238,36 @@ def main():
         sys.exit(1)
 
     # 3. Schede delle gare nuove o da ricontrollare
+    def data_nota(voce):
+        """Data della gara: dall'elenco se c'e', altrimenti da quella gia' salvata ('' = ignota)."""
+        url, (_, evento) = voce
+        nota = gia_note.get(f'podistiche:{slug(url)}') or {}
+        return (evento.get('startDate') or '')[:10] or nota.get('data') or ''
+
     gare, schede_aperte = [], 0
-    for url, (tipo, evento) in sorted(eventi.items(), key=lambda e: e[1][1].get('startDate', '')):
-        if (evento.get('startDate') or '')[:10] < oggi:
+    # prima le gare con data nota (in ordine), poi quelle mai viste (data ignota)
+    for voce in sorted(eventi.items(), key=lambda v: (data_nota(v) == '', data_nota(v))):
+        url, (tipo, evento) = voce
+        data_elenco = (evento.get('startDate') or '')[:10]
+        data = data_nota(voce)
+        if data and data < oggi:
             continue
         identificativo = f'podistiche:{slug(url)}'
         nota = gia_note.get(identificativo)
         controllata = nota and nota.get('controllata')
         recente = controllata and datetime.fromisoformat(controllata) > adesso - timedelta(days=GIORNI_RICONTROLLO)
-        stessa_data = nota and nota.get('data') == (evento.get('startDate') or '')[:10]
+        # se l'elenco non dice la data, ci si fida di quella salvata fino al prossimo ricontrollo
+        stessa_data = nota and (not data_elenco or nota.get('data') == data_elenco)
 
         if nota and recente and stessa_data:
             gare.append(nota)
             continue
         if schede_aperte >= MAX_SCHEDE_PER_GIRO:
-            gare.append(nota or {**gara_da_evento(evento, tipo), 'controllata': None})
+            if nota:
+                gare.append(nota)
+            elif data_elenco:
+                gare.append({**gara_da_evento(evento, tipo), 'controllata': None})
+            # gara nuova senza data: la si legge al prossimo giro
             continue
         try:
             scheda, faq, pagina_scheda = evento_scheda(scarica(url))
@@ -255,7 +275,13 @@ def main():
         except Exception as errore:
             print(f'Attenzione: scheda {url} non letta ({errore})', file=sys.stderr)
             scheda, faq, pagina_scheda = None, '', ''
+        if not scheda and not data_elenco:
+            if nota:
+                gare.append(nota)  # scheda non letta: si tengono i dati di prima
+            continue
         gara = gara_da_evento(evento, tipo, scheda, faq, pagina_scheda)
+        if not gara['data'] or gara['data'] < oggi:
+            continue
         gara['controllata'] = adesso.isoformat(timespec='seconds') if scheda else (nota or {}).get('controllata')
         gare.append(gara)
 
