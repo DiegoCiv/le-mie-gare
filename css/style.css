@@ -1411,6 +1411,281 @@ textarea.campo-input {
   white-space: pre-wrap;
 }
 
+/* ---------- Statistiche ---------- */
+
+/* Riga che apre una gara: due righe di testo per lato (es. "10 km / nome · data" e "42:10 / passo") */
+.riga-link {
+  color: inherit;
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.riga-link:active {
+  background: var(--segmenti);
+}
+
+.riga-link > span:first-child {
+  flex: 1;
+  min-width: 0;
+}
+
+.riga-doppia {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.riga-doppia > strong {
+  font-weight: 600;
+}
+
+.riga-doppia > small {
+  overflow: hidden;
+  font-size: 13px;
+  color: var(--testo-secondario);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.riga-doppia-destra {
+  flex: none;
+  align-items: flex-end;
+  max-width: 50%;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.stat-meglio {
+  color: var(--verde) !important;
+  font-weight: 600;
+}
+
+.stat-avviso {
+  margin-bottom: 20px;
+}
+
+.stat-anni {
+  margin-bottom: 12px;
+}
+
+.stat-barre {
+  padding: 8px 16px;
+}
+
+.stat-barra {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 32px;
+  font-variant-numeric: tabular-nums;
+}
+
+.stat-barra-anno {
+  flex: none;
+  width: 3em;
+  color: var(--testo-secondario);
+}
+
+.stat-barra-fondo {
+  flex: 1;
+  height: 12px;
+  border-radius: 6px;
+  background: var(--segmenti);
+  overflow: hidden;
+}
+
+.stat-barra-pieno {
+  display: block;
+  height: 100%;
+  border-radius: 6px;
+  background: var(--accento);
+}
+
+.stat-barra-numero {
+  flex: none;
+  min-width: 2ch;
+  text-align: right;
+  font-weight: 600;
+}
+
+/* ---------- Medagliere: bacheca delle medaglie ---------- */
+
+/* Le sfumature dell'oro: un svg invisibile ma non "display: none" (le sfumature smetterebbero di funzionare) */
+.medaglie-definizioni {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+}
+
+.bacheca {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+  gap: 12px;
+  margin: 0 0 28px;
+  padding: 0;
+  list-style: none;
+}
+
+.medaglia {
+  perspective: 800px;
+}
+
+/* Le due facce stanno una sopra l'altra nella stessa cella: la carta prende l'altezza della più alta */
+.medaglia-interno {
+  display: grid;
+  height: 100%;
+  transition: transform 0.5s cubic-bezier(0.3, 0.7, 0.3, 1);
+  transform-style: preserve-3d;
+}
+
+.medaglia.girata .medaglia-interno {
+  transform: rotateY(180deg);
+}
+
+.medaglia-faccia {
+  grid-area: 1 / 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 0;
+  padding: 10px 8px 12px;
+  border: 0;
+  border-radius: var(--raggio);
+  background: var(--superficie);
+  box-shadow: var(--ombra);
+  color: var(--testo);
+  font: inherit;
+  text-align: center;
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.medaglia-fronte {
+  cursor: pointer;
+}
+
+.medaglia-fronte:active .medaglia-disegno {
+  transform: scale(0.96);
+}
+
+.medaglia-faccia:focus-visible {
+  outline: 3px solid var(--accento);
+  outline-offset: 2px;
+}
+
+.medaglia-retro {
+  justify-content: center;
+  gap: 3px;
+  transform: rotateY(180deg);
+  font-size: 13px;
+  color: var(--testo-secondario);
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+
+.medaglia-immagine {
+  position: relative;
+  width: 88%;
+  max-width: 110px;
+}
+
+.medaglia-disegno {
+  display: block;
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.18));
+  stroke: none;                 /* le icone dell'app hanno il contorno: la medaglia no */
+  transition: transform 0.15s;
+}
+
+/* Nastrino "PB" in basso a destra della medaglia */
+.medaglia-pb {
+  position: absolute;
+  right: -6px;
+  bottom: 4px;
+  padding: 2px 6px;
+  border-radius: 6px;
+  background: var(--accento);
+  color: var(--accento-testo);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+}
+
+/* Segno "Dati da completare" in alto a destra */
+.medaglia-completare {
+  position: absolute;
+  top: 0;
+  right: -4px;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--giallo);
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.medaglia-nome,
+.medaglia-retro-nome {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  margin-top: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.medaglia-retro-nome {
+  margin: 0 0 4px;
+  color: var(--testo);
+}
+
+.medaglia-data {
+  margin-top: 2px;
+  font-size: 12px;
+  color: var(--testo-secondario);
+}
+
+.medaglia-tempo {
+  font-size: 19px;
+  font-weight: 700;
+  color: var(--testo);
+}
+
+.medaglia-manca {
+  color: var(--giallo);
+  font-weight: 600;
+}
+
+.medaglia-tempo .medaglia-pb {
+  position: static;
+  margin-left: 4px;
+  vertical-align: 3px;
+  box-shadow: none;
+}
+
+.medaglia-dettaglio {
+  display: grid;
+  place-items: center;
+  align-self: stretch;
+  min-height: 44px;
+  margin-top: 6px;
+  border-radius: 10px;
+  background: var(--accento-tenue);
+  color: var(--accento);
+  font-weight: 600;
+  text-decoration: none;
+}
+
 .azioni-dettaglio {
   margin-top: 8px;
 }

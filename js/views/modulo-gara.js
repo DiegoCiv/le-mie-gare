@@ -79,15 +79,19 @@ function htmlModulo(gara, nuova, statoSalvato) {
   // (non si sceglie più: una gara che non hai corso si elimina).
   // Una gara già in calendario non torna in "Mi piace": se non ti interessa più, la elimini
   // (e, se viene dal calendario, la ritrovi nelle Proposte col cuore vuoto).
+  // Una gara già salvata come "Disputata" è nel passato: lo stato non si cambia più
+  // (se è sbagliata, la elimini e la reinserisci). Il gruppo "Stato" resta nel modulo ma nascosto.
+  const bloccata = statoSalvato === 'disputata';
   const sceltaStati = Object.entries(STATI)
+    .filter(([v]) => !bloccata || v === 'disputata')
     .filter(([v]) => v !== 'non_partecipato' || statoSalvato === 'non_partecipato')
     .filter(([v]) => !(statoSalvato === 'in_programma' && v === 'mi_piace'))
     .map(([v, s]) => [v, s.etichetta]);
 
   return `
     <form class="modulo" novalidate>
-      <h2 class="gruppo-titolo">Stato</h2>
-      <div class="gruppo">
+      <h2 class="gruppo-titolo" ${bloccata ? 'hidden' : ''}>Stato</h2>
+      <div class="gruppo" ${bloccata ? 'hidden' : ''}>
         ${segmenti({ nome: 'stato', etichetta: 'Questa gara…', valore: gara.stato, opzioni: sceltaStati, dueRighe: sceltaStati.length > 3 })}
       </div>
 
@@ -333,7 +337,8 @@ function creaModulo(nuova) {
       // "Sposta in → Disputata" (o "Com'è andata?") apre il modulo con lo stato già scelto.
       // Finché non scrivi niente, uscire non chiede conferma: lo stato si salva solo con "Salva".
       const garaIniziale = { ...base };
-      if (statoRichiesto && STATI[statoRichiesto]) garaIniziale.stato = statoRichiesto;
+      // (Una gara già disputata resta disputata: lo stato nell'indirizzo non conta.)
+      if (statoRichiesto && STATI[statoRichiesto] && base.stato !== 'disputata') garaIniziale.stato = statoRichiesto;
 
       contenitore.innerHTML = htmlModulo(garaIniziale, nuova, nuova ? null : base.stato);
       const form = contenitore.querySelector('form');

@@ -62,7 +62,8 @@ function htmlDettaglio(gara) {
 
   // Da "In calendario" non si torna in "Mi piace": se non ti interessa più, elimini la gara.
   // "Non partecipato" non si sceglie più: una gara che non hai corso la elimini (o la segni "Rinviata").
-  const altriStati = Object.entries(STATI)
+  // Una gara disputata è nel passato: non si sposta più (al massimo la elimini e la reinserisci).
+  const altriStati = gara.stato === 'disputata' ? [] : Object.entries(STATI)
     .filter(([v]) => v !== gara.stato && v !== 'non_partecipato')
     .filter(([v]) => !(gara.stato === 'in_programma' && v === 'mi_piace'));
 
@@ -92,10 +93,11 @@ function htmlDettaglio(gara) {
     <div class="azioni-dettaglio">
       <a class="pulsante-principale" href="#/gara/${encodeURIComponent(gara.id)}/modifica">${icone.matita}<span>Modifica</span></a>
 
+      ${altriStati.length ? `
       <h2 class="gruppo-titolo">Sposta in…</h2>
       <div class="sposta">
         ${altriStati.map(([v, s]) => `<button type="button" class="pulsante-secondario" data-sposta="${v}">${esc(s.etichetta)}</button>`).join('')}
-      </div>
+      </div>` : ''}
 
       <button type="button" class="pulsante-secondario pericolo" id="elimina-gara">${icone.cestino}<span>Elimina gara</span></button>
     </div>`;

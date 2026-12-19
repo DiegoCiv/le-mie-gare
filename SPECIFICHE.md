@@ -192,7 +192,7 @@ Deve essere la zona "bella" dell'app: una bacheca di medaglie, viva e da sfoglia
 - **Tocco sulla medaglia**: la medaglia si gira (animazione 3D, rispettando "riduci movimento") e sul retro mostra tempo, passo, posizione e il pulsante "Dettaglio gara" (§4.4).
 - Record personale: nastrino "PB" sulla medaglia. Gare con `daCompletare = true`: piccolo segno "Dati da completare".
 - Le gare `non_partecipato` non sono nel medagliere. Lo stato non si sceglie più (dic 2026): una gara che non hai corso si elimina; restano solo quelle vecchie.
-- Provvisorio (finché non c'è la bacheca): elenco semplice delle disputate, per anno, con tempo e passo.
+- **Deciso con l'utente (dic 2026):** in cima al Medagliere due linguette, **"Elenco"** (le carte delle disputate per anno, come prima) e **"Medaglie"** (la bacheca). L'ultima scelta si ricorda (impostazione `vistaMedagliere`). Finché non c'è la foto (allegati), la medaglia è disegnata: oro, con la distanza ("10K", "21K", "42K") e il nastro di un colore per distanza. "PB" = record personale attuale su quella distanza (solo gare con tempo e distanza); il segno "!" = dati da completare (`daCompletare` o tempo mancante). Il retro ha nome, tempo, passo, posizione e "Dettaglio gara"; un tocco sul retro la rigira, e ne resta girata una sola alla volta.
 
 ### 4.4 Dettaglio gara
 
@@ -209,9 +209,13 @@ Pulsanti: "Modifica", "Sposta in…" (Mi piace / In calendario / Disputata), "El
 
 **Deciso con l'utente (dic 2026):** una gara "In calendario" non si può rimettere in "Mi piace", né da "Sposta in…" né dallo stato nel modulo. Se non ti interessa più la elimini; se veniva dal calendario di podistiche.it la ritrovi nelle Proposte, col cuore vuoto. Le finestre di conferma si aprono senza fuoco visibile su un pulsante (niente cornice su "Annulla").
 
+**Deciso con l'utente (dic 2026):** una gara "Disputata" (Medagliere) è nel passato e non si sposta più: nel dettaglio non c'è "Sposta in…" e nel modulo lo stato non si può cambiare (restano "Modifica", per tempo, posizione e dati, ed "Elimina"). Se è sbagliata si elimina e si reinserisce.
+
 "Sposta in → Disputata" apre il modulo con lo stato già su Disputata, per inserire subito il risultato. Le conferme (elimina, uscire dal modulo senza salvare) usano una finestra dentro l'app (`<dialog>`), non il `confirm()` del browser. Nel modulo lo swipe "indietro" è disattivato, e "Indietro" chiede conferma se ci sono modifiche non salvate.
 
 ### 4.5 Statistiche
+
+**Deciso con l'utente (dic 2026):** nelle statistiche entra solo una gara disputata di cui si conosce il passo, cioè con **tempo e distanza** inseriti. Le altre restano nel medagliere; in cima alla scheda una nota dice quante non sono contate, con il link al medagliere per completarle. Km e passo usano la distanza misurata se c'è, altrimenti l'ufficiale; il passo medio è tempo totale ÷ km totali.
 
 - **Record personali**: una riga per ogni distanza standard con almeno una gara disputata: miglior tempo, passo, nome e data della gara (tocco → dettaglio). Ordine: 5k, 10k, 15k, mezza, 30k, maratona.
 - **Per anno** (selettore anno, default anno corrente, più "Sempre"): numero gare disputate, km totali di gara, gara più lunga, passo medio.
