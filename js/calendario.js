@@ -36,12 +36,12 @@ export async function caricaCalendario({ forza = false } = {}) {
 // Molte gare hanno più percorsi lo stesso giorno (es. mezza maratona e 10 km), e i siti li
 // pubblicano come gare separate: nel file restano separati (ognuno ha il suo id, a cui si
 // collega la tua gara), ma nell'elenco si mostrano in una carta sola.
-// Stessa gara = stesso giorno, stessa città e nome quasi uguale (come nello script, togli_percorsi_corti).
+// Stessa gara = stesso giorno, stessa città e stesso nome (a parte numeri, anno ed edizione).
+// Nomi diversi restano carte diverse, anche se si somigliano: "Neapolis Marathon",
+// "Neapolis Half Marathon" e "Neapolis Sea Run" sono tre gare (deciso con l'utente, dic 2026).
 
 const PAROLE_VUOTE = new Set(['del', 'della', 'delle', 'dei', 'di', 'da', 'la', 'il', 'lo', 'le', 'gli', 'per', 'con',
-  'in', 'a', 'e', 'citta', 'memorial', 'trofeo', 'edizione', 'corsa', 'gara', 'podistica',
-  // parole che dicono il percorso, non la gara ("Neapolis Half Marathon" e "Neapolis Marathon")
-  'half', 'marathon', 'maratona', 'mezza', 'maratonina', 'trail', 'short', 'long', 'ultra', 'walk', 'run']);
+  'in', 'a', 'e', 'citta', 'edizione']);
 
 const senzaAccenti = (testo) => String(testo ?? '').normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 const chiaveCitta = (citta) => senzaAccenti(citta).replace(/[^a-z0-9]/g, '');
@@ -52,15 +52,15 @@ function paroleNome(nome) {
   return new Set(parole.filter((p) => !PAROLE_VUOTE.has(p) && !/^[ivxlc]+$/.test(p)));
 }
 
-function nomiSimili(a, b) {
+/** "Aequastabia" e "Aequastabia 2027", "XXVI^ Agropoli Half Marathon" e "Agropoli Half Marathon": stesso nome. */
+function stessoNome(a, b) {
   const pa = paroleNome(a);
   const pb = paroleNome(b);
   if (!pa.size || !pb.size) return senzaAccenti(a).trim() === senzaAccenti(b).trim();
-  const comuni = [...pa].filter((p) => pb.has(p)).length;
-  return comuni / new Set([...pa, ...pb]).size >= 0.5;
+  return pa.size === pb.size && [...pa].every((p) => pb.has(p));
 }
 
-const stessoEvento = (a, b) => a.data === b.data && chiaveCitta(a.citta) === chiaveCitta(b.citta) && nomiSimili(a.nome, b.nome);
+const stessoEvento = (a, b) => a.data === b.data && chiaveCitta(a.citta) === chiaveCitta(b.citta) && stessoNome(a.nome, b.nome);
 
 /**
  * Raggruppa le proposte per gara: [{ id, principale, percorsi: [...] }], nell'ordine dell'elenco.
