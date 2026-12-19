@@ -30,6 +30,16 @@ function gruppo(titolo, righe) {
 const posizione = (pos, totale, prima = '') =>
   pos ? `${pos}°${prima ? ` ${esc(prima)}` : ''}${totale ? ` su ${totale}` : ''}` : '';
 
+/**
+ * Ricerca di immagini già pronta per trovare la medaglia sul web: "medaglia <nome> <anno>"
+ * (l'anno solo se non è già nel nome). La apre Safari: l'app non può leggere altri siti.
+ */
+function ricercaMedaglia(gara) {
+  const anno = (gara.data || '').slice(0, 4);
+  const testo = ['medaglia', gara.nome, anno && !gara.nome.includes(anno) ? anno : ''].filter(Boolean).join(' ');
+  return `https://www.google.com/search?tbm=isch&q=${encodeURIComponent(testo)}`;
+}
+
 /** Sezione "Medaglia" delle gare disputate: la foto intera, oppure il pulsante per aggiungerla. */
 function htmlMedaglia(gara) {
   if (gara.stato !== 'disputata') return '';
@@ -41,7 +51,15 @@ function htmlMedaglia(gara) {
       <input type="file" accept="image/*" class="solo-lettori" id="foto-medaglia">
     </label>`;
   if (!gara.fotoMedagliaId) {
-    return `<h2 class="gruppo-titolo">Medaglia</h2>${sceltaFoto('Aggiungi la foto della medaglia')}`;
+    return `
+      <h2 class="gruppo-titolo">Medaglia</h2>
+      <div class="sposta">
+        ${sceltaFoto('Aggiungi foto')}
+        <a class="pulsante-secondario" href="${esc(ricercaMedaglia(gara))}" target="_blank" rel="noopener noreferrer">
+          ${icone.cerca}<span>Cerca sul web</span>
+        </a>
+      </div>
+      <p class="nota nota-gruppo">Trovata la foto? Tienila premuta, scegli «Salva in Foto», poi torna qui e tocca «Aggiungi foto».</p>`;
   }
   return `
     <h2 class="gruppo-titolo">Medaglia</h2>
