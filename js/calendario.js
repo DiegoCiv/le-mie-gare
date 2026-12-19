@@ -1,6 +1,6 @@
 // Calendario delle prossime gare (le "Proposte" della scheda Gare).
 // Il file dati/calendario.json lo prepara due volte al giorno un programma su GitHub
-// (strumenti/aggiorna_calendario.py), leggendo podistiche.it: l'app lo scarica e basta.
+// (strumenti/aggiorna_calendario.py), leggendo podistiche.it e CorriCorri: l'app lo scarica e basta.
 //
 // Una gara proposta diventa "tua" quando le metti il cuore: si crea una gara "Mi piace"
 // collegata alla proposta (campo `fonte`). Quando il calendario cambia (data, ora, luogo...)
@@ -71,7 +71,7 @@ export function garaDaProposta(proposta, calendario) {
   if (proposta.competitiva != null) gara.competitiva = proposta.competitiva;
   gara.fonte = {
     id: proposta.id,
-    sito: calendario?.fonte ?? 'podistiche.it',
+    sito: proposta.sito ?? calendario?.fonte ?? 'podistiche.it',
     valori: istantanea(proposta),
   };
   return gara;

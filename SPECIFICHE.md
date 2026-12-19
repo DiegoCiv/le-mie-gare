@@ -231,12 +231,12 @@ Pulsanti: "Modifica", "Sposta in…" (Mi piace / In calendario / Disputata / Non
 
 **Rifatta con l'utente (dic 2026).** In alto un selettore a due voci: **Proposte** (si apre questa) e **Le mie gare**. Sono due linguette di solo testo, senza cornice, per non confondersi con il selettore della zona: la voce scelta è colorata e sottolineata.
 
-**Proposte**: le prossime gare della Campania dal calendario di **podistiche.it** (file `dati/calendario.json`, vedi §4.8).
+**Proposte**: le prossime gare della Campania dai calendari di **podistiche.it** e **CorriCorri** (file `dati/calendario.json`, vedi §4.8).
 - Ricerca per nome, città o organizzatore: cercando si guarda in tutta la regione.
 - Filtri, con due aspetti diversi perché funzionano in modo diverso (corretto con l'utente, dic 2026):
   - **zona**: selettore a segmenti, sempre una delle due, "Napoli e provincia" (scelta all'inizio) / "Tutta la Campania";
   - **distanza**: riga di pillole con l'etichetta "Distanza" (5 km, 10 km, Mezza, Maratona, Altre); se ne accende al massimo una, con la × per spegnerla; tutte spente = tutte le distanze.
-- Elenco per mese ("DICEMBRE 2026"). Ogni carta: calendarietto, nome, città (provincia), distanza, "tra N giorni", ora; tocco = apre la scheda della gara su podistiche.it.
+- Elenco per mese ("DICEMBRE 2026"). Ogni carta: calendarietto, nome, città (provincia), distanza, "tra N giorni", ora; tocco = apre la scheda della gara sul sito da cui arriva (podistiche.it o CorriCorri). Le gare senza distanza indicata dal sito stanno sotto "Altre". In fondo, i link ai due siti e l'ora dell'ultimo aggiornamento.
 - **Cuore ♥**: mette la gara in "Mi piace" (crea una gara collegata alla proposta, campo `fonte`); toccarlo di nuovo la toglie, chiedendo conferma solo se ci hai aggiunto dati tuoi. Se la gara è già "In calendario" o "Disputata" al posto del cuore c'è la pillola dello stato e il tocco apre la tua gara.
 - **Calendario 📅+** accanto al cuore (aggiunto con l'utente, dic 2026): mette la gara direttamente "In calendario" (`stato = "in_programma"`, `iscrizione.stato = "non_iscritto"`), anche se era già in "Mi piace". Per toglierla: dal dettaglio della gara ("Sposta in…" o "Elimina").
 - In fondo: fonte e ora dell'ultimo aggiornamento, e il pulsante **"Aggiungi una gara a mano"** (il modulo §5), che resta una cosa a parte.
@@ -252,10 +252,15 @@ Pulsanti: "Modifica", "Sposta in…" (Mi piace / In calendario / Disputata / Non
 
 ### 4.8 Calendario automatico delle gare (deciso con l'utente, dic 2026)
 
-- **Fonte: podistiche.it**, pagina della Campania. Scelta perché il suo robots.txt permette la lettura automatica delle pagine delle gare e i dati sono già ordinati (schema.org `SportsEvent`). garepodistiche.com è stato scartato: il suo robots.txt vieta gli assistenti AI (`Claude-User`) e quindi non si può sviluppare su di esso; per usarlo servirebbe il permesso del gestore.
+- **Fonti: podistiche.it e CorriCorri** (corricorri.com, aggiunto con l'utente a dic 2026 perché su podistiche.it mancavano gare come CorriAngri e Corri per Quarto). Entrambi permettono la lettura automatica nel robots.txt e hanno i dati già ordinati (schema.org `SportsEvent`).
+  - podistiche.it: pagina della Campania e varianti per distanza.
+  - CorriCorri: `calendario_corse_campania`, pagina per pagina (`?pagina=2`, …; oggi 5 pagine, tutto l'anno). La distanza si legge dalla domanda "Quanto è lunga?" della scheda; se ci sono più percorsi ("10 km e 3 km") si crea una gara per percorso, saltando quelli sotto i 4 km se ce n'è uno più lungo. Id: `corricorri:{slug}` per il percorso più lungo, `corricorri:{slug}@3km` per gli altri. Se la scheda non dice la distanza la gara resta senza (non si indovina dal testo).
+  - **Doppioni**: una gara che è su tutti e due i siti si tiene una volta sola, quella di podistiche.it (così le gare già salvate restano collegate). Stessa gara = stessa data, distanza compatibile e stessa città, oppure stessa provincia e nome quasi uguale (i siti a volte scrivono comuni vicini diversi).
+  - Se un sito non risponde si tengono le sue gare dell'ultima volta e GitHub mostra un avviso (senza email); il giro fallisce solo se non risponde nessuno dei due.
+  - garepodistiche.com e garapodistica.it sono stati scartati: il robots.txt del primo vieta gli assistenti AI (`Claude-User`), il secondo è una pagina scritta a mano senza dati ordinati. Molte gare di garepodistiche.com arrivano comunque tramite CorriCorri.
 - **Chi lo aggiorna**: GitHub Actions (`.github/workflows/calendario.yml`), **due volte al giorno** (6:17 e 18:17 ora italiana d'inverno), esegue `strumenti/aggiorna_calendario.py` (solo Python di base) e salva `dati/calendario.json` nel repository solo se è cambiato. Si può avviare anche a mano da GitHub → Actions → "Run workflow".
-- **Gentile con il sito**: una decina di pagine elenco a giro, una pausa di 2,5 s tra le richieste, la scheda di ogni gara riaperta al massimo una volta a settimana. Si salvano solo dati di fatto (nome, data, ora, luogo, provincia, distanza, prezzo, organizzatore, coordinate) e il link alla scheda; niente descrizioni né immagini.
-- **Limite noto**: ogni pagina elenco del sito mostra solo le prime 15 gare; unendo le pagine per distanza si coprono alcuni mesi, non tutto l'anno. Le gare lontane compaiono man mano che si avvicinano.
+- **Gentile con i siti**: una quindicina di pagine elenco a giro, una pausa di 2,5 s tra le richieste, la scheda di ogni gara riaperta al massimo una volta a settimana. Si salvano solo dati di fatto (nome, data, ora, luogo, provincia, distanza, prezzo, organizzatore, coordinate) e il link alla scheda; niente descrizioni né immagini.
+- **Limite noto**: ogni pagina elenco di podistiche.it mostra solo le prime 15 gare, quindi da lì arrivano solo i prossimi mesi; CorriCorri copre invece tutto l'anno. Al primo giro con una fonte nuova si aprono al massimo 40 schede: le gare restanti hanno all'inizio solo i dati dell'elenco e si completano ai giri successivi.
 - **Nell'app** (`js/calendario.js`): il file si scarica all'apertura e quando torni nell'app dopo almeno un'ora; il service worker tiene l'ultima copia per l'uso offline (cache `calendario-dati`, prima la rete).
 - **Le tue gare si aggiornano**: per ogni gara collegata (`fonte.id`), ancora "Mi piace" o "In calendario", se il calendario cambia un campo (nome, data, ora, città, provincia, ritrovo, distanza, link, organizzatore, prezzo) e tu quel campo non l'avevi modificato, prende il valore nuovo. Il confronto usa l'ultima versione vista (`fonte.valori`). Un messaggio avvisa: "1 tua gara aggiornata dal calendario".
 

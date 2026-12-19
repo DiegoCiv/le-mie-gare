@@ -1,12 +1,12 @@
 // Scheda "Gare" (SPECIFICHE §4.7), con due viste scelte dal selettore in alto:
-//  - "Proposte" (si apre questa): le prossime gare in Campania dal calendario di podistiche.it,
+//  - "Proposte" (si apre questa): le prossime gare in Campania da podistiche.it e CorriCorri,
 //    con ricerca, filtro zona (Napoli e provincia / tutta la Campania) e distanza.
 //    Il cuore ♥ mette la gara in "Mi piace" (scheda In programma); toglierlo la toglie.
 //  - "Le mie gare": l'archivio di TUTTE le tue gare, con ricerca e filtro per stato.
 // "Aggiungi a mano" (il modulo gara) sta in fondo alle Proposte e in cima a Le mie gare.
 import { icone, vuotoSezione, titoloSezione } from '../icone.js';
 import { tutteLeGare, salvaGara, eliminaGara, leggiGara } from '../db.js';
-import { STATI, DISTANZE_STANDARD, completaGara, piuRecentiPrima, propostaDistanzaStandard, etichettaDistanza } from '../gara.js';
+import { STATI, TIPI, DISTANZE_STANDARD, completaGara, piuRecentiPrima, propostaDistanzaStandard, etichettaDistanza } from '../gara.js';
 import { pezziData, quandoRelativo, daISO, formattaData } from '../date.js';
 import { esc, perRicerca, linkSicuro } from '../html.js';
 import { mostraToast } from '../toast.js';
@@ -62,10 +62,10 @@ function cartaProposta(p, mia) {
   if (mia && mia.stato !== 'mi_piace') {
     pillole.push(`<span class="pillola pillola-${mia.stato}">${esc(STATI[mia.stato]?.etichetta ?? '')}</span>`);
   }
-  if (p.tipo && p.tipo !== 'strada') pillole.push(`<span class="pillola pillola-neutra">${p.tipo === 'montagna' ? 'Montagna' : 'Trail'}</span>`);
+  if (p.tipo && p.tipo !== 'strada' && TIPI[p.tipo]) pillole.push(`<span class="pillola pillola-neutra">${esc(TIPI[p.tipo])}</span>`);
   if (p.ora) pillole.push(`<span class="pillola pillola-neutra">ore ${esc(p.ora)}</span>`);
 
-  // Se è già tua, il tocco apre la tua gara; altrimenti la scheda su podistiche.it
+  // Se è già tua, il tocco apre la tua gara; altrimenti la scheda sul sito da cui arriva
   const link = mia ? `#/gara/${encodeURIComponent(mia.id)}` : linkSicuro(p.link);
   const esterno = !mia && link;
   const piace = mia?.stato === 'mi_piace';
@@ -80,7 +80,7 @@ function cartaProposta(p, mia) {
         </span>
         <span class="carta-corpo">
           <span class="solo-lettori">${esc(formattaData(p.data, { conAnno: true }))}:</span>
-          <span class="carta-nome">${esc(p.nome)}${esterno ? `<span class="carta-esterno"><span class="solo-lettori">, apre podistiche.it</span>${icone.esterno}</span>` : ''}</span>
+          <span class="carta-nome">${esc(p.nome)}${esterno ? `<span class="carta-esterno"><span class="solo-lettori">, apre ${esc(p.sito ?? 'podistiche.it')}</span>${icone.esterno}</span>` : ''}</span>
           <span class="carta-info">${info.map(esc).join(' · ')}</span>
           ${pillole.length ? `<span class="carta-pillole">${pillole.join('')}</span>` : ''}
         </span>
@@ -118,6 +118,13 @@ async function mostraProposte(zona) {
   const proposte = calendario.gare;
   const distanze = DISTANZE_STANDARD.filter((d) => proposte.some((p) => distanzaFiltro(p) === d.valore));
   const quando = calendario.aggiornatoIl ? fmtAggiornato.format(new Date(calendario.aggiornatoIl)) : '';
+  // Siti da cui arriva il calendario (i file vecchi hanno solo fonte e fonteLink)
+  const fonti = Array.isArray(calendario.fonti) && calendario.fonti.length
+    ? calendario.fonti
+    : [{ nome: calendario.fonte ?? 'podistiche.it', link: calendario.fonteLink }];
+  const linkFonti = fonti.map((f) =>
+    `<a href="${esc(linkSicuro(f.link) || 'https://podistiche.it')}" target="_blank" rel="noopener noreferrer">${esc(f.nome)}</a>`)
+    .join(' e ');
 
   zona.innerHTML = `
     <label class="ricerca">
@@ -137,8 +144,7 @@ async function mostraProposte(zona) {
     <p class="nota risultati-ricerca" id="risultati-proposte" aria-live="polite"></p>
     <div id="elenco-proposte"></div>
     <p class="nota fonte-calendario">
-      Prossime gare in ${esc(calendario.regione ?? 'Campania')} da
-      <a href="${esc(linkSicuro(calendario.fonteLink) || 'https://podistiche.it')}" target="_blank" rel="noopener noreferrer">${esc(calendario.fonte ?? 'podistiche.it')}</a>${quando ? `, aggiornate il ${esc(quando)}` : ''}.
+      Prossime gare in ${esc(calendario.regione ?? 'Campania')} da ${linkFonti}${quando ? `, aggiornate il ${esc(quando)}` : ''}.
       Controlla sempre data e regolamento sulla pagina della gara.
     </p>
     ${pulsanteAMano()}`;

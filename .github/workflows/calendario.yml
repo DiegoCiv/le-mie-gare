@@ -24,7 +24,7 @@ jobs:
       - name: Scarica il repository
         uses: actions/checkout@v7
 
-      - name: Leggi il calendario da podistiche.it
+      - name: Leggi il calendario da podistiche.it e CorriCorri
         run: python3 strumenti/aggiorna_calendario.py
 
       - name: Salva il calendario se è cambiato

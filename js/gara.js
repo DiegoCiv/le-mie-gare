@@ -57,6 +57,8 @@ export function etichettaDistanza(gara) {
 
 /** Distanza precisa per il dettaglio: "10 km · ufficiale 10 km, misurata 9,90 km". */
 export function dettaglioDistanza(gara) {
+  // es. gare del calendario per cui il sito non dice la distanza
+  if (!gara.distanzaKm && !gara.distanzaMisurata) return 'da inserire';
   const arrotondata = etichettaDistanza(gara);
   const ufficiale = `${formattaKm(gara.distanzaKm)} km`;
   const parti = [];
