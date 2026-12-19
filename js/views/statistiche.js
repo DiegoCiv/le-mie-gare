@@ -1,4 +1,4 @@
-// Scheda "Statistiche" (SPECIFICHE §4.5): riepilogo per anno, record personali,
+// Scheda "Statistiche" (SPECIFICHE §4.5): riepilogo (sempre o per anno), record personali,
 // gare per anno e evoluzione dei tempi su una distanza.
 // Conta solo le gare disputate con tempo e distanza, cioè quelle di cui si conosce il passo:
 // le altre restano nel medagliere, ma qui non entrano finché non le completi.
@@ -8,8 +8,9 @@ import { tutteLeGare } from '../db.js';
 import { completaGara, distanzaPerPasso, gruppoRecord, DISTANZE_STANDARD, piuVicinePrima } from '../gara.js';
 import { formattaData, formattaTempo, formattaPasso, formattaKm, formattaDifferenza } from '../date.js';
 
-// Le scelte (anno, distanza) restano finché l'app è aperta, anche cambiando scheda.
-const scelte = { anno: null, gruppo: null };
+// Le scelte fatte nella scheda. L'anno riparte sempre da "Sempre" a ogni apertura;
+// la distanza dell'evoluzione resta finché l'app è aperta, anche cambiando scheda.
+const scelte = { anno: 'sempre', gruppo: null };
 
 const fmtNumero = new Intl.NumberFormat('it-IT');
 
@@ -42,13 +43,11 @@ const sotto = (testo) => `<small>${esc(testo)}</small>`;
 
 function htmlRiepilogo(gare) {
   const km = gare.reduce((somma, g) => somma + distanzaPerPasso(g), 0);
-  const secondi = gare.reduce((somma, g) => somma + g.risultato.tempoSecondi, 0);
   const piuLunga = gare.reduce((a, b) => (distanzaPerPasso(b) > distanzaPerPasso(a) ? b : a));
   return `
     <div class="gruppo">
       <div class="riga"><span>Gare</span><span class="riga-valore">${fmtNumero.format(gare.length)}</span></div>
-      <div class="riga"><span>Km di gara</span><span class="riga-valore">${esc(formattaKm(km))} km</span></div>
-      <div class="riga"><span>Passo medio</span><span class="riga-valore">${esc(formattaPasso(secondi, km))}</span></div>
+      <div class="riga"><span>Km totali</span><span class="riga-valore">${esc(formattaKm(km))} km</span></div>
       ${rigaGara(piuLunga,
         `<span>Gara più lunga</span>`,
         `<strong>${esc(formattaKm(distanzaPerPasso(piuLunga)))} km</strong>${sotto(piuLunga.nome)}`)}
@@ -56,7 +55,8 @@ function htmlRiepilogo(gare) {
 }
 
 function htmlSceltaAnno(anni) {
-  const opzioni = [...anni.map((a) => [a, a]), ['sempre', 'Sempre']];
+  // Prima "Sempre", poi gli anni dal più recente
+  const opzioni = [['sempre', 'Sempre'], ...anni.map((a) => [a, a])];
   // Con pochi anni i segmenti; con tanti un menu, che non si schiaccia.
   if (opzioni.length <= 4) {
     return `
@@ -159,10 +159,7 @@ export default {
 
     // Anni con almeno una gara, dal più recente
     const anni = [...new Set(gare.map(annoDi))].sort((a, b) => b.localeCompare(a));
-    const annoCorrente = String(new Date().getFullYear());
-    if (scelte.anno !== 'sempre' && !anni.includes(scelte.anno)) {
-      scelte.anno = anni.includes(annoCorrente) ? annoCorrente : 'sempre';
-    }
+    scelte.anno = 'sempre';
 
     // Gruppi di distanza, nell'ordine 5k, 10k, …, poi le altre
     const perGruppo = new Map();
@@ -179,7 +176,7 @@ export default {
     contenitore.innerHTML = `
       ${avvisoEscluse}
 
-      <h2 class="gruppo-titolo">Per anno</h2>
+      <h2 class="gruppo-titolo">Riepilogo</h2>
       ${htmlSceltaAnno(anni)}
       <div id="stat-riepilogo"></div>
 

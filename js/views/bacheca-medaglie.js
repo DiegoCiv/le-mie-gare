@@ -1,8 +1,10 @@
 // Bacheca delle medaglie (SPECIFICHE §4.3): una medaglia per ogni gara disputata,
 // raggruppate per anno. Al tocco la medaglia si gira e sul retro mostra tempo,
 // passo, posizione e il collegamento al dettaglio della gara.
-// La foto della medaglia arriverà con gli allegati: per ora è disegnata, con la distanza.
+// Se c'è la foto della medaglia, si vede tonda, appesa al nastro; altrimenti la medaglia
+// è disegnata, con la distanza scritta sopra.
 import { esc } from '../html.js';
+import { caricaFoto, liberaFoto } from '../allegati.js';
 import { distanzaPerPasso, gruppoRecord } from '../gara.js';
 import { pezziData, formattaTempo, formattaPasso, formattaKm } from '../date.js';
 
@@ -42,13 +44,22 @@ const DEFINIZIONI = `
 
 function disegnoMedaglia(gara) {
   const [chiaro, scuro] = NASTRI[gara.distanzaStandard] ?? NASTRO_ALTRO;
-  const testo = scritta(gara);
-  return `
-    <svg class="medaglia-disegno" viewBox="0 0 100 130" aria-hidden="true" focusable="false">
+  const nastro = `
       <polygon points="18,0 44,0 60,50 40,56" fill="${chiaro}"/>
       <polygon points="56,0 82,0 60,56 40,50" fill="${scuro}"/>
       <rect x="43" y="44" width="14" height="9" rx="2" fill="url(#oro-bordo)"/>
-      <circle cx="50" cy="90" r="38" fill="url(#oro-medaglia)" stroke="url(#oro-bordo)" stroke-width="4"/>
+      <circle cx="50" cy="90" r="38" fill="url(#oro-medaglia)" stroke="url(#oro-bordo)" stroke-width="4"/>`;
+
+  // Con la foto: nastro e cornice d'oro disegnati, la foto tonda sopra (vedi .medaglia-foto)
+  if (gara.fotoMedagliaId) {
+    return `
+    <svg class="medaglia-disegno" viewBox="0 0 100 130" aria-hidden="true" focusable="false">${nastro}</svg>
+    <img class="medaglia-foto" data-allegato="${esc(gara.fotoMedagliaId)}" alt="">`;
+  }
+
+  const testo = scritta(gara);
+  return `
+    <svg class="medaglia-disegno" viewBox="0 0 100 130" aria-hidden="true" focusable="false">${nastro}
       <circle cx="50" cy="90" r="29" fill="none" stroke="#fff6d5" stroke-opacity="0.6" stroke-width="1.5"/>
       <text x="50" y="${testo.length > 3 ? 98 : 99}" text-anchor="middle" font-size="${testo.length > 3 ? 20 : 24}"
         font-weight="800" fill="#6b4a07" font-family="-apple-system, system-ui, sans-serif">${esc(testo)}</text>
@@ -109,6 +120,7 @@ function htmlMedaglia(gara, pb) {
 
 /** HTML della bacheca. `perAnno`: Map anno → gare (già in ordine, dalla più recente). */
 export function htmlBacheca(perAnno, tutte) {
+  liberaFoto();
   const pb = recordAttuali(tutte);
   return DEFINIZIONI + [...perAnno].map(([anno, gare]) => {
     const km = Math.round(gare.reduce((somma, g) => somma + (distanzaPerPasso(g) || 0), 0));
@@ -121,8 +133,10 @@ export function htmlBacheca(perAnno, tutte) {
   }).join('');
 }
 
-/** Tocchi: la medaglia si gira; ne resta girata una sola alla volta. */
+/** Foto e tocchi: la medaglia si gira; ne resta girata una sola alla volta. */
 export function attivaBacheca(contenitore) {
+  caricaFoto(contenitore);   // le miniature delle foto, lette dal database solo adesso
+
   const gira = (medaglia, girata) => {
     medaglia.classList.toggle('girata', girata);
     medaglia.querySelector('.medaglia-fronte').inert = girata;

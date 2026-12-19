@@ -119,7 +119,7 @@ L'elenco delle gare non legge mai gli allegati: le miniature si caricano solo qu
 }
 ```
 
-- Le **foto** vengono ridimensionate prima del salvataggio (lato lungo max 1600 px, JPEG qualità 0,8) con un canvas, per non riempire la memoria. Generare anche una miniatura (lato lungo 300 px) da usare negli elenchi, salvata in un campo `miniatura: Blob`.
+- Le **foto** vengono ridimensionate prima del salvataggio (lato lungo max 1600 px, JPEG qualità 0,8) con un canvas, per non riempire la memoria. Generare anche una miniatura da usare negli elenchi, salvata in un campo `miniatura: Blob`: lato lungo **480 px** (era 300; alzato a dic 2026 perché nella bacheca la medaglia è larga ~110 punti, cioè ~330 pixel sull'iPhone, e a 300 px risultava sfocata).
 - I **PDF** si salvano così come sono. Avvisare se un file supera 10 MB.
 - Se si elimina una gara, si eliminano anche i suoi allegati.
 
@@ -192,7 +192,7 @@ Deve essere la zona "bella" dell'app: una bacheca di medaglie, viva e da sfoglia
 - **Tocco sulla medaglia**: la medaglia si gira (animazione 3D, rispettando "riduci movimento") e sul retro mostra tempo, passo, posizione e il pulsante "Dettaglio gara" (§4.4).
 - Record personale: nastrino "PB" sulla medaglia. Gare con `daCompletare = true`: piccolo segno "Dati da completare".
 - Le gare `non_partecipato` non sono nel medagliere. Lo stato non si sceglie più (dic 2026): una gara che non hai corso si elimina; restano solo quelle vecchie.
-- **Deciso con l'utente (dic 2026):** in cima al Medagliere due linguette, **"Elenco"** (le carte delle disputate per anno, come prima) e **"Medaglie"** (la bacheca). L'ultima scelta si ricorda (impostazione `vistaMedagliere`). Finché non c'è la foto (allegati), la medaglia è disegnata: oro, con la distanza ("10K", "21K", "42K") e il nastro di un colore per distanza. "PB" = record personale attuale su quella distanza (solo gare con tempo e distanza); il segno "!" = dati da completare (`daCompletare` o tempo mancante). Il retro ha nome, tempo, passo, posizione e "Dettaglio gara"; un tocco sul retro la rigira, e ne resta girata una sola alla volta.
+- **Deciso con l'utente (dic 2026):** in cima al Medagliere due linguette, **"Medaglie"** (la bacheca) ed **"Elenco"** (le carte delle disputate per anno). La scheda si apre sempre sulle Medaglie. Se la gara ha la foto della medaglia, nella bacheca si vede tonda (ritaglio al centro) dentro una cornice d'oro, appesa al nastro; altrimenti la medaglia è disegnata: oro, con la distanza ("10K", "21K", "42K") e il nastro di un colore per distanza. "PB" = record personale attuale su quella distanza (solo gare con tempo e distanza); il segno "!" = dati da completare (`daCompletare` o tempo mancante). Il retro ha nome, tempo, passo, posizione e "Dettaglio gara"; un tocco sul retro la rigira, e ne resta girata una sola alla volta.
 
 ### 4.4 Dettaglio gara
 
@@ -202,7 +202,7 @@ Si apre toccando una scheda. Mostra tutti i dati raggruppati:
 2. **Iscrizione** (nascosta per le gare che mi piacciono se vuota): stato, pagato, modalità (società/singolo), scadenza, prezzo + nota prezzo, limite iscritti, pettorale.
 3. **Risultato** (solo disputate): tempo, passo, posizione assoluta "412° su 2800", categoria "35° SM40 su 260", note.
 4. **Allegati**: griglia di miniature (foto) e icone (PDF). Tocco = apre il file (vedi §6). Pulsante "Aggiungi allegato".
-5. **Medaglia**: foto grande, se presente.
+5. **Medaglia** (solo gare disputate): foto intera, con "Cambia foto" e "Togli foto" (con conferma); se manca, il pulsante "Aggiungi la foto della medaglia" (`<input type="file" accept="image/*">`: sull'iPhone scatta o sceglie dalla libreria). Fatto dic 2026: la foto si salva come allegato di tipo "medaglia" (`fotoMedagliaId`), gara e allegato nella stessa transazione.
 6. **Note**.
 
 Pulsanti: "Modifica", "Sposta in…" (Mi piace / In calendario / Disputata), "Elimina" (con conferma). "Non partecipato" è stato tolto con l'utente (dic 2026), sia da "Sposta in…" sia dallo stato nel modulo (resta visibile solo per le gare che lo erano già).
@@ -215,10 +215,10 @@ Pulsanti: "Modifica", "Sposta in…" (Mi piace / In calendario / Disputata), "El
 
 ### 4.5 Statistiche
 
-**Deciso con l'utente (dic 2026):** nelle statistiche entra solo una gara disputata di cui si conosce il passo, cioè con **tempo e distanza** inseriti. Le altre restano nel medagliere; in cima alla scheda una nota dice quante non sono contate, con il link al medagliere per completarle. Km e passo usano la distanza misurata se c'è, altrimenti l'ufficiale; il passo medio è tempo totale ÷ km totali.
+**Deciso con l'utente (dic 2026):** nelle statistiche entra solo una gara disputata di cui si conosce il passo, cioè con **tempo e distanza** inseriti. Le altre restano nel medagliere; in cima alla scheda una nota dice quante non sono contate, con il link al medagliere per completarle. Km e passo usano la distanza misurata se c'è, altrimenti l'ufficiale. Il riepilogo si apre sempre su **"Sempre"** (prima scelta), poi gli anni dal più recente; mostra gare, **km totali** e gara più lunga. **Niente passo medio**: mescolerebbe distanze diverse, il passo conta gara per gara (record ed evoluzione).
 
 - **Record personali**: una riga per ogni distanza standard con almeno una gara disputata: miglior tempo, passo, nome e data della gara (tocco → dettaglio). Ordine: 5k, 10k, 15k, mezza, 30k, maratona.
-- **Per anno** (selettore anno, default anno corrente, più "Sempre"): numero gare disputate, km totali di gara, gara più lunga, passo medio.
+- **Riepilogo** (selettore: "Sempre" di partenza, poi gli anni): numero gare, km totali, gara più lunga.
 - **Gare per anno**: piccolo grafico a barre semplice fatto in HTML/CSS o SVG (niente librerie).
 - **Evoluzione su una distanza**: per la distanza selezionata, elenco cronologico dei tempi con differenza rispetto al record precedente.
 

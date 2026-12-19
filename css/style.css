@@ -1600,6 +1600,34 @@ textarea.campo-input {
   transition: transform 0.15s;
 }
 
+/* Foto della medaglia: tonda, dentro la cornice d'oro disegnata (cerchio di raggio 36 su 100×130) */
+.medaglia-foto {
+  position: absolute;
+  left: 14%;
+  top: 41.54%;
+  width: 72%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  object-fit: cover;
+  background: var(--segmenti);
+}
+
+/* Foto intera nel dettaglio della gara */
+.medaglia-foto-gruppo {
+  display: grid;
+  place-items: center;
+  padding: 12px;
+}
+
+.medaglia-foto-grande {
+  display: block;
+  max-width: 100%;
+  max-height: 60vh;
+  min-height: 120px;
+  border-radius: 10px;
+  object-fit: contain;
+}
+
 /* Nastrino "PB" in basso a destra della medaglia */
 .medaglia-pb {
   position: absolute;

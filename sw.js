@@ -4,7 +4,7 @@
 // IMPORTANTE: a ogni modifica di un file dell'app incrementa VERSIONE
 // (pettorali-v5 → pettorali-v6 → ...). È così che l'iPhone capisce che c'è un aggiornamento.
 
-const VERSIONE = 'pettorali-v21';
+const VERSIONE = 'pettorali-v23';
 
 // Elenco esplicito dei file da precaricare (percorsi relativi a questo file).
 const FILE_APP = [
@@ -25,6 +25,7 @@ const FILE_APP = [
   './js/scadenze.js',
   './js/calendario.js',
   './js/conferma.js',
+  './js/allegati.js',
   './js/views/in-programma.js',
   './js/views/medagliere.js',
   './js/views/gare.js',

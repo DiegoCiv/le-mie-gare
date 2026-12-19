@@ -1,13 +1,11 @@
 // Scheda "Medagliere": le gare disputate, dalla più recente, raggruppate per anno.
-// Due viste, scelte in cima: "Elenco" (le carte delle gare) e "Medaglie" (la bacheca,
-// SPECIFICHE §4.3). L'ultima vista scelta si ricorda anche riaprendo l'app.
+// Due viste, scelte in cima: "Medaglie" (la bacheca, SPECIFICHE §4.3) ed "Elenco"
+// (le carte delle gare). La scheda si apre sempre sulle Medaglie.
 import { icone, statoVuoto, titoloSezione } from '../icone.js';
-import { tutteLeGare, leggiImpostazione, salvaImpostazione } from '../db.js';
+import { tutteLeGare } from '../db.js';
 import { completaGara, piuRecentiPrima } from '../gara.js';
 import { elencoGare } from './carta-gara.js';
 import { htmlBacheca, attivaBacheca } from './bacheca-medaglie.js';
-
-const VISTE = ['elenco', 'medaglie'];
 
 function htmlElenco(perAnno) {
   return [...perAnno].map(([anno, gare], i) => `
@@ -43,13 +41,12 @@ export default {
       perAnno.get(anno).push(g);
     }
 
-    let vista = await leggiImpostazione('vistaMedagliere');
-    if (!VISTE.includes(vista)) vista = 'elenco';
+    let vista = 'medaglie';
 
     contenitore.innerHTML = `
       <div class="segmenti selettore-vista" role="radiogroup" aria-label="Come mostrare le gare">
-        <label><input type="radio" name="vista-medagliere" value="elenco" ${vista === 'elenco' ? 'checked' : ''}><span>Elenco</span></label>
-        <label><input type="radio" name="vista-medagliere" value="medaglie" ${vista === 'medaglie' ? 'checked' : ''}><span>Medaglie</span></label>
+        <label><input type="radio" name="vista-medagliere" value="medaglie" checked><span>Medaglie</span></label>
+        <label><input type="radio" name="vista-medagliere" value="elenco"><span>Elenco</span></label>
       </div>
       <div id="zona-medagliere"></div>`;
 
@@ -67,7 +64,6 @@ export default {
       scelta.addEventListener('change', () => {
         vista = scelta.value;
         mostraVista();
-        salvaImpostazione('vistaMedagliere', vista);
       });
     }
     mostraVista();

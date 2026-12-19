@@ -1,9 +1,10 @@
 // Dettaglio di una gara (SPECIFICHE §4.4): tutti i dati raggruppati, con le azioni
 // "Modifica", "Sposta in…" ed "Elimina" (con conferma).
-// Allegati e foto della medaglia arriveranno nei prossimi passi.
+// Per le gare disputate c'è anche la foto della medaglia (gli altri allegati arriveranno dopo).
 import { icone } from '../icone.js';
 import { esc, linkSicuro } from '../html.js';
-import { leggiGara, salvaGara, eliminaGara } from '../db.js';
+import { leggiGara, salvaGara, eliminaGara, salvaFotoMedaglia, togliFotoMedaglia } from '../db.js';
+import { preparaFoto, caricaFoto, liberaFoto } from '../allegati.js';
 import { mostraToast } from '../toast.js';
 import { chiediConferma } from '../conferma.js';
 import {
@@ -28,6 +29,30 @@ function gruppo(titolo, righe) {
 
 const posizione = (pos, totale, prima = '') =>
   pos ? `${pos}°${prima ? ` ${esc(prima)}` : ''}${totale ? ` su ${totale}` : ''}` : '';
+
+/** Sezione "Medaglia" delle gare disputate: la foto intera, oppure il pulsante per aggiungerla. */
+function htmlMedaglia(gara) {
+  if (gara.stato !== 'disputata') return '';
+  // L'<input type="file"> sta dentro l'etichetta: sull'iPhone il tocco apre la scelta
+  // "Scatta foto / Libreria foto / Scegli file".
+  const sceltaFoto = (testo) => `
+    <label class="pulsante-secondario scegli-foto">
+      ${icone.fotocamera}<span>${testo}</span>
+      <input type="file" accept="image/*" class="solo-lettori" id="foto-medaglia">
+    </label>`;
+  if (!gara.fotoMedagliaId) {
+    return `<h2 class="gruppo-titolo">Medaglia</h2>${sceltaFoto('Aggiungi la foto della medaglia')}`;
+  }
+  return `
+    <h2 class="gruppo-titolo">Medaglia</h2>
+    <div class="gruppo medaglia-foto-gruppo">
+      <img class="medaglia-foto-grande" data-allegato="${esc(gara.fotoMedagliaId)}" alt="Foto della medaglia">
+    </div>
+    <div class="sposta">
+      ${sceltaFoto('Cambia foto')}
+      <button type="button" class="pulsante-secondario pericolo" id="togli-foto">${icone.cestino}<span>Togli foto</span></button>
+    </div>`;
+}
 
 function htmlDettaglio(gara) {
   const isc = gara.iscrizione;
@@ -87,6 +112,7 @@ function htmlDettaglio(gara) {
     ${link ? `<a class="pulsante-secondario" href="${esc(link)}" target="_blank" rel="noopener noreferrer">${icone.esterno}<span>Apri pagina gara</span></a>` : ''}
 
     ${risultato}
+    ${htmlMedaglia(gara)}
     ${iscrizione}
     ${gara.note ? gruppo('Note', [`<p class="riga riga-testo">${esc(gara.note)}</p>`]) : ''}
 
@@ -117,7 +143,39 @@ export default {
       return;
     }
     const gara = completaGara(trovata);
+    liberaFoto();
     contenitore.innerHTML = htmlDettaglio(gara);
+    caricaFoto(contenitore, { grande: true });
+
+    // Foto della medaglia: scelta, rimpicciolita e salvata insieme alla gara
+    contenitore.querySelector('#foto-medaglia')?.addEventListener('change', async (evento) => {
+      const file = evento.target.files?.[0];
+      if (!file) return;
+      mostraToast('Salvo la foto…');
+      try {
+        const foto = await preparaFoto(file);
+        await salvaFotoMedaglia(gara, foto);
+        mostraToast('Foto della medaglia salvata');
+      } catch (errore) {
+        console.error('[Medaglia] Foto non salvata', errore);
+        mostraToast('Non riesco a leggere questa foto: prova con un\'altra.');
+        return;
+      }
+      await this.mostra(contenitore, [id]);
+    });
+
+    contenitore.querySelector('#togli-foto')?.addEventListener('click', async () => {
+      const ok = await chiediConferma({
+        titolo: 'Togliere la foto della medaglia?',
+        testo: 'La foto verrà cancellata dall\'app. Nella bacheca tornerà la medaglia disegnata.',
+        conferma: 'Togli foto',
+        pericolosa: true,
+      });
+      if (!ok) return;
+      await togliFotoMedaglia(gara);
+      mostraToast('Foto tolta');
+      await this.mostra(contenitore, [id]);
+    });
 
     // Sposta in… (Disputata apre il modulo, per inserire subito tempo e posizione)
     for (const pulsante of contenitore.querySelectorAll('[data-sposta]')) {

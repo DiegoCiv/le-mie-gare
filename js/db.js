@@ -1,7 +1,7 @@
 // Database dell'app in IndexedDB (dentro il telefono, niente server).
 // Un solo database "pettorali", versione 1, con tre archivi:
 //  - gare:         una riga per gara (chiave "id", indici "data" e "stato")
-//  - allegati:     file e foto delle gare (chiave "id", indice "garaId") – usati nei prossimi passi
+//  - allegati:     file e foto delle gare (chiave "id", indice "garaId"); per ora la foto della medaglia
 //  - impostazioni: coppie nome → valore (es. "societa", "ultimoBackup")
 // Tutte le funzioni restituiscono Promise, così le viste possono usare "await".
 
@@ -117,6 +117,64 @@ export async function eliminaGara(id) {
     for (const chiave of richiestaChiavi.result) tx.objectStore('allegati').delete(chiave);
   };
   await fine(tx);
+}
+
+// ---------- Allegati ----------
+
+/** Un allegato (con il file e la miniatura), oppure undefined. */
+export async function leggiAllegato(id) {
+  const db = await apriDb();
+  return attendi(db.transaction('allegati').objectStore('allegati').get(id));
+}
+
+/**
+ * Mette la foto della medaglia a una gara, sostituendo quella vecchia se c'era.
+ * Gara e allegati si aggiornano insieme (o tutto o niente). Restituisce la gara salvata.
+ */
+export async function salvaFotoMedaglia(gara, { blob, miniatura, nome, mime }) {
+  const adesso = new Date().toISOString();
+  const allegato = {
+    id: nuovoId('a'),
+    garaId: gara.id,
+    tipo: 'medaglia',
+    nome,
+    mime,
+    blob,
+    miniatura,
+    dimensione: blob.size,
+    creatoIl: adesso,
+  };
+  const vecchia = gara.fotoMedagliaId;
+  const aggiornata = {
+    ...gara,
+    fotoMedagliaId: allegato.id,
+    allegati: [...(gara.allegati ?? []).filter((id) => id !== vecchia), allegato.id],
+    aggiornatoIl: adesso,
+  };
+  const db = await apriDb();
+  const tx = db.transaction(['gare', 'allegati'], 'readwrite');
+  if (vecchia) tx.objectStore('allegati').delete(vecchia);
+  tx.objectStore('allegati').put(allegato);
+  tx.objectStore('gare').put(aggiornata);
+  await fine(tx);
+  return aggiornata;
+}
+
+/** Toglie la foto della medaglia (e il suo file) da una gara. Restituisce la gara salvata. */
+export async function togliFotoMedaglia(gara) {
+  const vecchia = gara.fotoMedagliaId;
+  const aggiornata = {
+    ...gara,
+    fotoMedagliaId: null,
+    allegati: (gara.allegati ?? []).filter((id) => id !== vecchia),
+    aggiornatoIl: new Date().toISOString(),
+  };
+  const db = await apriDb();
+  const tx = db.transaction(['gare', 'allegati'], 'readwrite');
+  if (vecchia) tx.objectStore('allegati').delete(vecchia);
+  tx.objectStore('gare').put(aggiornata);
+  await fine(tx);
+  return aggiornata;
 }
 
 // ---------- Impostazioni ----------
