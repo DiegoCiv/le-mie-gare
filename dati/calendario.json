@@ -12,7 +12,7 @@
   }
  ],
  "regione": "Campania",
- "aggiornatoIl": "2026-12-19T01:58:31+00:00",
+ "aggiornatoIl": "2026-12-19T10:44:58+00:00",
  "gare": [
   {
    "id": "podistiche:xi-la-classica-dinverno-2026",
@@ -313,6 +313,26 @@
    "lon": 14.917249,
    "annullata": false,
    "controllata": "2026-12-19T01:13:53+00:00"
+  },
+  {
+   "id": "corricorri:maratonina_citt%C3%A0_di_sant'antonio_abate-16565",
+   "sito": "CorriCorri",
+   "nome": "Maratonina Città di Sant'Antonio Abate 2027",
+   "data": "2027-01-24",
+   "ora": "",
+   "citta": "Sant'Antonio Abate",
+   "provincia": "NA",
+   "luogo": "Via Casa Aniello",
+   "distanzaKm": 10.0,
+   "tipo": "strada",
+   "competitiva": null,
+   "prezzo": null,
+   "organizzatore": "",
+   "link": "https://www.corricorri.com/maratonina_citt%C3%A0_di_sant'antonio_abate-16565",
+   "lat": 40.7218903,
+   "lon": 14.5432308,
+   "annullata": false,
+   "controllata": "2026-12-19T10:44:58+00:00"
   },
   {
    "id": "podistiche:gara-regionale-su-strada-memorial-franco-de-maio-2027",
