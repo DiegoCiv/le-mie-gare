@@ -144,7 +144,7 @@ Barra di navigazione in basso, stile iOS, con 4 schede (decise con l'utente, dic
   - nelle schede principali: al centro il **logo con il nome "Pettorali"**, in alto a destra l'**ingranaggio** che apre le Impostazioni (§4.6);
   - nelle schermate interne (Impostazioni, dettaglio gara, modulo): "Indietro" a sinistra e il titolo della schermata al centro, niente ingranaggio.
 - **Niente pulsante "+" fluttuante**: si aggiunge una gara solo dalla scheda Gare.
-- Ogni titolo di sezione mostra il **numero di gare** tra parentesi, es. "In calendario (2)", "Mi piace (5)", "Le mie gare (12)".
+- Ogni titolo di sezione mostra il **numero di gare** tra parentesi, es. "In calendario (2)", "Mi piace (5)", "Inserite a mano (12)".
 - **Passaggio tra le schede animato, "di corsa"** (niente dissolvenze): la pagina vecchia esce tutta da un lato mentre la nuova entra dall'altro, attaccate. Partono veloci, la nuova supera di poco il bordo e frena tornando al suo posto; durante la corsa sono leggermente inclinate in avanti. Direzione: da destra se la scheda è più a destra nella barra, da sinistra se è più a sinistra; i dettagli entrano da destra. Durata circa mezzo secondo. Si usano le View Transitions del browser (Safari 18+); dove mancano, solo la pagina nuova entra di corsa. Con "Riduci movimento" attivo sull'iPhone niente animazioni.
 - **Swipe**: trascinando il dito a sinistra o a destra (in qualunque punto tranne la barra in basso) si passa alla scheda accanto, come sfogliare le pagine. Nelle schermate interne lo swipe verso destra torna indietro.
 
@@ -231,9 +231,9 @@ Pulsanti: "Modifica", "Sposta in…" (Mi piace / In calendario / Disputata), "El
 
 ### 4.7 Gare
 
-**Rifatta con l'utente (dic 2026).** In alto un selettore a due voci: **Proposte** (si apre questa) e **Le mie gare**. Sono due linguette di solo testo, senza cornice, per non confondersi con il selettore della zona: la voce scelta è colorata e sottolineata.
+**Rifatta con l'utente (dic 2026).** In alto un selettore a due voci: **Cerca** (si apre questa) e **Inserimento manuale** (nomi scelti dall'utente, dic 2026; prima "Proposte" e "Le mie gare": nel resto del documento "Proposte" vuol dire la vista Cerca). Sono due linguette di solo testo, senza cornice, per non confondersi con il selettore della zona: la voce scelta è colorata e sottolineata.
 
-**Proposte**: le prossime gare della Campania dai calendari di **podistiche.it** e **CorriCorri** (file `dati/calendario.json`, vedi §4.8).
+**Cerca** (le Proposte): le prossime gare della Campania dai calendari di **podistiche.it** e **CorriCorri** (file `dati/calendario.json`, vedi §4.8).
 - Ricerca per nome, città o organizzatore: cercando si guarda in tutta la regione.
 - Filtri, con due aspetti diversi perché funzionano in modo diverso (corretto con l'utente, dic 2026):
   - **zona**: selettore a segmenti, sempre una delle due, "Napoli e provincia" (scelta all'inizio) / "Tutta la Campania";
@@ -243,10 +243,10 @@ Pulsanti: "Modifica", "Sposta in…" (Mi piace / In calendario / Disputata), "El
 - **Calendario 📅+** accanto al cuore (aggiunto con l'utente, dic 2026): mette la gara direttamente "In calendario" (`stato = "in_programma"`, `iscrizione.stato = "non_iscritto"`), anche se era già in "Mi piace". Per toglierla: dal dettaglio della gara ("Sposta in…" o "Elimina").
 - In fondo: fonte e ora dell'ultimo aggiornamento, e il pulsante **"Aggiungi una gara a mano"** (il modulo §5), che resta una cosa a parte.
 
-**Le mie gare**: solo le gare **aggiunte a mano** (quelle senza `fonte`), in qualunque stato, con "Aggiungi una gara a mano" in cima. Deciso con l'utente (dic 2026): le gare prese dalle Proposte si vedono già in In programma e nel Medagliere, quindi qui non si ripetono. Le gare delle Proposte segnate "Non partecipato" (prima che in "Da archiviare" ci fosse "Elimina", o da "Sposta in…") restano salvate (e nel backup) ma non compaiono in nessun elenco.
+**Inserimento manuale**: solo le gare **aggiunte a mano** (quelle senza `fonte`), in qualunque stato, con "Aggiungi una gara a mano" in cima. Deciso con l'utente (dic 2026): le gare prese dalle Proposte si vedono già in In programma e nel Medagliere, quindi qui non si ripetono. Le gare delle Proposte segnate "Non partecipato" (prima che in "Da archiviare" ci fosse "Elimina", o da "Sposta in…") restano salvate (e nel backup) ma non compaiono in nessun elenco.
 
 - In cima il pulsante grande **"Aggiungi una gara a mano"**, che apre il modulo (§5). Il modulo chiede lo stato: "Mi piace" (default), "In calendario", "Disputata".
-- Sotto, "Le mie gare (N)" (N = gare aggiunte a mano): casella di ricerca per nome/città e filtro per stato (Tutte / In calendario / Mi piace / Disputate; "Non partecipate" solo se ce n'è qualcuna vecchia).
+- Sotto, "Inserite a mano (N)": casella di ricerca per nome/città e filtro per stato (Tutte / In calendario / Mi piace / Disputate; "Non partecipate" solo se ce n'è qualcuna vecchia).
 - Ogni scheda: data, nome, città, distanza arrotondata e una pillola con lo stato. Tocco → dettaglio gara (§4.4), dove ci sono tutte le azioni già descritte (modifica, sposta, elimina, allegati).
 - Ordine: dalla più recente/futura alla più vecchia.
 - Fatto (dic 2026): ricerca senza accenti/maiuscole, filtri a "pillole" che scorrono in orizzontale con il numero di gare per stato; ricerca e filtro restano quando torni dal dettaglio.

@@ -1,4 +1,5 @@
-// Scheda "Gare" (SPECIFICHE §4.7), con due viste scelte dal selettore in alto:
+// Scheda "Gare" (SPECIFICHE §4.7), con due viste scelte dal selettore in alto
+// (sullo schermo "Cerca" e "Inserimento manuale"; nel codice restano "proposte" e "mie"):
 //  - "Proposte" (si apre questa): le prossime gare in Campania da podistiche.it e CorriCorri,
 //    con ricerca, filtro zona (Napoli e provincia / tutta la Campania) e distanza.
 //    Il cuore ♥ mette la gara in "Mi piace" (scheda In programma); toglierlo la toglie.
@@ -295,11 +296,11 @@ async function mostraMie(zona) {
     </a>
 
     <section class="sezione" aria-labelledby="titolo-tutte">
-      ${titoloSezione('titolo-tutte', 'Le mie gare', gare.length)}
+      ${titoloSezione('titolo-tutte', 'Inserite a mano', gare.length)}
       ${gare.length === 0
         ? vuotoSezione(
           icone.pettorale,
-          'Qui trovi le gare che aggiungi a mano. Quelle scelte dalle Proposte le vedi in In programma e nel Medagliere.'
+          'Qui trovi le gare che aggiungi a mano. Quelle trovate con Cerca le vedi in In programma e nel Medagliere.'
         )
         : `
           <label class="ricerca">
@@ -375,8 +376,8 @@ export default {
 
     contenitore.innerHTML = `
       <div class="segmenti selettore-vista" role="radiogroup" aria-label="Cosa mostrare">
-        <label><input type="radio" name="vista-gare" value="proposte" ${scelte.vista === 'proposte' ? 'checked' : ''}><span>Proposte</span></label>
-        <label><input type="radio" name="vista-gare" value="mie" ${scelte.vista === 'mie' ? 'checked' : ''}><span>Le mie gare</span></label>
+        <label><input type="radio" name="vista-gare" value="proposte" ${scelte.vista === 'proposte' ? 'checked' : ''}><span>Cerca</span></label>
+        <label><input type="radio" name="vista-gare" value="mie" ${scelte.vista === 'mie' ? 'checked' : ''}><span>Inserimento manuale</span></label>
       </div>
       <div id="zona-gare"></div>`;
 
