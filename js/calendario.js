@@ -32,6 +32,55 @@ export async function caricaCalendario({ forza = false } = {}) {
   }
 }
 
+// ---------- Percorsi della stessa gara ----------
+// Molte gare hanno più percorsi lo stesso giorno (es. mezza maratona e 10 km), e i siti li
+// pubblicano come gare separate: nel file restano separati (ognuno ha il suo id, a cui si
+// collega la tua gara), ma nell'elenco si mostrano in una carta sola.
+// Stessa gara = stesso giorno, stessa città e nome quasi uguale (come nello script, togli_percorsi_corti).
+
+const PAROLE_VUOTE = new Set(['del', 'della', 'delle', 'dei', 'di', 'da', 'la', 'il', 'lo', 'le', 'gli', 'per', 'con',
+  'in', 'a', 'e', 'citta', 'memorial', 'trofeo', 'edizione', 'corsa', 'gara', 'podistica',
+  // parole che dicono il percorso, non la gara ("Neapolis Half Marathon" e "Neapolis Marathon")
+  'half', 'marathon', 'maratona', 'mezza', 'maratonina', 'trail', 'short', 'long', 'ultra', 'walk', 'run']);
+
+const senzaAccenti = (testo) => String(testo ?? '').normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+const chiaveCitta = (citta) => senzaAccenti(citta).replace(/[^a-z0-9]/g, '');
+
+/** Le parole che contano nel nome: senza numeri, edizioni romane, anni e parole vuote. */
+function paroleNome(nome) {
+  const parole = senzaAccenti(nome).match(/[a-z]{3,}/g) ?? [];
+  return new Set(parole.filter((p) => !PAROLE_VUOTE.has(p) && !/^[ivxlc]+$/.test(p)));
+}
+
+function nomiSimili(a, b) {
+  const pa = paroleNome(a);
+  const pb = paroleNome(b);
+  if (!pa.size || !pb.size) return senzaAccenti(a).trim() === senzaAccenti(b).trim();
+  const comuni = [...pa].filter((p) => pb.has(p)).length;
+  return comuni / new Set([...pa, ...pb]).size >= 0.5;
+}
+
+const stessoEvento = (a, b) => a.data === b.data && chiaveCitta(a.citta) === chiaveCitta(b.citta) && nomiSimili(a.nome, b.nome);
+
+/**
+ * Raggruppa le proposte per gara: [{ id, principale, percorsi: [...] }], nell'ordine dell'elenco.
+ * `percorsi` va dal più lungo al più corto; `principale` è il più lungo (nome e link della carta).
+ */
+export function raggruppaPercorsi(proposte) {
+  const gruppi = [];
+  for (const p of proposte) {
+    const gruppo = gruppi.find((g) => g.percorsi.some((altro) => stessoEvento(altro, p)));
+    if (gruppo) gruppo.percorsi.push(p);
+    else gruppi.push({ percorsi: [p] });
+  }
+  for (const g of gruppi) {
+    g.percorsi.sort((a, b) => (b.distanzaKm || 0) - (a.distanzaKm || 0));
+    g.principale = g.percorsi[0];
+    g.id = g.principale.id;
+  }
+  return gruppi;
+}
+
 // Campi che arrivano dal calendario: [percorso nella gara, chiave nella proposta]
 const CAMPI_FONTE = [
   ['nome', 'nome'],

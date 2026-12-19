@@ -4,7 +4,7 @@
 import { icone } from '../icone.js';
 import { esc, linkSicuro } from '../html.js';
 import { leggiGara, salvaGara, eliminaGara, salvaFotoMedaglia, togliFotoMedaglia } from '../db.js';
-import { preparaFoto, caricaFoto, liberaFoto } from '../allegati.js';
+import { preparaFotoMedaglia, caricaFoto, liberaFoto } from '../allegati.js';
 import { mostraToast } from '../toast.js';
 import { chiediConferma } from '../conferma.js';
 import {
@@ -171,7 +171,7 @@ export default {
       if (!file) return;
       mostraToast('Salvo la foto…');
       try {
-        const foto = await preparaFoto(file);
+        const foto = await preparaFotoMedaglia(file);
         await salvaFotoMedaglia(gara, foto);
         mostraToast('Foto della medaglia salvata');
       } catch (errore) {

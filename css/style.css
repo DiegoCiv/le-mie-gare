@@ -1566,7 +1566,8 @@ textarea.campo-input {
   cursor: pointer;
 }
 
-.medaglia-fronte:active .medaglia-disegno {
+.medaglia-fronte:active .medaglia-disegno,
+.medaglia-fronte:active .medaglia-foto {
   transform: scale(0.96);
 }
 
@@ -1600,16 +1601,36 @@ textarea.campo-input {
   transition: transform 0.15s;
 }
 
-/* Foto della medaglia: tonda, dentro la cornice d'oro disegnata (cerchio di raggio 36 su 100×130) */
+/* Foto della medaglia: intera e centrata, nello stesso spazio della medaglia disegnata (100×130) */
+.medaglia-foto-cornice {
+  position: relative;
+  display: block;
+  aspect-ratio: 100 / 130;
+}
+
 .medaglia-foto {
   position: absolute;
-  left: 14%;
-  top: 41.54%;
-  width: 72%;
-  aspect-ratio: 1;
-  border-radius: 50%;
-  object-fit: cover;
-  background: var(--segmenti);
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.22));
+  transition: transform 0.15s;
+}
+
+/* Etichetta dei km sulla foto, in alto a sinistra, del colore del nastro della distanza */
+.medaglia-km {
+  position: absolute;
+  top: 0;
+  left: -6px;
+  padding: 2px 6px;
+  border-radius: 6px;
+  background: var(--nastro, #93300a);
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 800;
+  white-space: nowrap;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
 }
 
 /* Foto intera nel dettaglio della gara */
@@ -1803,6 +1824,16 @@ textarea.campo-input {
 
 .dialogo-pulsante-forte {
   font-weight: 600;
+}
+
+/* Scelta fra più voci: una per riga, "Annulla" in fondo */
+.dialogo-scelte {
+  grid-template-columns: 1fr;
+}
+
+.dialogo-scelte .dialogo-pulsante + .dialogo-pulsante {
+  border-left: 0;
+  border-top: 0.5px solid var(--bordo);
 }
 
 .dialogo-pulsante.pericolo {

@@ -1,5 +1,5 @@
 // Scheda "Gare" (SPECIFICHE §4.7), con due viste scelte dal selettore in alto
-// (sullo schermo "Cerca" e "Inserimento manuale"; nel codice restano "proposte" e "mie"):
+// (sullo schermo "Prossime" e "Inserimento manuale"; nel codice restano "proposte" e "mie"):
 //  - "Proposte" (si apre questa): le prossime gare in Campania da podistiche.it e CorriCorri,
 //    con ricerca, filtro zona (Napoli e provincia / tutta la Campania) e distanza.
 //    Il cuore ♥ mette la gara in "Mi piace" (scheda In programma); toglierlo la toglie.
@@ -9,11 +9,11 @@
 import { icone, vuotoSezione, titoloSezione } from '../icone.js';
 import { tutteLeGare, salvaGara, eliminaGara, leggiGara } from '../db.js';
 import { STATI, TIPI, DISTANZE_STANDARD, completaGara, piuRecentiPrima, propostaDistanzaStandard, etichettaDistanza } from '../gara.js';
-import { pezziData, quandoRelativo, daISO, formattaData } from '../date.js';
+import { pezziData, quandoRelativo, daISO, formattaData, formattaKm } from '../date.js';
 import { esc, perRicerca, linkSicuro } from '../html.js';
 import { mostraToast } from '../toast.js';
-import { chiediConferma } from '../conferma.js';
-import { aggiornaDalCalendario, garaDaProposta, modificataDaTe } from '../calendario.js';
+import { chiediConferma, chiediScelta } from '../conferma.js';
+import { aggiornaDalCalendario, garaDaProposta, modificataDaTe, raggruppaPercorsi } from '../calendario.js';
 import { elencoGare } from './carta-gara.js';
 
 const FILTRI_MIE = [
@@ -52,17 +52,40 @@ const distanzaFiltro = (p) => (p.distanzaKm ? standardDi(p) : 'altra');
 
 // ---------- Carta di una gara proposta ----------
 
-function cartaProposta(p, mia) {
+const elencoDistanze = new Intl.ListFormat('it-IT', { type: 'conjunction' });
+
+/** "Mezza", "10 km", "11 km"; '' se il sito non dice la distanza. */
+const distanzaDi = (p) => (p.distanzaKm ? etichettaDistanza({ distanzaStandard: standardDi(p), distanzaKm: p.distanzaKm }) : '');
+
+/** Tutte le distanze di una gara: "Mezza e 10 km". */
+function distanzeGruppo(gruppo) {
+  const etichette = [...new Set(gruppo.percorsi.map(distanzaDi).filter(Boolean))];
+  return etichette.length ? elencoDistanze.format(etichette) : '';
+}
+
+/** La tua gara collegata a uno dei percorsi del gruppo (se ce n'è una). */
+function miaDelGruppo(gruppo, mie) {
+  for (const p of gruppo.percorsi) if (mie.has(p.id)) return { mia: mie.get(p.id), percorso: p };
+  return { mia: null, percorso: null };
+}
+
+/** Una carta per gara, anche se ha più percorsi (es. mezza e 10 km). */
+function cartaProposta(gruppo, mie) {
+  const p = gruppo.principale;
+  const { mia, percorso } = miaDelGruppo(gruppo, mie);
   const data = pezziData(p.data);
   const annoDiverso = data.anno !== new Date().getFullYear();
   const luogo = p.citta ? `${p.citta}${p.provincia ? ` (${p.provincia})` : ''}` : '';
-  const distanza = p.distanzaKm ? etichettaDistanza({ distanzaStandard: standardDi(p), distanzaKm: p.distanzaKm }) : '';
-  const info = [luogo, distanza, quandoRelativo(p.data)].filter(Boolean);
+  const info = [luogo, distanzeGruppo(gruppo), quandoRelativo(p.data)].filter(Boolean);
 
   const pillole = [];
-  if (p.annullata) pillole.push('<span class="pillola pillola-da-pagare">Annullata o rinviata</span>');
+  if (gruppo.percorsi.some((x) => x.annullata)) pillole.push('<span class="pillola pillola-da-pagare">Annullata o rinviata</span>');
   if (mia && mia.stato !== 'mi_piace') {
     pillole.push(`<span class="pillola pillola-${mia.stato}">${esc(STATI[mia.stato]?.etichetta ?? '')}</span>`);
+  }
+  // Con più percorsi si vede quale hai scelto
+  if (mia && gruppo.percorsi.length > 1 && distanzaDi(percorso)) {
+    pillole.push(`<span class="pillola pillola-neutra">La tua: ${esc(distanzaDi(percorso))}</span>`);
   }
   if (p.tipo && p.tipo !== 'strada' && TIPI[p.tipo]) pillole.push(`<span class="pillola pillola-neutra">${esc(TIPI[p.tipo])}</span>`);
   if (p.ora) pillole.push(`<span class="pillola pillola-neutra">ore ${esc(p.ora)}</span>`);
@@ -89,9 +112,9 @@ function cartaProposta(p, mia) {
       </a>
       ${!mia || piace ? `
         <span class="azioni-proposta">
-          <button type="button" class="cuore" data-proposta="${esc(p.id)}" aria-pressed="${piace}"
+          <button type="button" class="cuore" data-gruppo="${esc(gruppo.id)}" aria-pressed="${piace}"
             aria-label="${piace ? 'Togli da Mi piace' : 'Metti in Mi piace'}: ${esc(p.nome)}">${icone.cuore}</button>
-          <button type="button" class="metti-in-calendario" data-proposta="${esc(p.id)}"
+          <button type="button" class="metti-in-calendario" data-gruppo="${esc(gruppo.id)}"
             aria-label="Metti in calendario: ${esc(p.nome)}">${icone.calendarioPiu}</button>
         </span>` : ''}
     </article>`;
@@ -118,6 +141,8 @@ async function mostraProposte(zona) {
   for (const g of await tutteLeGare()) if (g.fonte?.id) mie.set(g.fonte.id, g);
 
   const proposte = calendario.gare;
+  // I percorsi della stessa gara (es. mezza e 10 km) stanno in una carta sola
+  const gruppi = raggruppaPercorsi(proposte);
   const distanze = DISTANZE_STANDARD.filter((d) => proposte.some((p) => distanzaFiltro(p) === d.valore));
   const quando = calendario.aggiornatoIl ? fmtAggiornato.format(new Date(calendario.aggiornatoIl)) : '';
   // Siti da cui arriva il calendario (i file vecchi hanno solo fonte e fonteLink)
@@ -158,11 +183,11 @@ async function mostraProposte(zona) {
   const aggiornaElenco = () => {
     const cercato = perRicerca(scelte.cercaProposte.trim());
     const filtroZona = ZONE.find((z) => z.valore === scelte.zona) ?? ZONE[0];
-    const trovate = proposte.filter((p) =>
+    const trovate = gruppi.filter((g) =>
       // cercando per nome si guarda in tutta la regione, così trovi anche le gare fuori provincia
-      (cercato || filtroZona.vale(p)) &&
-      (!scelte.distanza || distanzaFiltro(p) === scelte.distanza) &&
-      (!cercato || perRicerca(`${p.nome} ${p.citta} ${p.provincia} ${p.organizzatore}`).includes(cercato))
+      (cercato || filtroZona.vale(g.principale)) &&
+      (!scelte.distanza || g.percorsi.some((p) => distanzaFiltro(p) === scelte.distanza)) &&
+      (!cercato || g.percorsi.some((p) => perRicerca(`${p.nome} ${p.citta} ${p.provincia} ${p.organizzatore}`).includes(cercato)))
     );
 
     zonaRisultati.textContent = cercato
@@ -179,14 +204,14 @@ async function mostraProposte(zona) {
     // Raggruppate per mese: "dicembre 2026"
     let html = '';
     let meseCorrente = '';
-    for (const p of trovate) {
-      const mese = fmtMese.format(daISO(p.data));
+    for (const g of trovate) {
+      const mese = fmtMese.format(daISO(g.principale.data));
       if (mese !== meseCorrente) {
         if (meseCorrente) html += '</div>';
         html += `<h3 class="mese-titolo">${esc(mese)}</h3><div class="elenco-gare">`;
         meseCorrente = mese;
       }
-      html += cartaProposta(p, mie.get(p.id));
+      html += cartaProposta(g, mie);
     }
     zonaElenco.innerHTML = `${html}</div>`;
   };
@@ -215,14 +240,35 @@ async function mostraProposte(zona) {
     });
   }
 
+  /**
+   * Il percorso su cui agire: quello che hai già scelto, l'unico che c'è, oppure lo chiedi
+   * ("Quale distanza?") se la gara ne ha più d'uno. null se annulli.
+   */
+  const percorsoScelto = async (gruppo) => {
+    const { mia, percorso } = miaDelGruppo(gruppo, mie);
+    if (mia) return { proposta: percorso, mia };
+    if (gruppo.percorsi.length === 1) return { proposta: gruppo.principale, mia: null };
+    const id = await chiediScelta({
+      titolo: 'Quale distanza?',
+      testo: gruppo.principale.nome,
+      scelte: gruppo.percorsi.map((p) => ({
+        valore: p.id,
+        etichetta: p.distanzaKm ? `${distanzaDi(p)}${distanzaDi(p).endsWith('km') ? '' : ` · ${formattaKm(p.distanzaKm)} km`}` : 'Distanza da definire',
+      })),
+    });
+    return id ? { proposta: gruppo.percorsi.find((p) => p.id === id), mia: null } : null;
+  };
+
   // Calendario: mette la gara direttamente "In calendario" (anche se era già in Mi piace)
   zonaElenco.addEventListener('click', async (evento) => {
     const pulsante = evento.target.closest('.metti-in-calendario');
     if (!pulsante || pulsante.disabled) return;
     pulsante.disabled = true;
-    const proposta = proposte.find((p) => p.id === pulsante.dataset.proposta);
-    const mia = mie.get(pulsante.dataset.proposta);
     try {
+      const gruppo = gruppi.find((g) => g.id === pulsante.dataset.gruppo);
+      const scelto = gruppo && await percorsoScelto(gruppo);
+      if (!scelto) return;
+      const { proposta, mia } = scelto;
       const attuale = mia ? await leggiGara(mia.id) : null;
       const gara = attuale ? completaGara(attuale) : garaDaProposta(proposta, calendario);
       const salvata = await salvaGara({
@@ -243,9 +289,11 @@ async function mostraProposte(zona) {
     const cuore = evento.target.closest('.cuore');
     if (!cuore || cuore.disabled) return;
     cuore.disabled = true;
-    const proposta = proposte.find((p) => p.id === cuore.dataset.proposta);
-    const mia = mie.get(cuore.dataset.proposta);
     try {
+      const gruppo = gruppi.find((g) => g.id === cuore.dataset.gruppo);
+      const scelto = gruppo && await percorsoScelto(gruppo);
+      if (!scelto) return;
+      const { proposta, mia } = scelto;
       if (!mia) {
         const salvata = await salvaGara(garaDaProposta(proposta, calendario));
         mie.set(proposta.id, salvata);
@@ -300,7 +348,7 @@ async function mostraMie(zona) {
       ${gare.length === 0
         ? vuotoSezione(
           icone.pettorale,
-          'Qui trovi le gare che aggiungi a mano. Quelle trovate con Cerca le vedi in In programma e nel Medagliere.'
+          'Qui trovi le gare che aggiungi a mano. Quelle prese da Prossime le vedi in In programma e nel Medagliere.'
         )
         : `
           <label class="ricerca">
@@ -376,7 +424,7 @@ export default {
 
     contenitore.innerHTML = `
       <div class="segmenti selettore-vista" role="radiogroup" aria-label="Cosa mostrare">
-        <label><input type="radio" name="vista-gare" value="proposte" ${scelte.vista === 'proposte' ? 'checked' : ''}><span>Cerca</span></label>
+        <label><input type="radio" name="vista-gare" value="proposte" ${scelte.vista === 'proposte' ? 'checked' : ''}><span>Prossime</span></label>
         <label><input type="radio" name="vista-gare" value="mie" ${scelte.vista === 'mie' ? 'checked' : ''}><span>Inserimento manuale</span></label>
       </div>
       <div id="zona-gare"></div>`;

@@ -1,8 +1,8 @@
 // Bacheca delle medaglie (SPECIFICHE §4.3): una medaglia per ogni gara disputata,
 // raggruppate per anno. Al tocco la medaglia si gira e sul retro mostra tempo,
 // passo, posizione e il collegamento al dettaglio della gara.
-// Se c'è la foto della medaglia, si vede tonda, appesa al nastro; altrimenti la medaglia
-// è disegnata, con la distanza scritta sopra.
+// Se c'è la foto della medaglia si vede intera (scontornata quando è stata salvata), con
+// i km in un'etichetta; altrimenti la medaglia è disegnata, con i km scritti sopra.
 import { esc } from '../html.js';
 import { caricaFoto, liberaFoto } from '../allegati.js';
 import { distanzaPerPasso, gruppoRecord } from '../gara.js';
@@ -19,11 +19,11 @@ const NASTRI = {
 };
 const NASTRO_ALTRO = ['#c2410c', '#93300a'];
 
-/** Scritta sulla medaglia: "10K", "21K", "42K", "11K"; "?" se manca la distanza. */
-function scritta(gara) {
-  const fisse = { '5k': '5K', '10k': '10K', '15k': '15K', mezza: '21K', '30k': '30K', maratona: '42K' };
+/** Chilometri da scrivere sulla medaglia: "10", "21", "42", "11"; '' se manca la distanza. */
+function chilometri(gara) {
+  const fisse = { '5k': '5', '10k': '10', '15k': '15', mezza: '21', '30k': '30', maratona: '42' };
   if (fisse[gara.distanzaStandard]) return fisse[gara.distanzaStandard];
-  return gara.distanzaKm ? `${Math.round(gara.distanzaKm)}K` : '?';
+  return gara.distanzaKm ? String(Math.round(gara.distanzaKm)) : '';
 }
 
 /** Sfumature dell'oro, definite una volta sola per tutta la bacheca. */
@@ -44,25 +44,30 @@ const DEFINIZIONI = `
 
 function disegnoMedaglia(gara) {
   const [chiaro, scuro] = NASTRI[gara.distanzaStandard] ?? NASTRO_ALTRO;
-  const nastro = `
+  const km = chilometri(gara);
+
+  // Con la foto: la medaglia vera, intera e centrata; i km in un'etichetta del colore del nastro
+  if (gara.fotoMedagliaId) {
+    return `
+    <span class="medaglia-foto-cornice">
+      <img class="medaglia-foto" data-allegato="${esc(gara.fotoMedagliaId)}" alt="">
+    </span>
+    ${km ? `<span class="medaglia-km" style="--nastro:${scuro}">${esc(km)} km</span>` : ''}`;
+  }
+
+  const font = 'font-weight="800" fill="#6b4a07" font-family="-apple-system, system-ui, sans-serif"';
+  const scritta = km
+    ? `<text x="50" y="${km.length > 2 ? 94 : 95}" text-anchor="middle" font-size="${km.length > 2 ? 20 : 25}" ${font}>${esc(km)}</text>
+       <text x="50" y="109" text-anchor="middle" font-size="11" letter-spacing="0.5" ${font}>km</text>`
+    : `<text x="50" y="99" text-anchor="middle" font-size="24" ${font}>?</text>`;
+  return `
+    <svg class="medaglia-disegno" viewBox="0 0 100 130" aria-hidden="true" focusable="false">
       <polygon points="18,0 44,0 60,50 40,56" fill="${chiaro}"/>
       <polygon points="56,0 82,0 60,56 40,50" fill="${scuro}"/>
       <rect x="43" y="44" width="14" height="9" rx="2" fill="url(#oro-bordo)"/>
-      <circle cx="50" cy="90" r="38" fill="url(#oro-medaglia)" stroke="url(#oro-bordo)" stroke-width="4"/>`;
-
-  // Con la foto: nastro e cornice d'oro disegnati, la foto tonda sopra (vedi .medaglia-foto)
-  if (gara.fotoMedagliaId) {
-    return `
-    <svg class="medaglia-disegno" viewBox="0 0 100 130" aria-hidden="true" focusable="false">${nastro}</svg>
-    <img class="medaglia-foto" data-allegato="${esc(gara.fotoMedagliaId)}" alt="">`;
-  }
-
-  const testo = scritta(gara);
-  return `
-    <svg class="medaglia-disegno" viewBox="0 0 100 130" aria-hidden="true" focusable="false">${nastro}
+      <circle cx="50" cy="90" r="38" fill="url(#oro-medaglia)" stroke="url(#oro-bordo)" stroke-width="4"/>
       <circle cx="50" cy="90" r="29" fill="none" stroke="#fff6d5" stroke-opacity="0.6" stroke-width="1.5"/>
-      <text x="50" y="${testo.length > 3 ? 98 : 99}" text-anchor="middle" font-size="${testo.length > 3 ? 20 : 24}"
-        font-weight="800" fill="#6b4a07" font-family="-apple-system, system-ui, sans-serif">${esc(testo)}</text>
+      ${scritta}
     </svg>`;
 }
 
@@ -96,7 +101,7 @@ function htmlMedaglia(gara, pb) {
     <li class="medaglia">
       <div class="medaglia-interno">
         <button type="button" class="medaglia-faccia medaglia-fronte"
-          aria-label="${esc(`${gara.nome}, ${giorno} ${mese}${pb ? ', record personale' : ''}. Mostra il risultato`)}">
+          aria-label="${esc(`${gara.nome}, ${chilometri(gara) ? `${chilometri(gara)} km, ` : ''}${giorno} ${mese}${pb ? ', record personale' : ''}. Mostra il risultato`)}">
           <span class="medaglia-immagine">
             ${disegnoMedaglia(gara)}
             ${pb ? '<span class="medaglia-pb">PB</span>' : ''}

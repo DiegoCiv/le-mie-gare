@@ -1,7 +1,8 @@
 // Finestra di conferma dentro l'app (es. "Eliminare la gara?"), al posto del confirm()
 // del browser: si adatta al tema e non blocca la pagina.
 // Uso: if (await chiediConferma({ titolo, testo, conferma: 'Elimina', pericolosa: true })) { ... }
-// C'è anche chiediData(), la stessa finestra con un campo data (es. "Rinviata: nuova data?").
+// C'è anche chiediData(), la stessa finestra con un campo data (es. "Rinviata: nuova data?"),
+// e chiediScelta(), con più voci una sotto l'altra (es. "Quale distanza?").
 import { esc } from './html.js';
 
 export function chiediConferma({ titolo, testo = '', conferma = 'Conferma', annulla = 'Annulla', pericolosa = false }) {
@@ -37,6 +38,46 @@ export function chiediConferma({ titolo, testo = '', conferma = 'Conferma', annu
       // Browser molto vecchi senza <dialog>: ripiego sul confirm() di sistema
       dialogo.remove();
       risolvi(window.confirm(`${titolo}\n${testo}`));
+    }
+  });
+}
+
+/**
+ * Finestra con una scelta fra più voci, una sotto l'altra (es. "Quale distanza?").
+ * `scelte`: [{ valore, etichetta }]. Restituisce il valore scelto, oppure null se annulli.
+ */
+export function chiediScelta({ titolo, testo = '', scelte, annulla = 'Annulla' }) {
+  return new Promise((risolvi) => {
+    const dialogo = document.createElement('dialog');
+    dialogo.className = 'dialogo';
+    dialogo.innerHTML = `
+      <form method="dialog" tabindex="-1">
+        <h2 class="dialogo-titolo">${esc(titolo)}</h2>
+        ${testo ? `<p class="dialogo-testo">${esc(testo)}</p>` : ''}
+        <div class="dialogo-pulsanti dialogo-scelte">
+          ${scelte.map((s, i) => `
+            <button type="submit" value="${i}" class="dialogo-pulsante dialogo-pulsante-forte">${esc(s.etichetta)}</button>`).join('')}
+          <button type="submit" value="annulla" class="dialogo-pulsante">${esc(annulla)}</button>
+        </div>
+      </form>`;
+
+    dialogo.addEventListener('close', () => {
+      const scelta = /^\d+$/.test(dialogo.returnValue) ? scelte[Number(dialogo.returnValue)] : null;
+      risolvi(scelta ? scelta.valore : null);
+      dialogo.remove();
+    });
+    dialogo.addEventListener('click', (evento) => {
+      if (evento.target === dialogo) dialogo.close('annulla');
+    });
+
+    document.body.append(dialogo);
+    if (typeof dialogo.showModal === 'function') {
+      dialogo.showModal();
+      dialogo.querySelector('form').focus({ preventScroll: true });
+    } else {
+      // Browser molto vecchi senza <dialog>: si prende la prima voce se confermi
+      dialogo.remove();
+      risolvi(window.confirm(`${titolo}\n${scelte[0]?.etichetta ?? ''}`) ? scelte[0]?.valore ?? null : null);
     }
   });
 }

@@ -223,7 +223,7 @@ export default {
         icone.cuore,
         passate.length
           ? 'Nessuna gara in arrivo tra quelle che ti piacciono. Scopri le prossime gare qui sotto e metti il cuore a quelle che ti interessano.'
-          : 'Qui finiscono le gare a cui metti il cuore ♥ in Cerca (scheda Gare). Con un tocco le porti in calendario.'
+          : 'Qui finiscono le gare a cui metti il cuore ♥ in Prossime (scheda Gare). Con un tocco le porti in calendario.'
       );
     }
 
