@@ -717,7 +717,6 @@ main {
 }
 
 .scadenza-neutro { font-weight: 500; }
-.scadenza-ok { color: var(--verde); }
 .scadenza-verde { color: var(--verde); }
 .scadenza-giallo { color: var(--giallo); }
 .scadenza-rosso { color: var(--rosso); }

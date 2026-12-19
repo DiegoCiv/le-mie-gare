@@ -45,12 +45,12 @@ export function cartaGara(gara, { mostraStato = false, azioni = [] } = {}) {
   // Riga della scadenza (§7.1): colore + testo, mai solo il colore. Il prezzo se c'è ancora da pagare.
   let scadenza = '';
   const indicatore = statoScadenza(gara);
-  if (indicatore && (indicatore.livello === 'ok' || futura)) {
+  if (indicatore && futura) {
     const prezzo = !gara.iscrizione?.pagato && gara.iscrizione?.prezzo != null
       ? `<span class="carta-prezzo"> · ${esc(formattaEuro(gara.iscrizione.prezzo))}</span>` : '';
     scadenza = `
       <span class="carta-scadenza scadenza-${indicatore.livello}">
-        ${indicatore.livello === 'ok' ? icone.spunta : '<span class="scadenza-punto" aria-hidden="true"></span>'}
+        <span class="scadenza-punto" aria-hidden="true"></span>
         <span class="scadenza-testo">${esc(indicatore.testo)}</span>${prezzo}
       </span>`;
   } else if (gara.stato === 'mi_piace' && futura) {

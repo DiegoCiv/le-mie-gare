@@ -39,12 +39,13 @@ function quando(iso) {
 /**
  * Indicatore di scadenza per una gara in calendario (§7.1).
  * Restituisce { livello, testo } dove livello è:
- * "ok" (iscritto e pagato), "neutro" (> 14 giorni), "verde" (8–14), "giallo" (4–7),
- * "rosso" (0–3), "scaduta". Null se non c'è niente da mostrare.
+ * "neutro" (> 14 giorni), "verde" (8–14), "giallo" (4–7), "rosso" (0–3), "scaduta".
+ * Null se non c'è niente da mostrare: anche quando sei iscritto e hai pagato
+ * (bastano le pillole verdi "Iscritto" e "Pagato", deciso con l'utente).
  */
 export function statoScadenza(gara) {
   if (gara.stato !== 'in_programma') return null;
-  if (!iscrizioneDaSistemare(gara)) return { livello: 'ok', testo: 'Tutto a posto' };
+  if (!iscrizioneDaSistemare(gara)) return null;
 
   const data = dataScadenza(gara);
   if (!data) return null;

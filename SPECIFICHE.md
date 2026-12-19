@@ -300,7 +300,7 @@ Vale per le gare **in programma non pagate** (o non iscritte). La data di riferi
 | da 0 a 3 | rosso | "Scade domani!" / "Scade oggi!" |
 | scaduta | rosso scuro barrato | "Scadenza passata" |
 
-Le gare **iscritte e pagate** mostrano invece una spunta verde "Tutto a posto".
+Le gare **iscritte e pagate** non mostrano la riga della scadenza: bastano le pillole verdi "Iscritto" e "✓ Pagato" (deciso con l'utente, dic 2026: niente "Tutto a posto").
 Il colore non deve essere l'unico segnale: c'è sempre anche il testo (accessibilità).
 
 ### 7.2 Riquadro avvisi all'apertura
