@@ -56,10 +56,11 @@ function disegnoMedaglia(gara) {
   }
 
   const font = 'font-weight="800" fill="#6b4a07" font-family="-apple-system, system-ui, sans-serif"';
-  // Numero e "km" sulla stessa riga, grandi (chiesto dall'utente, dic 2026): più cifre, carattere più piccolo
+  // Numero e "km" sulla stessa riga, grandi (chiesto dall'utente, dic 2026). Questa è solo la
+  // grandezza di partenza: adattaScritte() la porta alla più grande che sta dentro il cerchio.
   const grandezza = [19, 19, 16, 13][Math.min(km.length, 3)];
   const scritta = km
-    ? `<text x="50" y="${90 + Math.round(grandezza * 0.35)}" text-anchor="middle" font-size="${grandezza}" letter-spacing="-0.3" ${font}>${esc(km)} km</text>`
+    ? `<text class="medaglia-scritta" x="50" y="${90 + Math.round(grandezza * 0.36)}" text-anchor="middle" font-size="${grandezza}" letter-spacing="-0.3" ${font}>${esc(km)} km</text>`
     : `<text x="50" y="99" text-anchor="middle" font-size="24" ${font}>?</text>`;
   return `
     <svg class="medaglia-disegno" viewBox="0 0 100 130" aria-hidden="true" focusable="false">
@@ -139,9 +140,51 @@ export function htmlBacheca(perAnno, tutte) {
   }).join('');
 }
 
+// Cerchio interno della medaglia disegnata: centro (50, 90), filo chiaro di raggio 29 (spesso 1,5).
+// La scritta deve stare tutta dentro un cerchio appena più piccolo, per non toccare il filo.
+const RAGGIO_LIBERO = 26.5;
+const ALTEZZA_CIFRE = 0.72;   // altezza visibile di cifre e "k" rispetto alla grandezza del carattere
+
+/**
+ * Porta "10 km" al carattere più grande che sta nel cerchio, misurando le scritte vere
+ * (il carattere di sistema cambia da un telefono all'altro). Per restare coerenti, tutte le
+ * medaglie con 1 o 2 cifre hanno la stessa grandezza, decisa dalla scritta più larga:
+ * "5 km" non diventa più grande di "10 km". Con 3 cifre ("100 km") il carattere è più piccolo.
+ */
+function adattaScritte(contenitore) {
+  const scritte = [...contenitore.querySelectorAll('.medaglia-scritta')];
+  const gruppo = (scritta) => Math.max(2, scritta.textContent.length - 3);   // cifre, tolto " km"
+  const larghe = new Map();   // gruppo → larghezza della scritta più larga, a grandezza 1
+
+  const misura = (scritta) => {
+    try { return scritta.getBBox().width / Number(scritta.getAttribute('font-size')); }
+    catch { return 0; }   // non ancora disegnata
+  };
+  for (const scritta of scritte) {
+    const g = gruppo(scritta);
+    let larghezza = misura(scritta);
+    if (!larghe.has(g)) {   // una volta per gruppo: anche la scritta di prova con tutte le cifre
+      const testo = scritta.textContent;
+      scritta.textContent = `${'8'.repeat(g)} km`;
+      larghezza = Math.max(larghezza, misura(scritta));
+      scritta.textContent = testo;
+    }
+    if (!larghezza) return;   // niente misura: restano le grandezze di partenza
+    larghe.set(g, Math.max(larghe.get(g) ?? 0, larghezza));
+  }
+
+  for (const scritta of scritte) {
+    // Il rettangolo della scritta (larghezza × altezza) deve avere gli angoli dentro il cerchio
+    const grandezza = Math.floor(RAGGIO_LIBERO / Math.hypot(larghe.get(gruppo(scritta)) / 2, ALTEZZA_CIFRE / 2) * 10) / 10;
+    scritta.setAttribute('font-size', grandezza);
+    scritta.setAttribute('y', (90 + grandezza * ALTEZZA_CIFRE / 2).toFixed(1));   // centrata in verticale
+  }
+}
+
 /** Foto e tocchi: la medaglia si gira; ne resta girata una sola alla volta. */
 export function attivaBacheca(contenitore) {
   caricaFoto(contenitore);   // le miniature delle foto, lette dal database solo adesso
+  adattaScritte(contenitore);
 
   const gira = (medaglia, girata) => {
     medaglia.classList.toggle('girata', girata);
