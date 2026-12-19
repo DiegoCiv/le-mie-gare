@@ -22,7 +22,7 @@ jobs:
     timeout-minutes: 15
     steps:
       - name: Scarica il repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Leggi il calendario da podistiche.it
         run: python3 strumenti/aggiorna_calendario.py
