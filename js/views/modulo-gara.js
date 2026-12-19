@@ -75,11 +75,12 @@ function htmlModulo(gara, nuova, statoSalvato) {
   const minuti = t != null ? Math.floor((t % 3600) / 60) : '';
   const secondi = t != null ? Math.round(t % 60) : '';
 
-  // Nuova gara: tre stati. In modifica anche "Non partecipato".
+  // Tre stati. "Non partecipato" compare solo per le gare vecchie che lo sono già
+  // (non si sceglie più: una gara che non hai corso si elimina).
   // Una gara già in calendario non torna in "Mi piace": se non ti interessa più, la elimini
   // (e, se viene dal calendario, la ritrovi nelle Proposte col cuore vuoto).
   const sceltaStati = Object.entries(STATI)
-    .filter(([v]) => !nuova || v !== 'non_partecipato')
+    .filter(([v]) => v !== 'non_partecipato' || statoSalvato === 'non_partecipato')
     .filter(([v]) => !(statoSalvato === 'in_programma' && v === 'mi_piace'))
     .map(([v, s]) => [v, s.etichetta]);
 
@@ -87,7 +88,7 @@ function htmlModulo(gara, nuova, statoSalvato) {
     <form class="modulo" novalidate>
       <h2 class="gruppo-titolo">Stato</h2>
       <div class="gruppo">
-        ${segmenti({ nome: 'stato', etichetta: 'Questa gara…', valore: gara.stato, opzioni: sceltaStati, dueRighe: !nuova })}
+        ${segmenti({ nome: 'stato', etichetta: 'Questa gara…', valore: gara.stato, opzioni: sceltaStati, dueRighe: sceltaStati.length > 3 })}
       </div>
 
       <h2 class="gruppo-titolo">Gara</h2>

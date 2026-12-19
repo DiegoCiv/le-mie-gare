@@ -191,7 +191,7 @@ Deve essere la zona "bella" dell'app: una bacheca di medaglie, viva e da sfoglia
 - Ogni gara è una **medaglia**: la foto della medaglia ritagliata a cerchio; se manca la foto, una medaglia disegnata con la distanza scritta sopra ("10K"). Sotto: nome breve e data.
 - **Tocco sulla medaglia**: la medaglia si gira (animazione 3D, rispettando "riduci movimento") e sul retro mostra tempo, passo, posizione e il pulsante "Dettaglio gara" (§4.4).
 - Record personale: nastrino "PB" sulla medaglia. Gare con `daCompletare = true`: piccolo segno "Dati da completare".
-- Le gare `non_partecipato` non sono nel medagliere: si vedono con un filtro "Non partecipate" in fondo.
+- Le gare `non_partecipato` non sono nel medagliere. Lo stato non si sceglie più (dic 2026): una gara che non hai corso si elimina; restano solo quelle vecchie.
 - Provvisorio (finché non c'è la bacheca): elenco semplice delle disputate, per anno, con tempo e passo.
 
 ### 4.4 Dettaglio gara
@@ -205,7 +205,7 @@ Si apre toccando una scheda. Mostra tutti i dati raggruppati:
 5. **Medaglia**: foto grande, se presente.
 6. **Note**.
 
-Pulsanti: "Modifica", "Sposta in…" (Mi piace / In calendario / Disputata / Non partecipato), "Elimina" (con conferma).
+Pulsanti: "Modifica", "Sposta in…" (Mi piace / In calendario / Disputata), "Elimina" (con conferma). "Non partecipato" è stato tolto con l'utente (dic 2026), sia da "Sposta in…" sia dallo stato nel modulo (resta visibile solo per le gare che lo erano già).
 
 **Deciso con l'utente (dic 2026):** una gara "In calendario" non si può rimettere in "Mi piace", né da "Sposta in…" né dallo stato nel modulo. Se non ti interessa più la elimini; se veniva dal calendario di podistiche.it la ritrovi nelle Proposte, col cuore vuoto. Le finestre di conferma si aprono senza fuoco visibile su un pulsante (niente cornice su "Annulla").
 
@@ -246,7 +246,7 @@ Pulsanti: "Modifica", "Sposta in…" (Mi piace / In calendario / Disputata / Non
 **Le mie gare**: solo le gare **aggiunte a mano** (quelle senza `fonte`), in qualunque stato, con "Aggiungi una gara a mano" in cima. Deciso con l'utente (dic 2026): le gare prese dalle Proposte si vedono già in In programma e nel Medagliere, quindi qui non si ripetono. Le gare delle Proposte segnate "Non partecipato" (prima che in "Da archiviare" ci fosse "Elimina", o da "Sposta in…") restano salvate (e nel backup) ma non compaiono in nessun elenco.
 
 - In cima il pulsante grande **"Aggiungi una gara a mano"**, che apre il modulo (§5). Il modulo chiede lo stato: "Mi piace" (default), "In calendario", "Disputata".
-- Sotto, "Le mie gare (N)" (N = gare aggiunte a mano): casella di ricerca per nome/città e filtro per stato (Tutte / In calendario / Mi piace / Disputate / Non partecipate).
+- Sotto, "Le mie gare (N)" (N = gare aggiunte a mano): casella di ricerca per nome/città e filtro per stato (Tutte / In calendario / Mi piace / Disputate; "Non partecipate" solo se ce n'è qualcuna vecchia).
 - Ogni scheda: data, nome, città, distanza arrotondata e una pillola con lo stato. Tocco → dettaglio gara (§4.4), dove ci sono tutte le azioni già descritte (modifica, sposta, elimina, allegati).
 - Ordine: dalla più recente/futura alla più vecchia.
 - Fatto (dic 2026): ricerca senza accenti/maiuscole, filtri a "pillole" che scorrono in orizzontale con il numero di gare per stato; ricerca e filtro restano quando torni dal dettaglio.

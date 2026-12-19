@@ -60,9 +60,10 @@ function htmlDettaglio(gara) {
     ris.note && riga('Com\'è andata', esc(ris.note)),
   ]) : '';
 
-  // Da "In calendario" non si torna in "Mi piace": se non ti interessa più, elimini la gara
+  // Da "In calendario" non si torna in "Mi piace": se non ti interessa più, elimini la gara.
+  // "Non partecipato" non si sceglie più: una gara che non hai corso la elimini (o la segni "Rinviata").
   const altriStati = Object.entries(STATI)
-    .filter(([v]) => v !== gara.stato)
+    .filter(([v]) => v !== gara.stato && v !== 'non_partecipato')
     .filter(([v]) => !(gara.stato === 'in_programma' && v === 'mi_piace'));
 
   return `

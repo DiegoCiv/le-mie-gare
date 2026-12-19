@@ -308,7 +308,7 @@ async function mostraMie(zona) {
             <input type="search" id="cerca-gare" placeholder="Cerca per nome o città" autocomplete="off" enterkeyhint="search" value="${esc(scelte.testo)}">
           </label>
           <div class="filtri" role="group" aria-label="Filtra per stato" data-no-swipe>
-            ${FILTRI_MIE.map((f) => `
+            ${FILTRI_MIE.filter((f) => f.valore !== 'non_partecipato' || gare.some((g) => g.stato === f.valore)).map((f) => `
               <button type="button" class="filtro" data-filtro="${f.valore}" aria-pressed="${f.valore === scelte.filtro}">
                 ${esc(f.etichetta)} <span class="filtro-numero">${f.valore === 'tutte' ? gare.length : gare.filter((g) => g.stato === f.valore).length}</span>
               </button>`).join('')}
