@@ -4,14 +4,15 @@
 //     e i pulsanti rapidi "Segna iscritto" / "Segna pagato";
 //  3. "Mi piace": le gare a cui hai messo il cuore (nelle Proposte della scheda Gare), con filtri,
 //     l'interruttore "Mostra passate" e i pulsanti "In calendario" / "Non mi interessa";
-//  4. "Da archiviare": le gare in calendario ormai passate → "Com'è andata?" o "Non ho partecipato".
+//  4. "Da archiviare": le gare in calendario ormai passate → "Com'è andata?", "Rinviata" (nuova data)
+//     o "Elimina" (se non l'hai corsa).
 import { icone, vuotoSezione, titoloSezione } from '../icone.js';
 import { tutteLeGare, leggiGara, salvaGara, eliminaGara } from '../db.js';
 import { DISTANZE_STANDARD, completaGara, piuVicinePrima, piuRecentiPrima } from '../gara.js';
-import { oggiISO } from '../date.js';
+import { oggiISO, daISO, formattaData } from '../date.js';
 import { esc } from '../html.js';
 import { mostraToast } from '../toast.js';
-import { chiediConferma } from '../conferma.js';
+import { chiediConferma, chiediData } from '../conferma.js';
 import { avvisiDaFare, daArchiviare, aggiornaBadge } from '../scadenze.js';
 import { cartaGara, elencoGare } from './carta-gara.js';
 
@@ -86,8 +87,17 @@ const AZIONI_MI_PIACE = [
 
 const AZIONI_ARCHIVIO = [
   { nome: 'com-e-andata', testo: 'Com\'è andata?', icona: icone.cronometro },
-  { nome: 'non-partecipato', testo: 'Non ho partecipato', stile: 'tenue' },
+  { nome: 'rinviata', testo: 'Rinviata', stile: 'tenue' },
+  { nome: 'elimina', testo: 'Elimina', stile: 'pericolo' },
 ];
+
+/** Il giorno dopo una data "YYYY-MM-DD" (ora locale). */
+function giornoDopo(iso) {
+  const d = daISO(iso);
+  if (!d) return '';
+  d.setDate(d.getDate() + 1);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
 
 export default {
   titolo: 'In programma',
@@ -142,7 +152,7 @@ export default {
           <hr class="separatore">
           <section class="sezione" aria-labelledby="titolo-archiviare">
             ${titoloSezione('titolo-archiviare', 'Da archiviare', archiviare.length)}
-            <p class="nota sezione-nota">Gare in calendario già passate: inserisci il risultato, così finiscono nel medagliere.</p>
+            <p class="nota sezione-nota">Gare in calendario già passate: inserisci il risultato, così finiscono nel medagliere. Se la gara è stata rinviata, segna la nuova data; se non l'hai corsa, eliminala.</p>
             ${elencoGare(archiviare, { azioni: AZIONI_ARCHIVIO })}
           </section>` : ''}
       </div>`;
@@ -282,10 +292,32 @@ export default {
         return true;
       }
 
-      case 'non-partecipato':
-        await salvaGara({ ...gara, stato: 'non_partecipato' });
-        mostraToast(`"${gara.nome}" spostata in Non partecipate`);
+      case 'rinviata': {
+        // Resta in calendario con la nuova data (iscrizione e pagamento di solito valgono ancora)
+        const nuova = await chiediData({
+          titolo: 'Gara rinviata',
+          testo: `Quando si corre "${gara.nome}"? Se la nuova data non si sa ancora, lasciala qui e torna quando esce.`,
+          etichetta: 'Nuova data',
+          minimo: giornoDopo(gara.data),
+        });
+        if (!nuova) return false;
+        await salvaGara({ ...gara, data: nuova });
+        mostraToast(`"${gara.nome}" rinviata a ${formattaData(nuova)}`);
         return true;
+      }
+
+      case 'elimina': {
+        const ok = await chiediConferma({
+          titolo: 'Eliminare la gara?',
+          testo: `"${gara.nome}" verrà cancellata definitivamente, con tutti i suoi dati.`,
+          conferma: 'Elimina',
+          pericolosa: true,
+        });
+        if (!ok) return false;
+        await eliminaGara(gara.id);
+        mostraToast('Gara eliminata');
+        return true;
+      }
 
       default:
         return false;

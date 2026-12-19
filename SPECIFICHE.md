@@ -166,7 +166,9 @@ Azioni rapide da ogni scheda (con swipe o menu "…"), senza aprire il dettaglio
 - "Segna come pagato" (imposta `pagato = true`, `dataPagamento = oggi`, e se lo stato era "prenotato" lo porta a "iscritto")
 - "Segna come iscritto"
 
-Le gare in programma con data passata vanno mostrate in una sezione separata in fondo, "Da archiviare", con il pulsante **"Com'è andata?"** che apre il modulo risultato (§5.3) oppure "Non ho partecipato".
+Le gare in programma con data passata vanno mostrate in una sezione separata in fondo, "Da archiviare", con il pulsante **"Com'è andata?"** che apre il modulo risultato (§5.3), **"Rinviata"** ed **"Elimina"**. Deciso con l'utente (dic 2026), al posto di "Non ho partecipato":
+- **Rinviata** (es. per maltempo): chiede la nuova data, che deve essere dopo quella vecchia. La gara resta "In calendario" con iscrizione e pagamento com'erano, e torna tra le gare in arrivo. Se la nuova data non si sa ancora, la gara resta in "Da archiviare" finché non la segni. Dopo che hai cambiato la data, il calendario delle Proposte non la sovrascrive più (§4.8): conta la tua.
+- **Elimina**: cancella la gara, con conferma. Serve per le gare che non hai corso.
 
 Fatto (dic 2026): riquadro "Da fare" (§7.2, il nome della gara in grassetto all'inizio di ogni riga, così la frase funziona con qualunque nome); indicatore di scadenza con pallino colorato + testo e prezzo se ancora da pagare; pulsanti "Segna iscritto" / "Segna pagato" sotto ogni carta (al posto dello swipe, che serve già a cambiare scheda); "Da archiviare" in fondo alla scheda. Il controllo del backup nel riquadro si accende quando ci sarà il backup (§8). Badge sull'icona con rilevamento della funzione (da provare sull'iPhone).
 
@@ -241,7 +243,7 @@ Pulsanti: "Modifica", "Sposta in…" (Mi piace / In calendario / Disputata / Non
 - **Calendario 📅+** accanto al cuore (aggiunto con l'utente, dic 2026): mette la gara direttamente "In calendario" (`stato = "in_programma"`, `iscrizione.stato = "non_iscritto"`), anche se era già in "Mi piace". Per toglierla: dal dettaglio della gara ("Sposta in…" o "Elimina").
 - In fondo: fonte e ora dell'ultimo aggiornamento, e il pulsante **"Aggiungi una gara a mano"** (il modulo §5), che resta una cosa a parte.
 
-**Le mie gare**: solo le gare **aggiunte a mano** (quelle senza `fonte`), in qualunque stato, con "Aggiungi una gara a mano" in cima. Deciso con l'utente (dic 2026): le gare prese dalle Proposte si vedono già in In programma e nel Medagliere, quindi qui non si ripetono. Le gare delle Proposte segnate "Non ho partecipato" restano salvate (e nel backup) ma non compaiono in nessun elenco.
+**Le mie gare**: solo le gare **aggiunte a mano** (quelle senza `fonte`), in qualunque stato, con "Aggiungi una gara a mano" in cima. Deciso con l'utente (dic 2026): le gare prese dalle Proposte si vedono già in In programma e nel Medagliere, quindi qui non si ripetono. Le gare delle Proposte segnate "Non partecipato" (prima che in "Da archiviare" ci fosse "Elimina", o da "Sposta in…") restano salvate (e nel backup) ma non compaiono in nessun elenco.
 
 - In cima il pulsante grande **"Aggiungi una gara a mano"**, che apre il modulo (§5). Il modulo chiede lo stato: "Mi piace" (default), "In calendario", "Disputata".
 - Sotto, "Le mie gare (N)" (N = gare aggiunte a mano): casella di ricerca per nome/città e filtro per stato (Tutte / In calendario / Mi piace / Disputate / Non partecipate).

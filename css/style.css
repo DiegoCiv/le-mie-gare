@@ -1463,6 +1463,21 @@ textarea.campo-input {
   color: var(--testo-secondario);
 }
 
+/* Campo dentro la finestra (es. la nuova data di una gara rinviata) */
+.dialogo-campo {
+  margin: 0 18px 14px;
+  padding: 7px 12px 8px;
+  border-radius: 10px;
+  background: var(--sfondo);
+}
+
+.dialogo-errore {
+  margin: -6px 18px 12px;
+  font-size: 14px;
+  text-align: center;
+  color: var(--rosso);
+}
+
 .dialogo-pulsanti {
   display: grid;
   grid-template-columns: 1fr 1fr;
