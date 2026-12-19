@@ -2,7 +2,7 @@
  "fonte": "podistiche.it",
  "fonteLink": "https://podistiche.it/gare/campania",
  "regione": "Campania",
- "aggiornatoIl": "2026-12-15T02:55:06+00:00",
+ "aggiornatoIl": "2026-12-18T23:59:54+00:00",
  "gare": [
   {
    "id": "podistiche:xi-la-classica-dinverno-2026",
@@ -155,6 +155,25 @@
    "lon": 14.80374,
    "annullata": false,
    "controllata": "2026-12-15T02:55:06+00:00"
+  },
+  {
+   "id": "podistiche:djfit-walk-christmas-2027",
+   "nome": "DjFit Walk Christmas",
+   "data": "2027-01-03",
+   "ora": "09:30",
+   "citta": "Marina di Stabia",
+   "provincia": "NA",
+   "luogo": "Marina di Stabia, Corso Alcide de Gasperi, 313, Castellammare di Stabia (NA)",
+   "distanzaKm": null,
+   "tipo": "strada",
+   "competitiva": null,
+   "prezzo": 15.0,
+   "organizzatore": "DJRUN FESTA MUSIC SPORTS",
+   "link": "https://podistiche.it/gare/djfit-walk-christmas-2027",
+   "lat": 40.7197232,
+   "lon": 14.4736748,
+   "annullata": false,
+   "controllata": "2026-12-18T23:59:54+00:00"
   },
   {
    "id": "podistiche:gara-regionale-su-strada-memorial-franco-de-maio-2027",
