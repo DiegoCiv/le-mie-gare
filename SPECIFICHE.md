@@ -54,6 +54,7 @@ Due archivi (object store) in IndexedDB, database `pettorali`, versione 1.
   organizzatore: "",               // opzionale
 
   stato: "in_programma",           // "mi_piace" | "in_programma" | "disputata" | "non_partecipato"
+  rinviata: false,                 // true = gara in calendario rinviata, nuova data ancora da definire (§4.2)
 
   iscrizione: {
     stato: "prenotato",            // "non_iscritto" | "prenotato" | "iscritto"
@@ -168,7 +169,8 @@ Azioni rapide da ogni scheda (con swipe o menu "…"), senza aprire il dettaglio
 - "Segna come iscritto"
 
 Le gare in programma con data passata vanno mostrate in una sezione separata in fondo, "Da archiviare", con il pulsante **"Com'è andata?"** che apre il modulo risultato (§5.3), **"Rinviata"** ed **"Elimina"**. Deciso con l'utente (dic 2026), al posto di "Non ho partecipato":
-- **Rinviata** (es. per maltempo): chiede la nuova data, che deve essere dopo quella vecchia. La gara resta "In calendario" con iscrizione e pagamento com'erano, e torna tra le gare in arrivo. Se la nuova data non si sa ancora, la gara resta in "Da archiviare" finché non la segni. Dopo che hai cambiato la data, il calendario delle Proposte non la sovrascrive più (§4.8): conta la tua.
+- **Rinviata** (es. per maltempo): chiede se la nuova data si sa già. Se sì, la chiede (dopo quella vecchia) e la gara torna tra quelle in arrivo. Se no, la gara diventa **rinviata, in attesa** (campo `rinviata`). In entrambi i casi resta "In calendario" con iscrizione e pagamento com'erano. Dopo che hai cambiato la data, il calendario delle Proposte non la sovrascrive più (§4.8): conta la tua.
+- **Gara rinviata, nuova data da definire** (chiesto dall'utente, dic 2026: i rinvii arrivano di solito la mattina della gara, per il maltempo). Si segna dal pulsante "Rinviata" qui sopra o, nel modulo di una gara in calendario, con l'interruttore **"Gara rinviata"** sotto la data. La gara resta in "In calendario", in fondo all'elenco, con la data vecchia attenuata e la pillola "Rinviata · nuova data da definire"; nel dettaglio "Nuova data da definire, era il …". Non va in "Da archiviare", non dà avvisi né scadenze né badge. Il rinvio finisce da solo quando cambia la data: nel modulo (l'interruttore si spegne appena scegli una data nuova) o dal calendario delle Proposte, se il sito pubblica la data nuova e tu non avevi toccato la data.
 - **Elimina**: cancella la gara, con conferma. Serve per le gare che non hai corso.
 
 Fatto (dic 2026): riquadro "Da fare" (§7.2, il nome della gara in grassetto all'inizio di ogni riga, così la frase funziona con qualunque nome); indicatore di scadenza con pallino colorato + testo e prezzo se ancora da pagare; pulsanti "Segna iscritto" / "Segna pagato" sotto ogni carta (al posto dello swipe, che serve già a cambiare scheda); "Da archiviare" in fondo alla scheda. Il controllo del backup nel riquadro si accende quando ci sarà il backup (§8). Badge sull'icona con rilevamento della funzione (da provare sull'iPhone).
@@ -189,11 +191,11 @@ Elenco delle gare con `stato = "mi_piace"`, ordinate per data. Le gare passate s
 Deve essere la zona "bella" dell'app: una bacheca di medaglie, viva e da sfogliare. Gare con `stato = "disputata"`, dalla più recente.
 
 - Raggruppate per anno, con intestazione "2026 · 2 gare · 21 km".
-- Ogni gara è una **medaglia**: la foto della medaglia, intera e senza sfondo, con un'etichetta dei km; se manca la foto, una medaglia disegnata con i km scritti sopra ("10" e sotto "km"). Sotto: nome breve e data.
+- Ogni gara è una **medaglia**: la foto della medaglia, intera e senza sfondo, con un'etichetta dei km; se manca la foto, una medaglia disegnata con i km scritti sopra, grandi e su una riga ("10 km"). Sotto: nome breve e data.
 - **Tocco sulla medaglia**: la medaglia si gira (animazione 3D, rispettando "riduci movimento") e sul retro mostra tempo, passo, posizione e il pulsante "Dettaglio gara" (§4.4).
 - Record personale: nastrino "PB" sulla medaglia. Gare con `daCompletare = true`: piccolo segno "Dati da completare".
 - Le gare `non_partecipato` non sono nel medagliere. Lo stato non si sceglie più (dic 2026): una gara che non hai corso si elimina; restano solo quelle vecchie.
-- **Deciso con l'utente (dic 2026):** in cima al Medagliere due linguette, **"Medaglie"** (la bacheca) ed **"Elenco"** (le carte delle disputate per anno). La scheda si apre sempre sulle Medaglie. Se la gara ha la foto della medaglia, nella bacheca si vede intera e centrata (era tonda dentro una cornice d'oro: cambiato con l'utente, dic 2026, perché tagliava la medaglia), con in alto a sinistra un'etichetta dei km ("10 km") del colore del nastro di quella distanza; altrimenti la medaglia è disegnata: oro, con i km ("10", "21", "42" e sotto "km": l'utente preferisce "km" a "K") e il nastro di un colore per distanza. "PB" = record personale attuale su quella distanza (solo gare con tempo e distanza); il segno "!" = dati da completare (`daCompletare` o tempo mancante). Il retro ha nome, tempo, passo, posizione e "Dettaglio gara"; un tocco sul retro la rigira, e ne resta girata una sola alla volta.
+- **Deciso con l'utente (dic 2026):** in cima al Medagliere due linguette, **"Medaglie"** (la bacheca) ed **"Elenco"** (le carte delle disputate per anno). La scheda si apre sempre sulle Medaglie. Se la gara ha la foto della medaglia, nella bacheca si vede intera e centrata (era tonda dentro una cornice d'oro: cambiato con l'utente, dic 2026, perché tagliava la medaglia), con in alto a sinistra un'etichetta dei km ("10 km") del colore del nastro di quella distanza; altrimenti la medaglia è disegnata: oro, con i km grandi e sulla stessa riga ("10 km", "21 km", "42 km": l'utente preferisce "km" a "K", e dic 2026 li ha voluti in riga invece del numero sopra e "km" sotto) e il nastro di un colore per distanza. "PB" = record personale attuale su quella distanza (solo gare con tempo e distanza); il segno "!" = dati da completare (`daCompletare` o tempo mancante). Il retro ha nome, tempo, passo, posizione e "Dettaglio gara"; un tocco sul retro la rigira, e ne resta girata una sola alla volta.
 
 ### 4.4 Dettaglio gara
 
@@ -220,14 +222,14 @@ Pulsanti: "Modifica", "Sposta in…" (Mi piace / In calendario / Disputata), "El
 
 **Più statistiche e grafici (dic 2026):** l'utente ha chiesto di "sbizzarrirsi"; poi deciderà cosa tenere, cambiare o togliere. I grafici sono SVG disegnati a mano (`js/grafici.js`, nessuna libreria), di un solo colore (l'accento del tema); toccando una barra o un punto compare un fumetto con i numeri. I calcoli sono in `js/stats.js`.
 
-- **Riepilogo**: selettore a segmenti **"Sempre" / "Per anno"**; con "Per anno" compare il menu con i soli anni in cui si è corso, con il numero di gare (chiesto dall'utente, dic 2026: prima c'era un segmento per ogni anno). Quattro tessere: gare (con la media dei km), km totali, tempo in gara, gara più lunga (tocco → dettaglio). Sotto, una frase con le "mete" raggiunte coi km (es. "più di Napoli → Roma") e il grafico a colonne dei **km per mese** (tutti gli anni insieme con "Sempre").
+- **Riepilogo**: selettore a segmenti **"Sempre" / "Per anno"**; con "Per anno" compare il menu con i soli anni in cui si è corso, con il numero di gare (chiesto dall'utente, dic 2026: prima c'era un segmento per ogni anno). Tessere: **gare**, **"Km totali in gara"** con sotto "Hai corso l'equivalente di Napoli → Roma" (la meta, con distanza stradale indicativa da Napoli, più vicina in proporzione ai km corsi) e **la più lunga** (tocco → dettaglio). Tolti su richiesta dell'utente (dic 2026): media dei km a gara, tempo in gara, la frase "Ancora N km per…".
+- **I tuoi mesi** (unisce "Km per mese" e "Quando corri", chiesto dall'utente, dic 2026): selettore **Km / Gare / Forma** e grafico per mese (con "Sempre" tutti gli anni sommati). La **forma** di una gara è quanto sei rimasto sopra il tuo record su quella distanza, in percentuale; conta solo sulle distanze corse almeno due volte; il mese è la media delle sue gare. Sotto, i mesi con più km, più gare, e quello in cui "vai più forte". Con "Sempre" e più anni, anche le barre **anno per anno** (gare e km).
 - **Record personali**: una riga per ogni distanza standard con almeno una gara disputata: miglior tempo, passo, nome e data della gara (tocco → dettaglio). Ordine: 5k, 10k, 15k, mezza, 30k, maratona.
 - **Evoluzione su una distanza**: per la distanza selezionata, grafico dei tempi nel tempo (più in alto = più veloce, i record del momento pieni) e sotto l'elenco con la differenza rispetto al record precedente.
 - **Passo per distanza**: una riga per distanza, un punto per gara; la migliore piena.
-- **Piazzamenti** (solo se inseriti): grafico della parte di arrivati lasciati dietro, gara per gara; miglior piazzamento, media, migliore in categoria e podi di categoria.
-- **Quando corri**: griglia anni × mesi (più piena = più gare) e barre con gare e km per anno.
-- **Che gare corri**: barre per distanza, per tipo, le città più frequenti, competitive / non competitive.
-- **Curiosità**: passo più veloce, mese con più km, più gare in un mese, mesi di fila con una gara, pausa più lunga, la gara ripetuta più volte, il giorno della settimana delle gare, da quanto tempo si corre col pettorale.
+- **Piazzamenti** (solo se inseriti): miglior piazzamento, migliore in categoria e podi di categoria. Tolti su richiesta dell'utente (dic 2026): il grafico della parte di arrivati dietro e la media.
+- **Che gare corri**: barre per distanza e per tipo, competitive / non competitive ("Dove corri di più" tolto su richiesta dell'utente, dic 2026).
+- **Curiosità**: passo più veloce, mesi di fila con una gara, pausa più lunga, la gara ripetuta più volte, il giorno della settimana delle gare, da quanto tempo si corre col pettorale.
 
 ### 4.6 Impostazioni e backup (dall'ingranaggio in alto a destra)
 

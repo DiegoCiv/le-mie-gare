@@ -7,9 +7,9 @@ import { oggiISO, giorniDaOggi, daISO, formattaEuro } from './date.js';
 const fmtSettimanaLunga = new Intl.DateTimeFormat('it-IT', { weekday: 'long' });
 const fmtGiornoMese = new Intl.DateTimeFormat('it-IT', { day: 'numeric', month: 'short' });
 
-/** true se la gara in calendario è già passata (va in "Da archiviare"). */
+/** true se la gara in calendario è già passata (va in "Da archiviare"). Una rinviata no: aspetta la nuova data. */
 export function daArchiviare(gara) {
-  return gara.stato === 'in_programma' && Boolean(gara.data) && gara.data < oggiISO();
+  return gara.stato === 'in_programma' && !gara.rinviata && Boolean(gara.data) && gara.data < oggiISO();
 }
 
 /** true se mancano ancora l'iscrizione o il pagamento. */
@@ -44,7 +44,7 @@ function quando(iso) {
  * (bastano le pillole verdi "Iscritto" e "Pagato", deciso con l'utente).
  */
 export function statoScadenza(gara) {
-  if (gara.stato !== 'in_programma') return null;
+  if (gara.stato !== 'in_programma' || gara.rinviata) return null;
   if (!iscrizioneDaSistemare(gara)) return null;
 
   const data = dataScadenza(gara);
@@ -81,7 +81,8 @@ export function avvisiDaFare(gare, { ultimoBackup, massimo = 4 } = {}) {
   const righe = [];
 
   for (const gara of gare) {
-    if (gara.stato !== 'in_programma' || !gara.data) continue;
+    // Una gara rinviata non chiede niente finché non esce la nuova data
+    if (gara.stato !== 'in_programma' || !gara.data || gara.rinviata) continue;
     const href = `#/gara/${encodeURIComponent(gara.id)}`;
     const giorniGara = giorniDaOggi(gara.data);
 
@@ -148,7 +149,7 @@ export function avvisiDaFare(gare, { ultimoBackup, massimo = 4 } = {}) {
 /** Gare da pagare con scadenza entro 7 giorni: il numero da mostrare sull'icona (§7.3). */
 export function numeroPerBadge(gare) {
   return gare.filter((g) => {
-    if (g.stato !== 'in_programma' || g.iscrizione?.pagato || daArchiviare(g) || !dataScadenza(g)) return false;
+    if (g.stato !== 'in_programma' || g.rinviata || g.iscrizione?.pagato || daArchiviare(g) || !dataScadenza(g)) return false;
     const giorni = giorniDaOggi(dataScadenza(g));
     return giorni >= 0 && giorni <= 7;
   }).length;

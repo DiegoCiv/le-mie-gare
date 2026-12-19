@@ -119,6 +119,7 @@ export function garaVuota(stato = 'mi_piace') {
     risultato: null,
     allegati: [],
     fotoMedagliaId: null,
+    rinviata: false, // gara in calendario rinviata, nuova data ancora da definire
     note: '',
     daCompletare: false,
     creatoIl: '',

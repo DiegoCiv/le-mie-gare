@@ -1,6 +1,6 @@
-// Scheda "Statistiche" (SPECIFICHE §4.5): riepilogo (sempre o per anno) con km per mese,
-// record personali, evoluzione dei tempi su una distanza, passo per distanza, piazzamenti,
-// quando corri, che gare corri e qualche curiosità.
+// Scheda "Statistiche" (SPECIFICHE §4.5): riepilogo (sempre o per anno) con i tuoi mesi
+// (km, gare, forma) e gli anni, record personali, evoluzione dei tempi su una distanza,
+// passo per distanza, piazzamenti, che gare corri e qualche curiosità.
 // Conta solo le gare disputate con tempo e distanza, cioè quelle di cui si conosce il passo:
 // le altre restano nel medagliere, ma qui non entrano finché non le completi.
 import { icone, statoVuoto } from '../icone.js';
@@ -10,16 +10,16 @@ import { completaGara, distanzaPerPasso, gruppoRecord, DISTANZE_STANDARD, piuVic
 import { formattaData, formattaTempo, formattaPasso, formattaKm, formattaDifferenza, oggiISO } from '../date.js';
 import {
   passoDi, perMese, piazzamento, piazzamentoCategoria, garaPiuRipetuta, mesiDiFila,
-  pausaPiuLunga, giornoPreferito, viaggio, giorniTra,
+  pausaPiuLunga, giornoPreferito, equivalente, formaDelleGare, giorniTra,
 } from '../stats.js';
-import { colonne, lineaNelTempo, puntiSuRighe, grigliaMesi, barreOrizzontali, attivaFumetti } from '../grafici.js';
+import { colonne, lineaNelTempo, puntiSuRighe, puntiPerMese, barreOrizzontali, attivaFumetti } from '../grafici.js';
 
 // Le scelte fatte nella scheda. L'anno riparte sempre da "Sempre" a ogni apertura;
-// la distanza dell'evoluzione resta finché l'app è aperta, anche cambiando scheda.
-const scelte = { anno: 'sempre', gruppo: null };
+// la distanza dell'evoluzione e la vista dei mesi (km, gare, forma) restano finché l'app è aperta.
+const scelte = { anno: 'sempre', gruppo: null, mesi: 'km' };
 
 const fmtNumero = new Intl.NumberFormat('it-IT');
-const fmtPercento = new Intl.NumberFormat('it-IT', { maximumFractionDigits: 0 });
+const fmtDecimale = new Intl.NumberFormat('it-IT', { maximumFractionDigits: 1 });
 const fmtMese = new Intl.DateTimeFormat('it-IT', { month: 'long' });
 const fmtMeseBreve = new Intl.DateTimeFormat('it-IT', { month: 'short', year: '2-digit' });
 const fmtGiorno = new Intl.DateTimeFormat('it-IT', { weekday: 'long' });
@@ -37,14 +37,6 @@ const passoBreve = (s) => `${Math.floor(Math.round(s) / 60)}'${String(Math.round
 /** Km con al massimo un decimale, per totali e medie: 88,29 → "88,3". */
 const kmTondi = (km) => formattaKm(Math.round(km * 10) / 10);
 const gareParola = (n) => (n === 1 ? '1 gara' : `${fmtNumero.format(n)} gare`);
-
-/** Durata lunga: 45240 s → "12 h 34 min". */
-function durata(secondi) {
-  const ore = Math.floor(secondi / 3600);
-  const minuti = Math.round((secondi % 3600) / 60);
-  if (ore === 0) return `${minuti} min`;
-  return minuti ? `${fmtNumero.format(ore)} h ${minuti} min` : `${fmtNumero.format(ore)} h`;
-}
 
 /** Una gara entra nelle statistiche solo se ha tempo e distanza (serve il passo). */
 function contaNelleStatistiche(gara) {
@@ -84,54 +76,113 @@ function rigaInfo(titolo, valore, sottoValore = '') {
 
 function htmlTessere(gare) {
   const km = gare.reduce((somma, g) => somma + distanzaPerPasso(g), 0);
-  const tempo = gare.reduce((somma, g) => somma + g.risultato.tempoSecondi, 0);
   const piuLunga = gare.reduce((a, b) => (distanzaPerPasso(b) > distanzaPerPasso(a) ? b : a));
-  const { superata, prossima, mancano } = viaggio(km);
-  const frase = [
-    superata ? `Hai già corso più di ${superata.nome} (${fmtNumero.format(superata.km)} km).` : '',
-    prossima ? `Ancora ${fmtNumero.format(Math.ceil(mancano))} km per ${prossima.nome}.` : '',
-  ].filter(Boolean).join(' ');
+  const meta = equivalente(km);
   return `
     <div class="stat-tessere">
       <div class="stat-tessera">
         <span class="stat-tessera-etichetta">Gare</span>
         <span class="stat-tessera-valore">${fmtNumero.format(gare.length)}</span>
-        <small>${esc(`in media ${kmTondi(km / gare.length)} km`)}</small>
       </div>
       <div class="stat-tessera">
-        <span class="stat-tessera-etichetta">Km totali</span>
+        <span class="stat-tessera-etichetta">Km totali in gara</span>
         <span class="stat-tessera-valore">${esc(kmTondi(km))}</span>
-        <small>km in gara</small>
+        ${meta ? `<small class="stat-tessera-frase">${esc(`Hai corso l'equivalente di ${meta.nome}`)}</small>` : ''}
       </div>
-      <div class="stat-tessera">
-        <span class="stat-tessera-etichetta">Tempo in gara</span>
-        <span class="stat-tessera-valore">${esc(durata(tempo))}</span>
-        <small>col pettorale addosso</small>
-      </div>
-      <a class="stat-tessera stat-tessera-link" href="#/gara/${encodeURIComponent(piuLunga.id)}">
+      <a class="stat-tessera stat-tessera-larga stat-tessera-link" href="#/gara/${encodeURIComponent(piuLunga.id)}">
         <span class="stat-tessera-etichetta">La più lunga</span>
         <span class="stat-tessera-valore">${esc(formattaKm(distanzaPerPasso(piuLunga)))} km</span>
         <small>${esc(piuLunga.nome)}</small>
       </a>
-    </div>
-    ${frase ? `<p class="nota stat-viaggio">${esc(frase)}</p>` : ''}`;
+    </div>`;
 }
 
-function htmlKmPerMese(gare) {
-  const mesi = perMese(gare);
-  const dati = mesi.map((m, i) => ({
-    etichetta: INIZIALI[i],
-    valore: m.km,
-    scritta: m.km ? formattaKm(Math.round(m.km)) : '',
-    fumetto: `${nomeMese(i)}: ${kmTondi(m.km)} km, ${gareParola(m.gare)}`,
-  }));
-  const titolo = scelte.anno === 'sempre' ? 'Km per mese, tutti gli anni insieme' : `Km per mese nel ${scelte.anno}`;
-  const descrizione = `${titolo}. ${mesi.map((m, i) => (m.km ? `${nomeMese(i)} ${kmTondi(m.km)} km` : '')).filter(Boolean).join(', ')}`;
+const VISTE_MESI = [
+  ['km', 'Km'],
+  ['gare', 'Gare'],
+  ['forma', 'Forma'],
+];
+
+/**
+ * I tuoi mesi (unisce "Km per mese" e "Quando corri", chiesto dall'utente, dic 2026):
+ * un grafico con tre viste (km, gare, forma) e sotto i mesi migliori.
+ * forma: Map gara.id → % sopra il record della sua distanza (vedi formaDelleGare).
+ */
+function htmlMesi(gare, forma) {
+  const mesi = perMese(gare).map((m) => ({ ...m, forme: [] }));
+  for (const g of gare) {
+    if (forma.has(g.id)) mesi[Number(g.data.slice(5, 7)) - 1].forme.push(forma.get(g.id));
+  }
+  for (const m of mesi) m.forma = m.forme.length ? m.forme.reduce((a, b) => a + b, 0) / m.forme.length : null;
+  const nelAnno = scelte.anno === 'sempre' ? '' : ` nel ${scelte.anno}`;
+  const dalRecord = (v) => (v < 0.05 ? 'al record' : `+${fmtDecimale.format(v)}%`);
+
+  // Il mese migliore per ogni vista, tra quelli con un valore (a parità, il primo dell'anno)
+  const migliore = (valore, meglio) => mesi.reduce((scelto, m, i) => {
+    const v = valore(m);
+    if (v == null) return scelto;
+    return scelto === null || meglio(v, valore(mesi[scelto])) ? i : scelto;
+  }, null);
+  const meseKm = migliore((m) => m.km || null, (a, b) => a > b);
+  const meseGare = migliore((m) => m.gare || null, (a, b) => a > b);
+  const meseForma = migliore((m) => m.forma, (a, b) => a < b);
+
+  let titolo;
+  let grafico;
+  if (scelte.mesi === 'forma') {
+    titolo = `Forma per mese${nelAnno}`;
+    grafico = meseForma === null
+      ? '<p class="nota grafico-vuoto">Serve almeno una distanza corsa due volte: la forma è quanto ti avvicini al tuo record.</p>'
+      : puntiPerMese(mesi.map((m, i) => ({
+        etichetta: INIZIALI[i],
+        valore: m.forma,
+        // corta, perché sta sopra un mese largo poco: "0%", "1,9%", "12%"
+        scritta: m.forma == null ? '' : `${m.forma < 10 ? fmtDecimale.format(m.forma) : Math.round(m.forma)}%`,
+        migliore: i === meseForma,
+        fumetto: m.forma == null ? '' : `${nomeMese(i)}: in media ${m.forma < 0.05 ? 'al tuo record' : `${fmtDecimale.format(m.forma)}% sopra il record`} (${gareParola(m.forme.length)})`,
+      })), {
+        descrizione: `${titolo}: ${mesi.map((m, i) => (m.forma == null ? '' : `${nomeMese(i)} ${dalRecord(m.forma)}`)).filter(Boolean).join(', ')}`,
+        legenda: 'Più in alto = più vicino ai tuoi record (la riga tratteggiata). Il numero è quanto sei rimasto sopra il record, in media.',
+      });
+  } else {
+    const perGare = scelte.mesi === 'gare';
+    titolo = `${perGare ? 'Gare' : 'Km'} per mese${nelAnno}`;
+    grafico = colonne(mesi.map((m, i) => ({
+      etichetta: INIZIALI[i],
+      valore: perGare ? m.gare : m.km,
+      scritta: perGare ? (m.gare ? fmtNumero.format(m.gare) : '') : (m.km ? formattaKm(Math.round(m.km)) : ''),
+      fumetto: `${nomeMese(i)}: ${kmTondi(m.km)} km, ${gareParola(m.gare)}`,
+    })), `${titolo}. ${mesi.map((m, i) => (m.gare ? `${nomeMese(i)} ${perGare ? gareParola(m.gare) : `${kmTondi(m.km)} km`}` : '')).filter(Boolean).join(', ')}`);
+  }
+
+  const righe = [];
+  if (meseKm !== null) righe.push(rigaInfo('Più km', nomeMese(meseKm), `${kmTondi(mesi[meseKm].km)} km${nelAnno}`));
+  if (meseGare !== null && mesi[meseGare].gare > 1) righe.push(rigaInfo('Più gare', nomeMese(meseGare), `${gareParola(mesi[meseGare].gare)}${nelAnno}`));
+  if (meseForma !== null) {
+    const v = mesi[meseForma].forma;
+    righe.push(rigaInfo('Vai più forte', nomeMese(meseForma), v < 0.05 ? 'in media al tuo record' : `in media ${fmtDecimale.format(v)}% sopra il tuo record`));
+  }
+
   return `
     <div class="gruppo">
+      <div class="segmenti stat-mesi" role="radiogroup" aria-label="Cosa mostrare per mese">
+        ${VISTE_MESI.map(([v, testo]) => `
+          <label><input type="radio" name="stat-mesi" value="${v}" ${v === scelte.mesi ? 'checked' : ''}><span>${testo}</span></label>`).join('')}
+      </div>
       <p class="grafico-titolo">${esc(titolo)}</p>
-      ${colonne(dati, descrizione)}
-    </div>`;
+      ${grafico}
+    </div>
+    ${righe.length ? `<div class="gruppo">${righe.join('')}</div>` : ''}`;
+}
+
+/** Gare e km anno per anno (con "Sempre", se hai corso in più anni). */
+function htmlAnni(gare, anni) {
+  const voci = anni.map((anno) => {
+    const lista = gare.filter((g) => annoDi(g) === anno);
+    const km = lista.reduce((s, g) => s + distanzaPerPasso(g), 0);
+    return { etichetta: anno, valore: km, scritta: `${gareParola(lista.length)} · ${formattaKm(Math.round(km))} km` };
+  });
+  return `<p class="grafico-titolo-fuori">Anno per anno</p>${barreOrizzontali(voci)}`;
 }
 
 /**
@@ -246,41 +297,12 @@ function htmlPiazzamenti(gare) {
   const conPosto = gare.map((g) => ({ gara: g, p: piazzamento(g) })).filter((x) => x.p);
   const inCategoria = gare.map((g) => ({ gara: g, c: piazzamentoCategoria(g) })).filter((x) => x.c);
   if (!conPosto.length && !inCategoria.length) return '';
-  let html = '<h2 class="gruppo-titolo">Piazzamenti</h2>';
-  if (conPosto.length > 1) {
-    const ordinati = [...conPosto].sort((a, b) => piuVicinePrima(a.gara, b.gara));
-    let meglio = -1;
-    const punti = ordinati.map(({ gara: g, p }) => {
-      const record = p.davanti > meglio;
-      if (record) meglio = p.davanti;
-      return {
-        data: g.data,
-        valore: p.davanti,
-        record,
-        fumetto: `${g.nome} · ${fmtNumero.format(p.posizione)}° su ${fmtNumero.format(p.totale)}`,
-      };
-    });
-    html += `
-      <div class="gruppo">
-        <p class="grafico-titolo">Che parte degli arrivati avevi dietro</p>
-        ${lineaNelTempo(punti, {
-          descrizione: `Percentuale di arrivati dietro di te, gara per gara: ${ordinati.map(({ p }) => `${fmtPercento.format(p.davanti)}%`).join(', ')}`,
-          scriviAsse: (v) => `${fmtPercento.format(Math.min(100, Math.max(0, v)))}%`,
-          scriviData: dataBreve,
-          piuAltoMeglio: true,
-        })}
-      </div>`;
-  }
   const righe = [];
   if (conPosto.length) {
     const migliore = conPosto.reduce((a, b) => (b.p.davanti > a.p.davanti ? b : a));
     righe.push(rigaGara(migliore.gara,
       `<span>Miglior piazzamento</span>${sotto(migliore.gara.nome)}`,
-      `<strong>${fmtNumero.format(migliore.p.posizione)}° su ${fmtNumero.format(migliore.p.totale)}</strong>${sotto(`davanti al ${fmtPercento.format(migliore.p.davanti)}%`)}`));
-    if (conPosto.length > 1) {
-      const media = conPosto.reduce((s, x) => s + x.p.davanti, 0) / conPosto.length;
-      righe.push(rigaInfo('Arrivati dietro di te', `${fmtPercento.format(media)}%`, `in media, su ${conPosto.length} gare`));
-    }
+      `<strong>${fmtNumero.format(migliore.p.posizione)}° su ${fmtNumero.format(migliore.p.totale)}</strong>`));
   }
   if (inCategoria.length) {
     const migliore = inCategoria.reduce((a, b) => (b.c.posizione < a.c.posizione ? b : a));
@@ -290,33 +312,7 @@ function htmlPiazzamenti(gare) {
       `<strong>${fmtNumero.format(migliore.c.posizione)}°${migliore.c.totale ? ` su ${fmtNumero.format(migliore.c.totale)}` : ''}</strong>${migliore.c.categoria ? sotto(migliore.c.categoria) : ''}`));
     if (podi) righe.push(rigaInfo('Podi di categoria', fmtNumero.format(podi), 'nei primi tre della tua categoria'));
   }
-  return `${html}<div class="gruppo">${righe.join('')}</div>`;
-}
-
-// ---------- Quando corri ----------
-
-function htmlQuando(gare, anni) {
-  const righe = anni.map((anno) => {
-    const mesi = perMese(gare.filter((g) => annoDi(g) === anno));
-    return {
-      anno,
-      mesi: mesi.map((m, i) => ({
-        gare: m.gare,
-        fumetto: `${nomeMese(i)} ${anno}: ${gareParola(m.gare)}, ${kmTondi(m.km)} km`,
-      })),
-    };
-  });
-  const perAnno = anni.map((anno) => {
-    const lista = gare.filter((g) => annoDi(g) === anno);
-    const km = lista.reduce((s, g) => s + distanzaPerPasso(g), 0);
-    return { etichetta: anno, valore: lista.length, scritta: `${lista.length} · ${formattaKm(Math.round(km))} km` };
-  });
-  return `
-    <h2 class="gruppo-titolo">Quando corri</h2>
-    <div class="gruppo">
-      ${grigliaMesi(righe, INIZIALI, `Gare per mese e anno. ${righe.map((r) => `${r.anno}: ${gareParola(r.mesi.reduce((s, m) => s + m.gare, 0))}`).join(', ')}`)}
-    </div>
-    ${anni.length > 1 ? `<p class="grafico-titolo-fuori">Gare e km per anno</p>${barreOrizzontali(perAnno)}` : ''}`;
+  return `<h2 class="gruppo-titolo">Piazzamenti</h2><div class="gruppo">${righe.join('')}</div>`;
 }
 
 // ---------- Che gare corri ----------
@@ -337,14 +333,12 @@ function htmlCosa(gare, perGruppo) {
       .map(([etichetta, n]) => ({ etichetta, valore: n, scritta: fmtNumero.format(n) }));
   };
   const tipi = conteggio((g) => TIPI[g.tipo] ?? TIPI.altro);
-  const citta = conteggio((g) => (g.citta || '').trim()).slice(0, 5);
   const competitive = gare.filter((g) => g.competitiva !== false).length;
   return `
     <h2 class="gruppo-titolo">Che gare corri</h2>
     <p class="grafico-titolo-fuori">Per distanza</p>
     ${barreOrizzontali(distanze, { etichettaLarga: true })}
     ${tipi.length > 1 ? `<p class="grafico-titolo-fuori">Per tipo</p>${barreOrizzontali(tipi, { etichettaLarga: true })}` : ''}
-    ${citta.length > 1 ? `<p class="grafico-titolo-fuori">Dove corri di più</p>${barreOrizzontali(citta, { etichettaLarga: true })}` : ''}
     ${competitive !== gare.length ? `<div class="gruppo">${rigaInfo('Competitive', `${competitive} su ${gare.length}`, gare.length - competitive === 1 ? '1 non competitiva' : `${gare.length - competitive} non competitive`)}</div>` : ''}`;
 }
 
@@ -366,21 +360,6 @@ function htmlCuriosita(gare) {
   righe.push(rigaGara(piuVeloce,
     `<span>Il passo più veloce</span>${sotto(piuVeloce.nome)}`,
     `<strong>${esc(formattaPasso(piuVeloce.risultato.tempoSecondi, distanzaPerPasso(piuVeloce)))}</strong>${sotto(gruppoRecord(piuVeloce).etichetta)}`));
-
-  // Mese con più km e mese con più gare (con l'anno)
-  const perMeseAnno = new Map();
-  for (const g of gare) {
-    const am = g.data.slice(0, 7);
-    const voce = perMeseAnno.get(am) ?? { km: 0, gare: 0 };
-    voce.km += distanzaPerPasso(g);
-    voce.gare += 1;
-    perMeseAnno.set(am, voce);
-  }
-  const mesi = [...perMeseAnno];
-  const meseKm = mesi.reduce((a, b) => (b[1].km > a[1].km ? b : a));
-  righe.push(rigaInfo('Il mese con più km', `${kmTondi(meseKm[1].km)} km`, meseAnno(meseKm[0])));
-  const meseGare = mesi.reduce((a, b) => (b[1].gare > a[1].gare ? b : a));
-  if (meseGare[1].gare > 1) righe.push(rigaInfo('Più gare in un mese', fmtNumero.format(meseGare[1].gare), meseAnno(meseGare[0])));
 
   const fila = mesiDiFila(gare);
   if (fila.mesi > 1) righe.push(rigaInfo('Mesi di fila con una gara', fmtNumero.format(fila.mesi), `da ${meseAnno(fila.da)} a ${meseAnno(fila.a)}`));
@@ -448,6 +427,9 @@ export default {
     scelte.anno = 'sempre';
 
     // Gruppi di distanza, nell'ordine 5k, 10k, …, poi le altre
+    // Forma di ogni gara rispetto al record di sempre sulla sua distanza (anche guardando un anno solo)
+    const forma = formaDelleGare(gare);
+
     const perGruppo = new Map();
     for (const g of [...gare].sort((a, b) => ordineGruppo(gruppoRecord(a).chiave) - ordineGruppo(gruppoRecord(b).chiave))) {
       const chiave = gruppoRecord(g).chiave;
@@ -486,7 +468,6 @@ export default {
 
         ${htmlPiazzamenti(gare)}
 
-        ${htmlQuando(gare, anni)}
 
         ${htmlCosa(gare, perGruppo)}
 
@@ -498,7 +479,9 @@ export default {
     const zonaRiepilogo = contenitore.querySelector('#stat-riepilogo');
     const mostraRiepilogo = () => {
       const nellAnno = scelte.anno === 'sempre' ? gare : gare.filter((g) => annoDi(g) === scelte.anno);
-      zonaRiepilogo.innerHTML = htmlTessere(nellAnno) + htmlKmPerMese(nellAnno);
+      zonaRiepilogo.innerHTML = htmlTessere(nellAnno)
+        + htmlMesi(nellAnno, forma)
+        + (scelte.anno === 'sempre' && anni.length > 1 ? htmlAnni(gare, anni) : '');
     };
     const zonaEvoluzione = contenitore.querySelector('#stat-evoluzione');
     const mostraEvoluzione = () => {
@@ -506,6 +489,13 @@ export default {
     };
     mostraRiepilogo();
     mostraEvoluzione();
+
+    // Km / Gare / Forma: il selettore si ridisegna col riepilogo, quindi si ascolta dal contenitore
+    zonaRiepilogo.addEventListener('change', (evento) => {
+      if (evento.target.name !== 'stat-mesi') return;
+      scelte.mesi = evento.target.value;
+      mostraRiepilogo();
+    });
 
     const zonaAnno = contenitore.querySelector('#stat-zona-anno');
     const menuAnno = contenitore.querySelector('#stat-anno');

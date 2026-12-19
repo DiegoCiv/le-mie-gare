@@ -157,6 +157,8 @@ export async function allineaGareAlCalendario(calendario) {
       if (uguali(leggi(gara, percorso), visti[chiave])) {      // e tu non l'avevi modificato
         scrivi(gara, percorso, nuovo);
         if (percorso === 'distanzaKm') gara.distanzaStandard = propostaDistanzaStandard(nuovo);
+        // Rinviata e il sito pubblica la nuova data: non è più in attesa
+        if (percorso === 'data' && nuovo) gara.rinviata = false;
         cambiata = true;
       }
     }

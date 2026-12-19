@@ -102,6 +102,11 @@ function htmlModulo(gara, nuova, statoSalvato) {
           campo({ id: 'data', etichetta: 'Data *', valore: gara.data, tipo: 'date', attributi: 'required' }),
           campo({ id: 'ora', etichetta: 'Ora', valore: gara.ora, tipo: 'time' })
         )}
+        ${nuova ? '' : `
+          <div class="campo-rinvio" data-per="in_programma">
+            ${interruttore({ id: 'rinviata', etichetta: 'Gara rinviata', acceso: gara.rinviata })}
+            <p class="campo-aiuto">Rinviata e la nuova data non si sa ancora: resta in calendario «in attesa». Quando esce, cambia la data qui sopra e il rinvio si spegne da solo.</p>
+          </div>`}
         ${affiancati(
           campo({ id: 'citta', etichetta: 'Città', valore: gara.citta, attributi: 'autocomplete="off" autocapitalize="words"', classe: 'campo-largo' }),
           campo({ id: 'provincia', etichetta: 'Prov.', valore: gara.provincia, attributi: 'maxlength="2" autocomplete="off" autocapitalize="characters"', classe: 'campo-stretto' })
@@ -244,6 +249,8 @@ function leggiModulo(form, base) {
     distanzaStandard: v('distanzaStandard') || propostaDistanzaStandard(distanzaKm),
     tipo: v('tipo') || 'strada',
     competitiva: form.elements.competitiva.checked,
+    // il rinvio vale solo per le gare in calendario (SPECIFICHE §4.2)
+    rinviata: stato === 'in_programma' && Boolean(form.elements.rinviata?.checked),
     link: v('link'),
     organizzatore: v('organizzatore'),
     note: v('note'),
@@ -386,6 +393,12 @@ function creaModulo(nuova) {
       form.addEventListener('change', (evento) => {
         modificato = true;
         if (evento.target.name === 'stato') aggiornaSezioni();
+        // Gara rinviata: scegliere una data nuova vuol dire che il rinvio è finito
+        const rinvio = form.elements.rinviata;
+        if (evento.target.name === 'data' && rinvio?.checked && evento.target.value && evento.target.value !== base.data) {
+          rinvio.checked = false;
+          mostraToast('Nuova data: la gara non è più «rinviata»');
+        }
       });
 
       form.addEventListener('submit', async (evento) => {

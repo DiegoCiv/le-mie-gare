@@ -77,6 +77,8 @@ function htmlDettaglio(gara) {
   const ris = gara.risultato ?? {};
   const link = linkSicuro(gara.link);
   const futura = giorniDaOggi(gara.data) >= 0;
+  // Gara in calendario rinviata, nuova data ancora da definire (SPECIFICHE §4.2)
+  const rinviata = gara.stato === 'in_programma' && gara.rinviata;
   const luogo = [gara.citta && `${gara.citta}${gara.provincia ? ` (${gara.provincia})` : ''}`, gara.luogoRitrovo]
     .filter(Boolean).map(esc).join(' · ');
 
@@ -113,11 +115,17 @@ function htmlDettaglio(gara) {
   return `
     <header class="dettaglio-testa">
       <span class="pillola pillola-${gara.stato}">${esc(STATI[gara.stato]?.etichetta ?? '')}</span>
+      ${rinviata ? '<span class="pillola pillola-rinviata">Rinviata</span>' : ''}
       <h2 class="dettaglio-nome">${esc(gara.nome)}</h2>
+      ${rinviata ? `
+      <p class="dettaglio-quando">
+        Nuova data da definire
+        <span class="dettaglio-rinvio">Era ${esc(formattaData(gara.data, { conAnno: true }))}. Quando esce la nuova data: «Modifica» e cambia la data.</span>
+      </p>` : `
       <p class="dettaglio-quando">
         ${esc(formattaData(gara.data, { conAnno: true }))}${gara.ora ? ` · ore ${esc(gara.ora)}` : ''}
         ${futura ? `<span class="dettaglio-relativo">${esc(quandoRelativo(gara.data))}</span>` : ''}
-      </p>
+      </p>`}
     </header>
 
     ${gruppo('Gara', [

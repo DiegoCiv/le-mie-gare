@@ -581,6 +581,7 @@ main {
 .pillola-iscrizione-iscritto { color: var(--verde); }
 .pillola-pagato { color: var(--verde); }
 .pillola-da-pagare { color: var(--rosso); }
+.pillola-rinviata { color: var(--giallo); }
 
 /* ---------- Carte delle gare negli elenchi ---------- */
 .elenco-gare {
@@ -683,6 +684,11 @@ main {
 /* Gare che mi piacevano ma ormai passate ("Mostra passate") */
 .carta-passata .carta-link {
   opacity: 0.6;
+}
+
+/* Gara rinviata: il calendarietto mostra la data vecchia, attenuata */
+.carta-rinviata .carta-data {
+  opacity: 0.45;
 }
 
 /* Riga della scadenza sotto le pillole (§7.1): colore + testo, mai solo il colore */
@@ -1402,6 +1408,14 @@ textarea.campo-input {
   color: var(--accento);
 }
 
+/* Gara rinviata: la data vecchia e cosa fare, sotto "Nuova data da definire" */
+.dettaglio-rinvio {
+  display: block;
+  margin-top: 2px;
+  font-size: 14px;
+  color: var(--testo-secondario);
+}
+
 .riga > span:first-child {
   flex: none;
 }
@@ -1528,7 +1542,7 @@ textarea.campo-input {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 10px;
-  margin-bottom: 10px;
+  margin-bottom: 24px;
 }
 
 .stat-tessera {
@@ -1570,8 +1584,26 @@ textarea.campo-input {
   opacity: 0.6;
 }
 
-.stat-viaggio {
-  margin-bottom: 16px;
+/* "La più lunga" sotto, larga quanto le due tessere */
+.stat-tessera-larga {
+  grid-column: 1 / -1;
+  min-height: 0;
+}
+
+/* "Hai corso l'equivalente di Napoli → Roma": può andare a capo */
+.stat-tessera .stat-tessera-frase {
+  white-space: normal;
+  line-height: 1.3;
+}
+
+/* Km / Gare / Forma sopra il grafico dei mesi */
+.stat-mesi {
+  width: auto;
+  margin: 12px 14px 4px;
+}
+
+.grafico-vuoto {
+  margin: 12px 14px 16px;
 }
 
 /* ---------- Statistiche: grafici SVG (js/grafici.js) ---------- */
@@ -1623,13 +1655,14 @@ textarea.campo-input {
   stroke-dasharray: 2 3;
 }
 
-.g-barra,
-.g-cella {
+.g-barra {
   fill: var(--accento);
 }
 
-.g-cella-vuota {
-  fill: var(--segmenti);
+.g-gambo {
+  stroke: var(--accento);
+  stroke-width: 2;
+  opacity: 0.35;
 }
 
 .g-linea {
@@ -1671,7 +1704,6 @@ textarea.campo-input {
 }
 
 .g-marca:focus-visible .g-barra,
-.g-marca:focus-visible .g-cella,
 .g-marca:focus-visible .g-punto,
 .g-marca:focus-visible .g-punto-vuoto {
   stroke: var(--testo);
@@ -1726,23 +1758,6 @@ textarea.campo-input {
 .legenda-punto-vuoto {
   background: transparent;
   box-shadow: inset 0 0 0 2px var(--accento);
-}
-
-.grafico-legenda-scala {
-  gap: 4px;
-  justify-content: flex-end;
-}
-
-.legenda-cella {
-  display: inline-block;
-  width: 12px;
-  height: 12px;
-  border-radius: 3px;
-  background: var(--accento);
-}
-
-.legenda-cella-vuota {
-  background: var(--segmenti);
 }
 
 /* ---------- Medagliere: bacheca delle medaglie ---------- */
@@ -2270,4 +2285,10 @@ textarea.campo-input {
   max-width: 50%;
   text-align: right;
   font-variant-numeric: tabular-nums;
+}
+
+/* Modulo: "Gara rinviata" con la spiegazione sotto */
+.campo-rinvio .campo-aiuto {
+  margin: -6px 16px 0;
+  padding-bottom: 12px;
 }

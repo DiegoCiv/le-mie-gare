@@ -175,42 +175,33 @@ export function puntiSuRighe(righe, { descrizione, scriviAsse, passoAsse = 30 })
 }
 
 /**
- * Griglia anni × mesi: più è piena la casella, più gare quel mese.
- * righe: [{ anno, mesi: [{ gare, fumetto }] × 12 }]
+ * Un punto per mese (es. la forma): più in alto = meglio, cioè valore più basso.
+ * La riga tratteggiata in alto è lo zero (es. "uguale al record"). I mesi senza valore restano vuoti.
+ * dati: [{ etichetta: "G", valore: 1.2 | null, scritta: "1,2%", fumetto, migliore: bool }] × 12
  */
-export function grigliaMesi(righe, iniziali, descrizione) {
-  const sinistra = 40;
-  const alto = 18;
-  const lato = (LARGHEZZA - sinistra) / 12;
-  const cella = lato - 4;
-  const altezza = alto + righe.length * lato;
-  const massimo = Math.max(1, ...righe.flatMap((r) => r.mesi.map((m) => m.gare)));
-  let corpo = '';
-  iniziali.forEach((lettera, i) => {
-    corpo += `<text class="g-testo" x="${n(sinistra + i * lato + cella / 2)}" y="11" text-anchor="middle">${esc(lettera)}</text>`;
+export function puntiPerMese(dati, { descrizione, legenda }) {
+  const altezza = 150;
+  const alto = 26;
+  const base = altezza - 22;
+  const valori = dati.filter((d) => d.valore != null).map((d) => d.valore);
+  const massimo = Math.max(...valori, 0.5) * 1.1;
+  const passo = LARGHEZZA / dati.length;
+  const yDi = (v) => alto + (v / massimo) * (base - alto - 8);
+  let corpo = `
+    <line class="g-griglia" x1="0" x2="${LARGHEZZA}" y1="${alto}" y2="${alto}"/>
+    <line class="g-asse" x1="0" x2="${LARGHEZZA}" y1="${base + 0.5}" y2="${base + 0.5}"/>`;
+  dati.forEach((d, i) => {
+    const centro = passo * i + passo / 2;
+    corpo += `<text class="g-testo" x="${n(centro)}" y="${altezza - 6}" text-anchor="middle">${esc(d.etichetta)}</text>`;
+    if (d.valore == null) return;
+    const y = yDi(d.valore);
+    corpo += marca(d.fumetto, `
+      <rect class="g-tocco" x="${n(passo * i)}" y="0" width="${n(passo)}" height="${base}"/>
+      <line class="g-gambo" x1="${n(centro)}" x2="${n(centro)}" y1="${n(y)}" y2="${base}"/>
+      <circle class="${d.migliore ? 'g-punto' : 'g-punto-vuoto'}" cx="${n(centro)}" cy="${n(y)}" r="${d.migliore ? 5.5 : 4.5}"/>
+      <text class="g-valore" x="${n(centro)}" y="${n(y - 9)}" text-anchor="middle">${esc(d.scritta)}</text>`);
   });
-  righe.forEach((riga, r) => {
-    const y = alto + r * lato;
-    corpo += `<text class="g-testo" x="0" y="${n(y + cella / 2 + 4)}">${esc(riga.anno)}</text>`;
-    riga.mesi.forEach((mese, i) => {
-      const x = sinistra + i * lato;
-      if (!mese.gare) {
-        corpo += `<rect class="g-cella-vuota" x="${n(x)}" y="${n(y)}" width="${n(cella)}" height="${n(cella)}" rx="4"/>`;
-        return;
-      }
-      // Quattro gradini di intensità, mai troppo tenue
-      const livello = Math.ceil((mese.gare / massimo) * 4);
-      const opacita = [0, 0.35, 0.58, 0.8, 1][livello];
-      corpo += marca(mese.fumetto, `
-        <rect class="g-cella" x="${n(x)}" y="${n(y)}" width="${n(cella)}" height="${n(cella)}" rx="4" fill-opacity="${opacita}"/>`);
-    });
-  });
-  return riquadro(altezza, descrizione, corpo, `
-    <p class="grafico-legenda grafico-legenda-scala">
-      <span>meno</span>
-      ${[0, 0.35, 0.58, 0.8, 1].map((o) => `<i class="legenda-cella${o ? '' : ' legenda-cella-vuota'}" style="opacity:${o || 1}"></i>`).join('')}
-      <span>più gare</span>
-    </p>`);
+  return riquadro(altezza, descrizione, corpo, legenda ? `<p class="grafico-legenda">${esc(legenda)}</p>` : '');
 }
 
 /**

@@ -17,12 +17,14 @@ export function cartaGara(gara, { mostraStato = false, azioni = [] } = {}) {
   const data = pezziData(gara.data);
   const annoDiverso = data.anno !== new Date().getFullYear();
   const futura = gara.data && giorniDaOggi(gara.data) >= 0;
+  // Rinviata: la data scritta è quella vecchia, la nuova non si sa ancora
+  const rinviata = gara.stato === 'in_programma' && gara.rinviata;
 
   // Riga di informazioni: città · distanza · quando (o il tempo, per le disputate)
   const info = [gara.citta, etichettaDistanza(gara)];
   if (gara.stato === 'disputata' && gara.risultato?.tempoSecondi) {
     info.push(formattaTempo(gara.risultato.tempoSecondi));
-  } else if (futura && gara.stato !== 'disputata') {
+  } else if (futura && gara.stato !== 'disputata' && !rinviata) {
     info.push(quandoRelativo(gara.data));
   }
 
@@ -30,6 +32,7 @@ export function cartaGara(gara, { mostraStato = false, azioni = [] } = {}) {
   if (mostraStato) {
     pillole.push(`<span class="pillola pillola-${gara.stato}">${STATI[gara.stato]?.etichetta ?? ''}</span>`);
   }
+  if (rinviata) pillole.push('<span class="pillola pillola-rinviata">Rinviata · nuova data da definire</span>');
   if (gara.stato === 'in_programma') {
     const isc = gara.iscrizione ?? {};
     pillole.push(`<span class="pillola pillola-iscrizione-${isc.stato}">${STATI_ISCRIZIONE[isc.stato] ?? 'Non iscritto'}</span>`);
@@ -59,7 +62,7 @@ export function cartaGara(gara, { mostraStato = false, azioni = [] } = {}) {
   }
 
   return `
-    <article class="carta-gara${gara.stato === 'mi_piace' && !futura ? ' carta-passata' : ''}">
+    <article class="carta-gara${gara.stato === 'mi_piace' && !futura ? ' carta-passata' : ''}${rinviata ? ' carta-rinviata' : ''}">
       <a class="carta-link" href="#/gara/${encodeURIComponent(gara.id)}">
         <span class="carta-data" aria-hidden="true">
           <span class="carta-settimana">${esc(data.settimana)}</span>
@@ -67,7 +70,7 @@ export function cartaGara(gara, { mostraStato = false, azioni = [] } = {}) {
           <span class="carta-mese">${esc(data.mese)}${annoDiverso ? ` '${String(data.anno).slice(2)}` : ''}</span>
         </span>
         <span class="carta-corpo">
-          <span class="solo-lettori">${esc(formattaData(gara.data, { conAnno: true }))}:</span>
+          <span class="solo-lettori">${rinviata ? `Rinviata, era il ${esc(formattaData(gara.data, { conAnno: true }))}` : esc(formattaData(gara.data, { conAnno: true }))}:</span>
           <span class="carta-nome">${esc(gara.nome)}</span>
           <span class="carta-info">${info.filter(Boolean).map(esc).join(' · ')}</span>
           ${pillole.length ? `<span class="carta-pillole">${pillole.join('')}</span>` : ''}

@@ -134,25 +134,67 @@ export function giornoPreferito(gare) {
   return { giorno, gare: conteggi[giorno] };
 }
 
-// Mete per dare un'idea dei km: distanze stradali indicative da Napoli.
+// Mete per dare un'idea dei km corsi: distanze stradali indicative da Napoli.
 const METE = [
   { km: 25, nome: 'Napoli → Pompei' },
+  { km: 30, nome: 'Napoli → Caserta' },
+  { km: 50, nome: 'Napoli → Sorrento' },
   { km: 55, nome: 'Napoli → Salerno' },
-  { km: 115, nome: 'Napoli → Potenza' },
+  { km: 60, nome: 'Napoli → Avellino' },
+  { km: 80, nome: 'Napoli → Benevento' },
+  { km: 100, nome: 'Napoli → Cassino' },
+  { km: 145, nome: 'Napoli → Campobasso' },
+  { km: 165, nome: 'Napoli → Potenza' },
   { km: 225, nome: 'Napoli → Roma' },
   { km: 265, nome: 'Napoli → Bari' },
+  { km: 330, nome: 'Napoli → Cosenza' },
+  { km: 400, nome: 'Napoli → Lecce' },
   { km: 470, nome: 'Napoli → Firenze' },
-  { km: 570, nome: 'Napoli → Bologna' },
+  { km: 500, nome: 'Napoli → Reggio Calabria' },
+  { km: 575, nome: 'Napoli → Bologna' },
+  { km: 690, nome: 'Napoli → Genova' },
+  { km: 730, nome: 'Napoli → Venezia' },
   { km: 770, nome: 'Napoli → Milano' },
-  { km: 1500, nome: 'Napoli → Monaco di Baviera' },
-  { km: 1900, nome: 'Napoli → Parigi' },
-  { km: 3500, nome: 'il giro d\'Italia (circa)' },
+  { km: 880, nome: 'Napoli → Torino' },
+  { km: 1080, nome: 'Napoli → Zurigo' },
+  { km: 1150, nome: 'Napoli → Monaco di Baviera' },
+  { km: 1280, nome: 'Napoli → Vienna' },
+  { km: 1630, nome: 'Napoli → Parigi' },
+  { km: 1750, nome: 'Napoli → Berlino' },
+  { km: 1850, nome: 'Napoli → Amsterdam' },
+  { km: 2000, nome: 'Napoli → Londra' },
+  { km: 2250, nome: 'Napoli → Madrid' },
+  { km: 3000, nome: 'Napoli → Lisbona' },
+  { km: 4300, nome: 'Napoli → Capo Nord' },
   { km: 40075, nome: 'il giro della Terra' },
 ];
 
-/** Ultima meta superata e prossima da raggiungere, con i km che mancano. */
-export function viaggio(km) {
-  const superata = [...METE].reverse().find((m) => km >= m.km) ?? null;
-  const prossima = METE.find((m) => km < m.km) ?? null;
-  return { superata, prossima, mancano: prossima ? prossima.km - km : 0 };
+/** La meta più vicina ai km corsi ("Hai corso l'equivalente di Napoli → Roma"), o null se sono pochi. */
+export function equivalente(km) {
+  if (km < 18) return null;
+  // Più vicina in proporzione: 209 km è "Napoli → Roma" (225), non "Napoli → Potenza" (165)
+  return METE.reduce((a, b) => (Math.abs(Math.log(km / b.km)) < Math.abs(Math.log(km / a.km)) ? b : a));
+}
+
+/**
+ * Forma di ogni gara: quanto sei rimasto sopra al tuo record su quella distanza, in percentuale
+ * (0 = era il record). Solo per le distanze corse almeno due volte: con una sola gara
+ * il confronto non dice niente. Restituisce una Map gara.id → percentuale.
+ */
+export function formaDelleGare(gare) {
+  const migliori = new Map();
+  const quante = new Map();
+  for (const g of gare) {
+    const chiave = gruppoRecord(g).chiave;
+    quante.set(chiave, (quante.get(chiave) ?? 0) + 1);
+    const tempo = g.risultato.tempoSecondi;
+    if (!migliori.has(chiave) || tempo < migliori.get(chiave)) migliori.set(chiave, tempo);
+  }
+  const forma = new Map();
+  for (const g of gare) {
+    const chiave = gruppoRecord(g).chiave;
+    if (quante.get(chiave) < 2) continue;
+    forma.set(g.id, (g.risultato.tempoSecondi / migliori.get(chiave) - 1) * 100);
+  }
+  return forma;
 }

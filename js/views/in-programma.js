@@ -1,7 +1,7 @@
 // Scheda "In programma" (SPECIFICHE §4.1, §4.2, §7), dall'alto in basso:
 //  1. riquadro "Da fare": pagamenti e iscrizioni in scadenza, gare della settimana, risultati da inserire;
 //  2. "In calendario": le gare che correrò davvero, dalla più vicina, con l'indicatore di scadenza
-//     e i pulsanti rapidi "Segna iscritto" / "Segna pagato";
+//     e i pulsanti rapidi "Segna iscritto" / "Segna pagato"; in fondo le rinviate senza nuova data;
 //  3. "Mi piace": le gare a cui hai messo il cuore (nelle Proposte della scheda Gare), con filtri,
 //     l'interruttore "Mostra passate" e i pulsanti "In calendario" / "Non mi interessa";
 //  4. "Da archiviare": le gare in calendario ormai passate → "Com'è andata?", "Rinviata" (nuova data)
@@ -12,7 +12,7 @@ import { DISTANZE_STANDARD, completaGara, piuVicinePrima, piuRecentiPrima } from
 import { oggiISO, daISO, formattaData } from '../date.js';
 import { esc } from '../html.js';
 import { mostraToast } from '../toast.js';
-import { chiediConferma, chiediData } from '../conferma.js';
+import { chiediConferma, chiediData, chiediScelta } from '../conferma.js';
 import { avvisiDaFare, daArchiviare, aggiornaBadge } from '../scadenze.js';
 import { cartaGara, elencoGare } from './carta-gara.js';
 
@@ -108,7 +108,9 @@ export default {
     const oggi = oggiISO();
 
     const archiviare = gare.filter(daArchiviare).sort(piuVicinePrima);
-    const inCalendario = gare.filter((g) => g.stato === 'in_programma' && !daArchiviare(g)).sort(piuVicinePrima);
+    // Le rinviate (nuova data da definire) in fondo: la loro data è quella vecchia
+    const inCalendario = gare.filter((g) => g.stato === 'in_programma' && !daArchiviare(g))
+      .sort((a, b) => Number(Boolean(a.rinviata)) - Number(Boolean(b.rinviata)) || piuVicinePrima(a, b));
     const tutteMiPiacciono = gare.filter((g) => g.stato === 'mi_piace');
     const miPiaccionoFuture = tutteMiPiacciono.filter((g) => !g.data || g.data >= oggi).sort(piuVicinePrima);
     const miPiaccionoPassate = tutteMiPiacciono.filter((g) => g.data && g.data < oggi).sort(piuRecentiPrima);
@@ -152,7 +154,7 @@ export default {
           <hr class="separatore">
           <section class="sezione" aria-labelledby="titolo-archiviare">
             ${titoloSezione('titolo-archiviare', 'Da archiviare', archiviare.length)}
-            <p class="nota sezione-nota">Gare in calendario già passate: inserisci il risultato, così finiscono nel medagliere. Se la gara è stata rinviata, segna la nuova data; se non l'hai corsa, eliminala.</p>
+            <p class="nota sezione-nota">Gare in calendario già passate: inserisci il risultato, così finiscono nel medagliere. Se la gara è stata rinviata, segnalo (anche senza la nuova data); se non l'hai corsa, eliminala.</p>
             ${elencoGare(archiviare, { azioni: AZIONI_ARCHIVIO })}
           </section>` : ''}
       </div>`;
@@ -293,15 +295,30 @@ export default {
       }
 
       case 'rinviata': {
-        // Resta in calendario con la nuova data (iscrizione e pagamento di solito valgono ancora)
-        const nuova = await chiediData({
+        // Resta in calendario (iscrizione e pagamento di solito valgono ancora):
+        // con la nuova data, se si sa già; altrimenti "in attesa" finché non la comunicano.
+        const quando = await chiediScelta({
           titolo: 'Gara rinviata',
-          testo: `Quando si corre "${gara.nome}"? Se la nuova data non si sa ancora, lasciala qui e torna quando esce.`,
+          testo: `Si sa già quando si corre "${gara.nome}"?`,
+          scelte: [
+            { valore: 'attesa', etichetta: 'Non ancora, resto in attesa' },
+            { valore: 'data', etichetta: 'Sì, scelgo la nuova data' },
+          ],
+        });
+        if (quando === 'attesa') {
+          await salvaGara({ ...gara, rinviata: true });
+          mostraToast(`"${gara.nome}" resta in calendario in attesa della nuova data`);
+          return true;
+        }
+        if (quando !== 'data') return false;
+        const nuova = await chiediData({
+          titolo: 'Nuova data',
+          testo: `Quando si corre "${gara.nome}"?`,
           etichetta: 'Nuova data',
           minimo: giornoDopo(gara.data),
         });
         if (!nuova) return false;
-        await salvaGara({ ...gara, data: nuova });
+        await salvaGara({ ...gara, data: nuova, rinviata: false });
         mostraToast(`"${gara.nome}" rinviata a ${formattaData(nuova)}`);
         return true;
       }

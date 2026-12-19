@@ -56,9 +56,10 @@ function disegnoMedaglia(gara) {
   }
 
   const font = 'font-weight="800" fill="#6b4a07" font-family="-apple-system, system-ui, sans-serif"';
+  // Numero e "km" sulla stessa riga, grandi (chiesto dall'utente, dic 2026): più cifre, carattere più piccolo
+  const grandezza = [19, 19, 16, 13][Math.min(km.length, 3)];
   const scritta = km
-    ? `<text x="50" y="${km.length > 2 ? 94 : 95}" text-anchor="middle" font-size="${km.length > 2 ? 20 : 25}" ${font}>${esc(km)}</text>
-       <text x="50" y="109" text-anchor="middle" font-size="11" letter-spacing="0.5" ${font}>km</text>`
+    ? `<text x="50" y="${90 + Math.round(grandezza * 0.35)}" text-anchor="middle" font-size="${grandezza}" letter-spacing="-0.3" ${font}>${esc(km)} km</text>`
     : `<text x="50" y="99" text-anchor="middle" font-size="24" ${font}>?</text>`;
   return `
     <svg class="medaglia-disegno" viewBox="0 0 100 130" aria-hidden="true" focusable="false">
