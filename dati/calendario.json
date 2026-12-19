@@ -12,7 +12,7 @@
   }
  ],
  "regione": "Campania",
- "aggiornatoIl": "2026-12-19T01:30:20+00:00",
+ "aggiornatoIl": "2026-12-19T01:58:31+00:00",
  "gare": [
   {
    "id": "podistiche:xi-la-classica-dinverno-2026",
@@ -68,26 +68,6 @@
    "prezzo": null,
    "organizzatore": "CSI Napoli",
    "link": "https://podistiche.it/gare/12-corsa-di-santo-stefano-2026",
-   "lat": 40.9258935,
-   "lon": 14.2338056,
-   "annullata": false,
-   "controllata": "2026-12-15T02:55:06+00:00",
-   "sito": "podistiche.it"
-  },
-  {
-   "id": "podistiche:12-corsa-di-santo-stefano-2026-6b0750a5d57d2",
-   "nome": "12^ Corsa di Santo Stefano",
-   "data": "2026-12-26",
-   "ora": "08:30",
-   "citta": "Melito di Napoli",
-   "provincia": "NA",
-   "luogo": "Via Salvatore Di Giacomo",
-   "distanzaKm": 2.0,
-   "tipo": "strada",
-   "competitiva": null,
-   "prezzo": null,
-   "organizzatore": "CSI Napoli",
-   "link": "https://podistiche.it/gare/12-corsa-di-santo-stefano-2026-6b0750a5d57d2",
    "lat": 40.9258935,
    "lon": 14.2338056,
    "annullata": false,
@@ -1495,6 +1475,26 @@
    "lon": 14.2330496,
    "annullata": false,
    "controllata": "2026-12-19T01:30:20+00:00"
+  },
+  {
+   "id": "podistiche:12-corsa-di-santo-stefano-2026-6b0750a5d57d2",
+   "nome": "12^ Corsa di Santo Stefano",
+   "data": "2026-12-26",
+   "ora": "08:30",
+   "citta": "Melito di Napoli",
+   "provincia": "NA",
+   "luogo": "Via Salvatore Di Giacomo",
+   "distanzaKm": 2.0,
+   "tipo": "strada",
+   "competitiva": null,
+   "prezzo": null,
+   "organizzatore": "CSI Napoli",
+   "link": "https://podistiche.it/gare/12-corsa-di-santo-stefano-2026-6b0750a5d57d2",
+   "lat": 40.9258935,
+   "lon": 14.2338056,
+   "annullata": false,
+   "controllata": "2026-12-15T02:55:06+00:00",
+   "sito": "podistiche.it"
   },
   {
    "id": "corricorri:brindiamo_insieme-15073",

@@ -47,7 +47,7 @@ FILE_USCITA = Path(__file__).resolve().parent.parent / 'dati' / 'calendario.json
 CORRICORRI = 'https://www.corricorri.com'
 CORRICORRI_REGIONE = f'{CORRICORRI}/calendario_corse_campania'
 CORRICORRI_MAX_PAGINE = 12    # oggi sono 5 (12 gare a pagina, tutto l'anno)
-CORRICORRI_KM_MINIMI = 4      # percorsi piu' corti saltati se ce n'e' uno lungo (bambini, camminate)
+KM_MINIMI = 4                 # percorsi piu' corti saltati se la stessa gara ne ha uno lungo (bambini, camminate)
 
 FONTI = [
     {'nome': 'podistiche.it', 'link': PAGINA_REGIONE},
@@ -331,8 +331,8 @@ def distanze_corricorri(testo):
         if valore and 0 < valore < 400 and valore not in km:
             km.append(valore)
     km.sort(reverse=True)
-    if km and km[0] >= CORRICORRI_KM_MINIMI:
-        km = [k for k in km if k >= CORRICORRI_KM_MINIMI]
+    if km and km[0] >= KM_MINIMI:
+        km = [k for k in km if k >= KM_MINIMI]
     return km
 
 
@@ -483,6 +483,26 @@ def togli_doppioni(principali, altre):
             if not any(stessa_gara(gara, p) for p in per_giorno.get(gara['data'], []))]
 
 
+def togli_percorsi_corti(gare):
+    """Il percorso corto di una gara (es. la "Corsa di Santo Stefano" di 10 km e la sua da 2 km,
+    che podistiche.it mette come due gare) non e' una gara in piu': si tiene solo quella lunga.
+    Stessa gara = stesso giorno, stessa citta' e nome quasi uguale.
+    Restituisce (gare da tenere, percorsi corti tolti)."""
+    def corta(gara):
+        return bool(gara['distanzaKm']) and gara['distanzaKm'] < KM_MINIMI
+
+    tenute, tolte = [], []
+    for gara in gare:
+        sorella_lunga = corta(gara) and any(
+            altra is not gara and altra['data'] == gara['data']
+            and (altra['distanzaKm'] or 0) >= KM_MINIMI
+            and chiave_citta(altra['citta']) == chiave_citta(gara['citta'])
+            and nomi_simili(altra['nome'], gara['nome'])
+            for altra in gare)
+        (tolte if sorella_lunga else tenute).append(gara)
+    return tenute, tolte
+
+
 def main():
     precedente = {}
     if FILE_USCITA.exists():
@@ -516,7 +536,9 @@ def main():
     solo_corricorri = togli_doppioni(podistiche, corricorri)
     # i doppioni si ricordano a parte (l'app non li usa): cosi' la loro scheda non si riapre a ogni giro
     doppioni = [g for g in corricorri if g not in solo_corricorri]
-    gare = podistiche + solo_corricorri
+    gare, corti = togli_percorsi_corti(podistiche + solo_corricorri)
+    doppioni += corti
+    podistiche_tenute = sum(1 for g in gare if g['id'].startswith('podistiche:'))
     for gara in gare:
         # le gare salvate prima di CorriCorri non avevano il sito
         gara.setdefault('sito', 'CorriCorri' if gara['id'].startswith('corricorri:') else 'podistiche.it')
@@ -548,8 +570,9 @@ def main():
     }
     FILE_USCITA.parent.mkdir(parents=True, exist_ok=True)
     FILE_USCITA.write_text(json.dumps(uscita, ensure_ascii=False, indent=1) + '\n', encoding='utf-8')
-    print(f'Calendario aggiornato: {len(gare)} gare ({len(podistiche)} da podistiche.it, '
-          f'{len(gare) - len(podistiche)} solo su CorriCorri), {giro.schede_aperte} schede aperte.')
+    print(f'Calendario aggiornato: {len(gare)} gare ({podistiche_tenute} da podistiche.it, '
+          f'{len(gare) - podistiche_tenute} solo su CorriCorri; percorsi corti tolti: {len(corti)}), '
+          f'{giro.schede_aperte} schede aperte.')
 
 
 if __name__ == '__main__':
