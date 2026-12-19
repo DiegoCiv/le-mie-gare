@@ -60,7 +60,10 @@ function htmlDettaglio(gara) {
     ris.note && riga('Com\'è andata', esc(ris.note)),
   ]) : '';
 
-  const altriStati = Object.entries(STATI).filter(([v]) => v !== gara.stato);
+  // Da "In calendario" non si torna in "Mi piace": se non ti interessa più, elimini la gara
+  const altriStati = Object.entries(STATI)
+    .filter(([v]) => v !== gara.stato)
+    .filter(([v]) => !(gara.stato === 'in_programma' && v === 'mi_piace'));
 
   return `
     <header class="dettaglio-testa">

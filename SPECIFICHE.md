@@ -205,6 +205,8 @@ Si apre toccando una scheda. Mostra tutti i dati raggruppati:
 
 Pulsanti: "Modifica", "Sposta in…" (Mi piace / In calendario / Disputata / Non partecipato), "Elimina" (con conferma).
 
+**Deciso con l'utente (dic 2026):** una gara "In calendario" non si può rimettere in "Mi piace", né da "Sposta in…" né dallo stato nel modulo. Se non ti interessa più la elimini; se veniva dal calendario di podistiche.it la ritrovi nelle Proposte, col cuore vuoto. Le finestre di conferma si aprono senza fuoco visibile su un pulsante (niente cornice su "Annulla").
+
 "Sposta in → Disputata" apre il modulo con lo stato già su Disputata, per inserire subito il risultato. Le conferme (elimina, uscire dal modulo senza salvare) usano una finestra dentro l'app (`<dialog>`), non il `confirm()` del browser. Nel modulo lo swipe "indietro" è disattivato, e "Indietro" chiede conferma se ci sono modifiche non salvate.
 
 ### 4.5 Statistiche
@@ -227,7 +229,7 @@ Pulsanti: "Modifica", "Sposta in…" (Mi piace / In calendario / Disputata / Non
 
 ### 4.7 Gare
 
-**Rifatta con l'utente (dic 2026).** In alto un selettore a due voci: **Proposte** (si apre questa) e **Le mie gare**.
+**Rifatta con l'utente (dic 2026).** In alto un selettore a due voci: **Proposte** (si apre questa) e **Le mie gare**. Sono due linguette di solo testo, senza cornice, per non confondersi con il selettore della zona: la voce scelta è colorata e sottolineata.
 
 **Proposte**: le prossime gare della Campania dal calendario di **podistiche.it** (file `dati/calendario.json`, vedi §4.8).
 - Ricerca per nome, città o organizzatore: cercando si guarda in tutta la regione.

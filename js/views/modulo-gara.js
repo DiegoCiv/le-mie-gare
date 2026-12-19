@@ -67,7 +67,7 @@ function interruttore({ id, etichetta, acceso }) {
 
 const affiancati = (...campi) => `<div class="campi-affiancati">${campi.join('')}</div>`;
 
-function htmlModulo(gara, nuova) {
+function htmlModulo(gara, nuova, statoSalvato) {
   const isc = gara.iscrizione;
   const ris = gara.risultato ?? {};
   const t = ris.tempoSecondi ?? null;
@@ -76,8 +76,11 @@ function htmlModulo(gara, nuova) {
   const secondi = t != null ? Math.round(t % 60) : '';
 
   // Nuova gara: tre stati. In modifica anche "Non partecipato".
+  // Una gara già in calendario non torna in "Mi piace": se non ti interessa più, la elimini
+  // (e, se viene dal calendario, la ritrovi nelle Proposte col cuore vuoto).
   const sceltaStati = Object.entries(STATI)
     .filter(([v]) => !nuova || v !== 'non_partecipato')
+    .filter(([v]) => !(statoSalvato === 'in_programma' && v === 'mi_piace'))
     .map(([v, s]) => [v, s.etichetta]);
 
   return `
@@ -331,7 +334,7 @@ function creaModulo(nuova) {
       const garaIniziale = { ...base };
       if (statoRichiesto && STATI[statoRichiesto]) garaIniziale.stato = statoRichiesto;
 
-      contenitore.innerHTML = htmlModulo(garaIniziale, nuova);
+      contenitore.innerHTML = htmlModulo(garaIniziale, nuova, nuova ? null : base.stato);
       const form = contenitore.querySelector('form');
 
       // Sezioni visibili in base allo stato

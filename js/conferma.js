@@ -8,7 +8,7 @@ export function chiediConferma({ titolo, testo = '', conferma = 'Conferma', annu
     const dialogo = document.createElement('dialog');
     dialogo.className = 'dialogo';
     dialogo.innerHTML = `
-      <form method="dialog">
+      <form method="dialog" tabindex="-1">
         <h2 class="dialogo-titolo">${esc(titolo)}</h2>
         ${testo ? `<p class="dialogo-testo">${esc(testo)}</p>` : ''}
         <div class="dialogo-pulsanti">
@@ -29,6 +29,9 @@ export function chiediConferma({ titolo, testo = '', conferma = 'Conferma', annu
     document.body.append(dialogo);
     if (typeof dialogo.showModal === 'function') {
       dialogo.showModal();
+      // showModal() mette il fuoco sul primo pulsante ("Annulla"), che si vedrebbe
+      // incorniciato: lo spostiamo sulla finestra. Con la tastiera, Tab porta ai pulsanti.
+      dialogo.querySelector('form').focus({ preventScroll: true });
     } else {
       // Browser molto vecchi senza <dialog>: ripiego sul confirm() di sistema
       dialogo.remove();
