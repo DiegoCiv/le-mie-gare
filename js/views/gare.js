@@ -2,7 +2,8 @@
 //  - "Proposte" (si apre questa): le prossime gare in Campania da podistiche.it e CorriCorri,
 //    con ricerca, filtro zona (Napoli e provincia / tutta la Campania) e distanza.
 //    Il cuore ♥ mette la gara in "Mi piace" (scheda In programma); toglierlo la toglie.
-//  - "Le mie gare": l'archivio di TUTTE le tue gare, con ricerca e filtro per stato.
+//  - "Le mie gare": solo le gare che hai aggiunto a mano (senza `fonte`), con ricerca e filtro per stato.
+//    Quelle prese dalle Proposte si vedono già in In programma e nel Medagliere.
 // "Aggiungi a mano" (il modulo gara) sta in fondo alle Proposte e in cima a Le mie gare.
 import { icone, vuotoSezione, titoloSezione } from '../icone.js';
 import { tutteLeGare, salvaGara, eliminaGara, leggiGara } from '../db.js';
@@ -285,7 +286,8 @@ function pulsanteAMano() {
 // ---------- Vista "Le mie gare" ----------
 
 async function mostraMie(zona) {
-  const gare = (await tutteLeGare()).map(completaGara).sort(piuRecentiPrima);
+  // Solo le gare aggiunte a mano: quelle prese dalle Proposte sono collegate al calendario (fonte.id)
+  const gare = (await tutteLeGare()).filter((g) => !g.fonte?.id).map(completaGara).sort(piuRecentiPrima);
 
   zona.innerHTML = `
     <a class="pulsante-principale" href="#/gara/nuova">
@@ -297,7 +299,7 @@ async function mostraMie(zona) {
       ${gare.length === 0
         ? vuotoSezione(
           icone.pettorale,
-          'Ancora nessuna gara tua. Metti il cuore a una gara nelle Proposte, oppure aggiungine una a mano.'
+          'Qui trovi le gare che aggiungi a mano. Quelle scelte dalle Proposte le vedi in In programma e nel Medagliere.'
         )
         : `
           <label class="ricerca">

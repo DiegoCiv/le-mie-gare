@@ -137,7 +137,7 @@ Barra di navigazione in basso, stile iOS, con 4 schede (decise con l'utente, dic
 
 1. **In programma** (scheda iniziale all'apertura): sezione "In calendario" sopra, "Mi piace" sotto
 2. **Medagliere**
-3. **Gare**: le prossime gare proposte dal calendario (con ricerca e cuore) e l'archivio delle mie gare (§4.7)
+3. **Gare**: le prossime gare proposte dal calendario (con ricerca e cuore) e le gare aggiunte a mano (§4.7)
 4. **Statistiche**
 
 - **Testata in alto**, sempre visibile e ferma durante le animazioni:
@@ -241,10 +241,10 @@ Pulsanti: "Modifica", "Sposta in…" (Mi piace / In calendario / Disputata / Non
 - **Calendario 📅+** accanto al cuore (aggiunto con l'utente, dic 2026): mette la gara direttamente "In calendario" (`stato = "in_programma"`, `iscrizione.stato = "non_iscritto"`), anche se era già in "Mi piace". Per toglierla: dal dettaglio della gara ("Sposta in…" o "Elimina").
 - In fondo: fonte e ora dell'ultimo aggiornamento, e il pulsante **"Aggiungi una gara a mano"** (il modulo §5), che resta una cosa a parte.
 
-**Le mie gare**: l'archivio completo delle mie gare, in qualunque stato, con "Aggiungi una gara a mano" in cima.
+**Le mie gare**: solo le gare **aggiunte a mano** (quelle senza `fonte`), in qualunque stato, con "Aggiungi una gara a mano" in cima. Deciso con l'utente (dic 2026): le gare prese dalle Proposte si vedono già in In programma e nel Medagliere, quindi qui non si ripetono. Le gare delle Proposte segnate "Non ho partecipato" restano salvate (e nel backup) ma non compaiono in nessun elenco.
 
 - In cima il pulsante grande **"Aggiungi una gara a mano"**, che apre il modulo (§5). Il modulo chiede lo stato: "Mi piace" (default), "In calendario", "Disputata".
-- Sotto, "Le mie gare (N)": casella di ricerca per nome/città e filtro per stato (Tutte / In calendario / Mi piace / Disputate / Non partecipate).
+- Sotto, "Le mie gare (N)" (N = gare aggiunte a mano): casella di ricerca per nome/città e filtro per stato (Tutte / In calendario / Mi piace / Disputate / Non partecipate).
 - Ogni scheda: data, nome, città, distanza arrotondata e una pillola con lo stato. Tocco → dettaglio gara (§4.4), dove ci sono tutte le azioni già descritte (modifica, sposta, elimina, allegati).
 - Ordine: dalla più recente/futura alla più vecchia.
 - Fatto (dic 2026): ricerca senza accenti/maiuscole, filtri a "pillole" che scorrono in orizzontale con il numero di gare per stato; ricerca e filtro restano quando torni dal dettaglio.
