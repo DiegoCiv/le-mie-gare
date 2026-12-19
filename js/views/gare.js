@@ -86,8 +86,12 @@ function cartaProposta(p, mia) {
         </span>
       </a>
       ${!mia || piace ? `
-        <button type="button" class="cuore" data-proposta="${esc(p.id)}" aria-pressed="${piace}"
-          aria-label="${piace ? 'Togli da Mi piace' : 'Metti in Mi piace'}: ${esc(p.nome)}">${icone.cuore}</button>` : ''}
+        <span class="azioni-proposta">
+          <button type="button" class="cuore" data-proposta="${esc(p.id)}" aria-pressed="${piace}"
+            aria-label="${piace ? 'Togli da Mi piace' : 'Metti in Mi piace'}: ${esc(p.nome)}">${icone.cuore}</button>
+          <button type="button" class="metti-in-calendario" data-proposta="${esc(p.id)}"
+            aria-label="Metti in calendario: ${esc(p.nome)}">${icone.calendarioPiu}</button>
+        </span>` : ''}
     </article>`;
 }
 
@@ -121,12 +125,14 @@ async function mostraProposte(zona) {
       <span class="solo-lettori">Cerca una gara o una città</span>
       <input type="search" id="cerca-proposte" placeholder="Cerca una gara o una città" autocomplete="off" enterkeyhint="search" value="${esc(scelte.cercaProposte)}">
     </label>
-    <div class="filtri" role="group" aria-label="Filtra le gare proposte" data-no-swipe>
+    <div class="segmenti selettore-zona" role="radiogroup" aria-label="Zona">
       ${ZONE.map((z) => `
-        <button type="button" class="filtro" data-zona="${z.valore}" aria-pressed="${z.valore === scelte.zona}">${esc(z.etichetta)}</button>`).join('')}
-      <span class="filtri-divisore" aria-hidden="true"></span>
+        <label><input type="radio" name="zona-proposte" value="${z.valore}" ${z.valore === scelte.zona ? 'checked' : ''}>${icone.posizione}<span>${esc(z.etichetta)}</span></label>`).join('')}
+    </div>
+    <div class="filtri filtri-distanza" role="group" aria-label="Distanza (una sola, o nessuna per vederle tutte)" data-no-swipe>
+      <span class="filtri-etichetta" aria-hidden="true">Distanza</span>
       ${distanze.map((d) => `
-        <button type="button" class="filtro" data-distanza="${d.valore}" aria-pressed="${d.valore === scelte.distanza}">${esc(d.valore === 'altra' ? 'Altre distanze' : d.etichetta)}</button>`).join('')}
+        <button type="button" class="filtro" data-distanza="${d.valore}" aria-pressed="${d.valore === scelte.distanza}">${esc(d.valore === 'altra' ? 'Altre' : d.etichetta)}<span class="filtro-togli">${icone.chiudi}</span></button>`).join('')}
     </div>
     <p class="nota risultati-ricerca" id="risultati-proposte" aria-live="polite"></p>
     <div id="elenco-proposte"></div>
@@ -182,20 +188,47 @@ async function mostraProposte(zona) {
     aggiornaElenco();
   });
 
-  for (const pulsante of zona.querySelectorAll('.filtro')) {
+  // Zona: una delle due, sempre (selettore a segmenti)
+  for (const scelta of zona.querySelectorAll('input[name="zona-proposte"]')) {
+    scelta.addEventListener('change', () => {
+      scelte.zona = scelta.value;
+      aggiornaElenco();
+    });
+  }
+
+  // Distanza: al massimo una; toccare di nuovo quella scelta la toglie
+  for (const pulsante of zona.querySelectorAll('.filtro[data-distanza]')) {
     pulsante.addEventListener('click', () => {
-      if (pulsante.dataset.zona) scelte.zona = pulsante.dataset.zona;
-      if (pulsante.dataset.distanza) {
-        // toccare di nuovo la distanza scelta la toglie
-        scelte.distanza = scelte.distanza === pulsante.dataset.distanza ? null : pulsante.dataset.distanza;
-      }
-      for (const altro of zona.querySelectorAll('.filtro')) {
-        const premuto = altro.dataset.zona ? altro.dataset.zona === scelte.zona : altro.dataset.distanza === scelte.distanza;
-        altro.setAttribute('aria-pressed', String(premuto));
+      scelte.distanza = scelte.distanza === pulsante.dataset.distanza ? null : pulsante.dataset.distanza;
+      for (const altro of zona.querySelectorAll('.filtro[data-distanza]')) {
+        altro.setAttribute('aria-pressed', String(altro.dataset.distanza === scelte.distanza));
       }
       aggiornaElenco();
     });
   }
+
+  // Calendario: mette la gara direttamente "In calendario" (anche se era già in Mi piace)
+  zonaElenco.addEventListener('click', async (evento) => {
+    const pulsante = evento.target.closest('.metti-in-calendario');
+    if (!pulsante || pulsante.disabled) return;
+    pulsante.disabled = true;
+    const proposta = proposte.find((p) => p.id === pulsante.dataset.proposta);
+    const mia = mie.get(pulsante.dataset.proposta);
+    try {
+      const attuale = mia ? await leggiGara(mia.id) : null;
+      const gara = attuale ? completaGara(attuale) : garaDaProposta(proposta, calendario);
+      const salvata = await salvaGara({
+        ...gara,
+        stato: 'in_programma',
+        iscrizione: { ...gara.iscrizione, stato: 'non_iscritto' },
+      });
+      mie.set(proposta.id, salvata);
+      mostraToast(`"${proposta.nome}" è in calendario`);
+      aggiornaElenco();
+    } finally {
+      pulsante.disabled = false;
+    }
+  });
 
   // Cuore: mette o toglie la gara da "Mi piace"
   zonaElenco.addEventListener('click', async (evento) => {

@@ -1045,12 +1045,76 @@ main {
   stroke-width: 2.2;
 }
 
+/* Filtri delle Proposte: la zona è una scelta tra due (segmenti),
+   la distanza una pillola che si accende e si spegne (con la × quando è accesa) */
+.selettore-zona {
+  margin-top: 12px;
+}
+
+.filtri-etichetta {
+  flex: none;
+  align-self: center;
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--testo-secondario);
+}
+
+.filtro-togli {
+  display: none;
+}
+
+.filtro[aria-pressed="true"] .filtro-togli {
+  display: inline-grid;
+  margin-right: -4px;
+}
+
+.filtro-togli svg {
+  width: 14px;
+  height: 14px;
+  stroke-width: 2.4;
+}
+
+/* Carta proposta: cuore (Mi piace) e calendario (In calendario) affiancati */
+.azioni-proposta {
+  display: flex;
+  align-items: center;
+  margin-right: 4px;
+}
+
+.metti-in-calendario {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 52px;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--testo-secondario);
+  cursor: pointer;
+}
+
+.metti-in-calendario svg {
+  width: 25px;
+  height: 25px;
+  stroke-width: 1.8;
+  transition: transform 0.15s;
+}
+
+.metti-in-calendario:active svg {
+  transform: scale(0.85);
+}
+
+.metti-in-calendario:disabled {
+  opacity: 0.5;
+}
+
 .cuore {
   display: grid;
   place-items: center;
-  width: 52px;
+  width: 44px;
   height: 52px;
-  margin-right: 4px;
   border: 0;
   border-radius: 50%;
   background: none;

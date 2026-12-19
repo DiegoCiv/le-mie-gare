@@ -231,9 +231,12 @@ Pulsanti: "Modifica", "Sposta in…" (Mi piace / In calendario / Disputata / Non
 
 **Proposte**: le prossime gare della Campania dal calendario di **podistiche.it** (file `dati/calendario.json`, vedi §4.8).
 - Ricerca per nome, città o organizzatore: cercando si guarda in tutta la regione.
-- Filtri a pillole: zona "Napoli e provincia" (scelta all'inizio) / "Tutta la Campania", e distanza (5 km, 10 km, Mezza, Maratona, Altre).
+- Filtri, con due aspetti diversi perché funzionano in modo diverso (corretto con l'utente, dic 2026):
+  - **zona**: selettore a segmenti, sempre una delle due, "Napoli e provincia" (scelta all'inizio) / "Tutta la Campania";
+  - **distanza**: riga di pillole con l'etichetta "Distanza" (5 km, 10 km, Mezza, Maratona, Altre); se ne accende al massimo una, con la × per spegnerla; tutte spente = tutte le distanze.
 - Elenco per mese ("DICEMBRE 2026"). Ogni carta: calendarietto, nome, città (provincia), distanza, "tra N giorni", ora; tocco = apre la scheda della gara su podistiche.it.
 - **Cuore ♥**: mette la gara in "Mi piace" (crea una gara collegata alla proposta, campo `fonte`); toccarlo di nuovo la toglie, chiedendo conferma solo se ci hai aggiunto dati tuoi. Se la gara è già "In calendario" o "Disputata" al posto del cuore c'è la pillola dello stato e il tocco apre la tua gara.
+- **Calendario 📅+** accanto al cuore (aggiunto con l'utente, dic 2026): mette la gara direttamente "In calendario" (`stato = "in_programma"`, `iscrizione.stato = "non_iscritto"`), anche se era già in "Mi piace". Per toglierla: dal dettaglio della gara ("Sposta in…" o "Elimina").
 - In fondo: fonte e ora dell'ultimo aggiornamento, e il pulsante **"Aggiungi una gara a mano"** (il modulo §5), che resta una cosa a parte.
 
 **Le mie gare**: l'archivio completo delle mie gare, in qualunque stato, con "Aggiungi una gara a mano" in cima.
@@ -285,7 +288,7 @@ Modulo rapido che appare quando si porta una gara a "Disputata":
 ## 7. Promemoria e avvisi (senza notifiche)
 
 ### 7.1 Indicatore di scadenza
-Vale per le gare **in programma non pagate** (o non iscritte). La data di riferimento è `iscrizione.scadenza`; se manca, si usa la data della gara.
+Vale per le gare **in programma non pagate** (o non iscritte). La data di riferimento è solo `iscrizione.scadenza`, il termine ultimo per iscriversi. **Il giorno della gara non è una scadenza** (corretto con l'utente, dic 2026): se la scadenza non è indicata, niente indicatore; restano le pillole "Non iscritto" / "Da pagare" e, nell'ultima settimana, la riga "si corre…" del riquadro avvisi ricorda cosa manca ("si corre domani alle 09:00 e non sei ancora iscritto").
 
 | Giorni mancanti | Colore | Testo esempio |
 |---|---|---|

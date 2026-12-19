@@ -18,9 +18,12 @@ export function iscrizioneDaSistemare(gara) {
   return !isc.pagato || isc.stato !== 'iscritto';
 }
 
-/** Data a cui guardare: la scadenza delle iscrizioni, o se manca il giorno della gara. */
+/**
+ * La scadenza è solo il termine ultimo per iscriversi ('' se non lo hai indicato).
+ * Il giorno della gara NON è una scadenza (deciso con l'utente, dic 2026).
+ */
 export function dataScadenza(gara) {
-  return gara.iscrizione?.scadenza || gara.data || '';
+  return gara.iscrizione?.scadenza || '';
 }
 
 /** "oggi", "domani", "venerdì 20" (entro una settimana), altrimenti "il 20 feb". */
@@ -94,8 +97,8 @@ export function avvisiDaFare(gare, { ultimoBackup, massimo = 4 } = {}) {
     // 2. Iscrizione o pagamento da sistemare, con scadenza entro 14 giorni (o già passata)
     const isc = gara.iscrizione ?? {};
     const scadenza = dataScadenza(gara);
-    const giorniScadenza = giorniDaOggi(scadenza);
-    if (iscrizioneDaSistemare(gara) && giorniScadenza <= 14) {
+    const giorniScadenza = scadenza ? giorniDaOggi(scadenza) : null;
+    if (iscrizioneDaSistemare(gara) && scadenza && giorniScadenza <= 14) {
       const traQuanto = giorniScadenza === 0 ? 'scade oggi' : giorniScadenza === 1 ? 'scade domani' : `scade tra ${giorniScadenza} giorni`;
       let testo;
       if (giorniScadenza < 0) testo = 'la scadenza è passata, controlla l\'iscrizione';
@@ -114,9 +117,13 @@ export function avvisiDaFare(gare, { ultimoBackup, massimo = 4 } = {}) {
       const giorno = quando(gara.data).replace(/^il /, '');
       const alle = gara.ora ? ` alle ${gara.ora}` : '';
       const pettorale = isc.pettorale ? `, pettorale ${isc.pettorale}` : '';
+      // senza scadenza indicata, ricorda comunque cosa manca
+      const manca = isc.stato === 'non_iscritto' ? ' e non sei ancora iscritto'
+        : !isc.pagato ? ' e non hai ancora pagato'
+        : isc.stato !== 'iscritto' ? ' e devi completare l\'iscrizione' : '';
       righe.push({
         tipo: 'gara', garaId: gara.id, href, nome: gara.nome,
-        testo: `si corre ${giorno}${alle}${pettorale}`,
+        testo: `si corre ${giorno}${alle}${pettorale}${manca}`,
         urgenza: giorniGara + 0.5,
       });
     }
@@ -140,7 +147,7 @@ export function avvisiDaFare(gare, { ultimoBackup, massimo = 4 } = {}) {
 /** Gare da pagare con scadenza entro 7 giorni: il numero da mostrare sull'icona (§7.3). */
 export function numeroPerBadge(gare) {
   return gare.filter((g) => {
-    if (g.stato !== 'in_programma' || g.iscrizione?.pagato || daArchiviare(g)) return false;
+    if (g.stato !== 'in_programma' || g.iscrizione?.pagato || daArchiviare(g) || !dataScadenza(g)) return false;
     const giorni = giorniDaOggi(dataScadenza(g));
     return giorni >= 0 && giorni <= 7;
   }).length;
