@@ -58,6 +58,7 @@ AGENTE = 'Pettorali/1.0 (calendario personale di gare podistiche; 2 letture al g
 PAUSA_SECONDI = 2.5           # tra una richiesta e l'altra
 GIORNI_RICONTROLLO = 7        # ogni quanto riaprire la scheda di una gara gia' nota
 MAX_SCHEDE_PER_GIRO = 40      # tetto alle schede aperte in un solo giro
+GIORNI_SENZA_AGGIORNAMENTI = 10  # se i siti non rispondono, errore (e mail) solo dopo tanti giorni fermo
 
 # Distanza nota dalla pagina "per tipo"
 KM_PER_TIPO = {
@@ -530,7 +531,19 @@ def main():
         print(f'::warning::CorriCorri non letto ({errore}): tengo le gare di prima.', file=sys.stderr)
         corricorri, falliti = di_prima('corricorri:'), falliti + ['CorriCorri']
     if len(falliti) == 2:
-        print('Nessuno dei due siti ha risposto: file non modificato.', file=sys.stderr)
+        # Capita ogni tanto che i siti non rispondano bene ai server di GitHub, e il giro dopo
+        # vanno di nuovo: allora solo un avviso, senza errore (l'errore manda una mail ogni volta).
+        # Se pero' il calendario e' fermo da troppi giorni, il problema e' vero: errore e mail.
+        try:
+            ultimo = datetime.fromisoformat(precedente['aggiornatoIl'])
+        except (KeyError, TypeError, ValueError):
+            ultimo = None
+        if ultimo and giro.adesso - ultimo < timedelta(days=GIORNI_SENZA_AGGIORNAMENTI):
+            print('::warning::Nessuno dei due siti ha risposto: file non modificato, riprovo al prossimo giro.',
+                  file=sys.stderr)
+            return
+        print(f'Nessuno dei due siti ha risposto e il calendario e\' fermo da piu\' di '
+              f'{GIORNI_SENZA_AGGIORNAMENTI} giorni: file non modificato.', file=sys.stderr)
         sys.exit(1)
 
     solo_corricorri = togli_doppioni(podistiche, corricorri)
