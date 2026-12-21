@@ -10,7 +10,7 @@ import { completaGara, distanzaPerPasso, gruppoRecord, DISTANZE_STANDARD, piuVic
 import { formattaData, formattaTempo, formattaPasso, formattaKm, formattaDifferenza, oggiISO } from '../date.js';
 import {
   passoDi, perMese, piazzamento, piazzamentoCategoria, garaPiuRipetuta, mesiDiFila,
-  pausaPiuLunga, giornoPreferito, equivalente, formaDelleGare, giorniTra,
+  pausaPiuLunga, equivalente, formaDelleGare, giorniTra,
 } from '../stats.js';
 import { colonne, lineaNelTempo, puntiSuRighe, puntiPerMese, barreOrizzontali, attivaFumetti } from '../grafici.js';
 
@@ -22,7 +22,6 @@ const fmtNumero = new Intl.NumberFormat('it-IT');
 const fmtDecimale = new Intl.NumberFormat('it-IT', { maximumFractionDigits: 1 });
 const fmtMese = new Intl.DateTimeFormat('it-IT', { month: 'long' });
 const fmtMeseBreve = new Intl.DateTimeFormat('it-IT', { month: 'short', year: '2-digit' });
-const fmtGiorno = new Intl.DateTimeFormat('it-IT', { weekday: 'long' });
 
 /** Nome del mese (0 = gennaio), in ora locale. */
 const nomeMese = (m) => fmtMese.format(new Date(2026, m, 1));
@@ -376,13 +375,6 @@ function htmlCuriosita(gare) {
     righe.push(rigaGara(inOrdine.at(-1),
       `<span>La gara che ripeti</span>${sotto(inOrdine.at(-1).nome)}`,
       `<strong>${fmtNumero.format(ripetuta.length)} volte</strong>${sotto(`dal ${annoDi(inOrdine[0])}`)}`));
-  }
-
-  if (gare.length > 2) {
-    const { giorno, gare: quante } = giornoPreferito(gare);
-    // Il 4 gennaio 2026 era domenica (giorno 0): da lì il nome del giorno
-    const nome = fmtGiorno.format(new Date(2026, 0, 4 + giorno));
-    righe.push(rigaInfo('Il giorno delle gare', nome, `${quante} gare su ${gare.length}`));
   }
 
   const prima = [...gare].sort(piuVicinePrima)[0];

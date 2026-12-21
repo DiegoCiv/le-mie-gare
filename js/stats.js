@@ -36,12 +36,6 @@ export function controllaRecord(gara, tutte) {
 /** Secondi al km di una gara. */
 export const passoDi = (gara) => gara.risultato.tempoSecondi / distanzaPerPasso(gara);
 
-/** "AAAA-MM-GG" → giorno della settimana (0 = domenica), senza fuso orario. */
-function giornoSettimana(iso) {
-  const [a, m, g] = iso.split('-').map(Number);
-  return new Date(Date.UTC(a, m - 1, g)).getUTCDay();
-}
-
 /** Giorni tra due date "AAAA-MM-GG". */
 export function giorniTra(da, a) {
   const giorno = (iso) => { const [x, y, z] = iso.split('-').map(Number); return Date.UTC(x, y - 1, z) / 86400000; };
@@ -124,14 +118,6 @@ export function pausaPiuLunga(gare) {
     if (!migliore || giorni > migliore.giorni) migliore = { giorni, prima: ordinate[i - 1], dopo: ordinate[i] };
   }
   return migliore;
-}
-
-/** Il giorno della settimana con più gare. */
-export function giornoPreferito(gare) {
-  const conteggi = new Array(7).fill(0);
-  for (const g of gare) conteggi[giornoSettimana(g.data)] += 1;
-  const giorno = conteggi.indexOf(Math.max(...conteggi));
-  return { giorno, gare: conteggi[giorno] };
 }
 
 // Mete per dare un'idea dei km corsi: distanze stradali indicative da Napoli.
