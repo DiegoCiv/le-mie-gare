@@ -175,36 +175,6 @@ export function puntiSuRighe(righe, { descrizione, scriviAsse, passoAsse = 30 })
 }
 
 /**
- * Un punto per mese (es. la forma): più in alto = meglio, cioè valore più basso.
- * La riga tratteggiata in alto è lo zero (es. "uguale al record"). I mesi senza valore restano vuoti.
- * dati: [{ etichetta: "G", valore: 1.2 | null, scritta: "1,2%", fumetto, migliore: bool }] × 12
- */
-export function puntiPerMese(dati, { descrizione, legenda }) {
-  const altezza = 150;
-  const alto = 26;
-  const base = altezza - 22;
-  const valori = dati.filter((d) => d.valore != null).map((d) => d.valore);
-  const massimo = Math.max(...valori, 0.5) * 1.1;
-  const passo = LARGHEZZA / dati.length;
-  const yDi = (v) => alto + (v / massimo) * (base - alto - 8);
-  let corpo = `
-    <line class="g-griglia" x1="0" x2="${LARGHEZZA}" y1="${alto}" y2="${alto}"/>
-    <line class="g-asse" x1="0" x2="${LARGHEZZA}" y1="${base + 0.5}" y2="${base + 0.5}"/>`;
-  dati.forEach((d, i) => {
-    const centro = passo * i + passo / 2;
-    corpo += `<text class="g-testo" x="${n(centro)}" y="${altezza - 6}" text-anchor="middle">${esc(d.etichetta)}</text>`;
-    if (d.valore == null) return;
-    const y = yDi(d.valore);
-    corpo += marca(d.fumetto, `
-      <rect class="g-tocco" x="${n(passo * i)}" y="0" width="${n(passo)}" height="${base}"/>
-      <line class="g-gambo" x1="${n(centro)}" x2="${n(centro)}" y1="${n(y)}" y2="${base}"/>
-      <circle class="${d.migliore ? 'g-punto' : 'g-punto-vuoto'}" cx="${n(centro)}" cy="${n(y)}" r="${d.migliore ? 5.5 : 4.5}"/>
-      <text class="g-valore" x="${n(centro)}" y="${n(y - 9)}" text-anchor="middle">${esc(d.scritta)}</text>`);
-  });
-  return riquadro(altezza, descrizione, corpo, legenda ? `<p class="grafico-legenda">${esc(legenda)}</p>` : '');
-}
-
-/**
  * Barre orizzontali in HTML (anni, distanze, tipi, città).
  * voci: [{ etichetta, valore, scritta }] già in ordine.
  */

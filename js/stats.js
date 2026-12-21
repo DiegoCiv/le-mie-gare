@@ -161,26 +161,3 @@ export function equivalente(km) {
   // Più vicina in proporzione: 209 km è "Napoli → Roma" (225), non "Napoli → Potenza" (165)
   return METE.reduce((a, b) => (Math.abs(Math.log(km / b.km)) < Math.abs(Math.log(km / a.km)) ? b : a));
 }
-
-/**
- * Forma di ogni gara: quanto sei rimasto sopra al tuo record su quella distanza, in percentuale
- * (0 = era il record). Solo per le distanze corse almeno due volte: con una sola gara
- * il confronto non dice niente. Restituisce una Map gara.id → percentuale.
- */
-export function formaDelleGare(gare) {
-  const migliori = new Map();
-  const quante = new Map();
-  for (const g of gare) {
-    const chiave = gruppoRecord(g).chiave;
-    quante.set(chiave, (quante.get(chiave) ?? 0) + 1);
-    const tempo = g.risultato.tempoSecondi;
-    if (!migliori.has(chiave) || tempo < migliori.get(chiave)) migliori.set(chiave, tempo);
-  }
-  const forma = new Map();
-  for (const g of gare) {
-    const chiave = gruppoRecord(g).chiave;
-    if (quante.get(chiave) < 2) continue;
-    forma.set(g.id, (g.risultato.tempoSecondi / migliori.get(chiave) - 1) * 100);
-  }
-  return forma;
-}

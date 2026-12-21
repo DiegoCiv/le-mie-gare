@@ -1659,12 +1659,6 @@ textarea.campo-input {
   fill: var(--accento);
 }
 
-.g-gambo {
-  stroke: var(--accento);
-  stroke-width: 2;
-  opacity: 0.35;
-}
-
 .g-linea {
   fill: none;
   stroke: var(--accento);
