@@ -12,10 +12,11 @@
   }
  ],
  "regione": "Campania",
- "aggiornatoIl": "2026-12-21T12:56:43+00:00",
+ "aggiornatoIl": "2026-12-22T12:40:20+00:00",
  "gare": [
   {
    "id": "podistiche:12-corsa-di-santo-stefano-2026",
+   "sito": "podistiche.it",
    "nome": "12^ Corsa di Santo Stefano",
    "data": "2026-12-26",
    "ora": "08:30",
@@ -31,11 +32,11 @@
    "lat": 40.9258935,
    "lon": 14.2338056,
    "annullata": false,
-   "controllata": "2026-12-15T02:55:06+00:00",
-   "sito": "podistiche.it"
+   "controllata": "2026-12-22T12:40:20+00:00"
   },
   {
    "id": "podistiche:la-del-club-vai-2026",
+   "sito": "podistiche.it",
    "nome": "La del Club Vai !",
    "data": "2026-12-27",
    "ora": "08:30",
@@ -51,48 +52,7 @@
    "lat": 41.0783893,
    "lon": 14.2557522,
    "annullata": false,
-   "controllata": "2026-12-15T02:55:06+00:00",
-   "sito": "podistiche.it"
-  },
-  {
-   "id": "podistiche:vii-brindiamo-insieme-2026",
-   "nome": "VII Brindiamo Insieme",
-   "data": "2026-12-27",
-   "ora": "09:00",
-   "citta": "Cesinali",
-   "provincia": "AV",
-   "luogo": "Ritrovo a Cesinali",
-   "distanzaKm": 10,
-   "tipo": "strada",
-   "competitiva": true,
-   "prezzo": null,
-   "organizzatore": "AVELLINO RUNNER",
-   "link": "https://podistiche.it/gare/vii-brindiamo-insieme-2026",
-   "lat": 40.8955255,
-   "lon": 14.8283281,
-   "annullata": false,
-   "controllata": "2026-12-15T02:55:06+00:00",
-   "sito": "podistiche.it"
-  },
-  {
-   "id": "podistiche:xxi-forio-in-corsa-2026",
-   "nome": "XXI^ Forio In Corsa",
-   "data": "2026-12-27",
-   "ora": "09:00",
-   "citta": "Forio",
-   "provincia": "NA",
-   "luogo": "Ritrovo a Forio",
-   "distanzaKm": 10,
-   "tipo": "strada",
-   "competitiva": true,
-   "prezzo": null,
-   "organizzatore": "ASD FORTI E VELOCI",
-   "link": "https://podistiche.it/gare/xxi-forio-in-corsa-2026",
-   "lat": 40.7368416,
-   "lon": 13.8581354,
-   "annullata": false,
-   "controllata": "2026-12-15T02:55:06+00:00",
-   "sito": "podistiche.it"
+   "controllata": "2026-12-22T12:40:20+00:00"
   },
   {
    "id": "corricorri:positano_urban_trail-14634",
@@ -115,10 +75,51 @@
    "controllata": "2026-12-19T01:13:53+00:00"
   },
   {
+   "id": "podistiche:vii-brindiamo-insieme-2026",
+   "sito": "podistiche.it",
+   "nome": "VII Brindiamo Insieme",
+   "data": "2026-12-27",
+   "ora": "",
+   "citta": "Cesinali",
+   "provincia": "AV",
+   "luogo": "",
+   "distanzaKm": 10,
+   "tipo": "strada",
+   "competitiva": true,
+   "prezzo": null,
+   "organizzatore": "AVELLINO RUNNER",
+   "link": "https://podistiche.it/gare/vii-brindiamo-insieme-2026",
+   "lat": 40.8955255,
+   "lon": 14.8283281,
+   "annullata": false,
+   "controllata": "2026-12-22T12:40:20+00:00"
+  },
+  {
+   "id": "podistiche:xxi-forio-in-corsa-2026",
+   "sito": "podistiche.it",
+   "nome": "XXI^ Forio In Corsa",
+   "data": "2026-12-27",
+   "ora": "",
+   "citta": "Forio",
+   "provincia": "NA",
+   "luogo": "",
+   "distanzaKm": 10,
+   "tipo": "strada",
+   "competitiva": true,
+   "prezzo": null,
+   "organizzatore": "ASD FORTI E VELOCI",
+   "link": "https://podistiche.it/gare/xxi-forio-in-corsa-2026",
+   "lat": 40.7368416,
+   "lon": 13.8581354,
+   "annullata": false,
+   "controllata": "2026-12-22T12:40:20+00:00"
+  },
+  {
    "id": "podistiche:xv-corsa-della-pace-2026",
+   "sito": "podistiche.it",
    "nome": "XV Corsa della Pace",
    "data": "2026-12-30",
-   "ora": "09:00",
+   "ora": "",
    "citta": "Sant'Angelo a Cupolo",
    "provincia": "BN",
    "luogo": "",
@@ -131,8 +132,7 @@
    "lat": 41.069118,
    "lon": 14.80374,
    "annullata": false,
-   "controllata": "2026-12-15T02:55:06+00:00",
-   "sito": "podistiche.it"
+   "controllata": "2026-12-22T12:40:20+00:00"
   },
   {
    "id": "podistiche:djfit-walk-christmas-2027",
@@ -316,6 +316,7 @@
   },
   {
    "id": "podistiche:gara-regionale-su-strada-memorial-franco-de-maio-2027",
+   "sito": "podistiche.it",
    "nome": "Gara regionale su strada - Memorial Franco De Maio",
    "data": "2027-01-31",
    "ora": "08:30",
@@ -331,11 +332,11 @@
    "lat": 40.7432047,
    "lon": 14.6422014,
    "annullata": false,
-   "controllata": "2026-12-15T02:55:06+00:00",
-   "sito": "podistiche.it"
+   "controllata": "2026-12-22T12:40:20+00:00"
   },
   {
    "id": "podistiche:nuceria-paganorum-half-marathon-xxv-memorial-franco-de-maio-2027",
+   "sito": "podistiche.it",
    "nome": "Nuceria Paganorum Half Marathon - XXV Memorial Franco De Maio",
    "data": "2027-01-31",
    "ora": "08:30",
@@ -351,11 +352,11 @@
    "lat": 40.7432047,
    "lon": 14.6422014,
    "annullata": false,
-   "controllata": "2026-12-15T02:55:06+00:00",
-   "sito": "podistiche.it"
+   "controllata": "2026-12-22T12:40:20+00:00"
   },
   {
    "id": "podistiche:aequastabia-2027",
+   "sito": "podistiche.it",
    "nome": "Aequastabia",
    "data": "2027-02-07",
    "ora": "08:30",
@@ -371,11 +372,11 @@
    "lat": 40.65977,
    "lon": 14.43386,
    "annullata": false,
-   "controllata": "2026-12-15T02:55:06+00:00",
-   "sito": "podistiche.it"
+   "controllata": "2026-12-22T12:40:20+00:00"
   },
   {
    "id": "podistiche:aequastabia-2027-6b1b98e5a8448",
+   "sito": "podistiche.it",
    "nome": "Aequastabia",
    "data": "2027-02-07",
    "ora": "08:30",
@@ -391,11 +392,11 @@
    "lat": 40.65977,
    "lon": 14.43386,
    "annullata": false,
-   "controllata": "2026-12-15T02:55:06+00:00",
-   "sito": "podistiche.it"
+   "controllata": "2026-12-22T12:40:20+00:00"
   },
   {
    "id": "podistiche:corsa-del-principe-memorial-gennaro-marletta-2027",
+   "sito": "podistiche.it",
    "nome": "Corsa del Principe - Memorial Gennaro Marletta",
    "data": "2027-02-07",
    "ora": "08:30",
@@ -411,8 +412,7 @@
    "lat": 40.9147053,
    "lon": 14.3596607,
    "annullata": false,
-   "controllata": "2026-12-15T02:55:06+00:00",
-   "sito": "podistiche.it"
+   "controllata": "2026-12-22T12:40:20+00:00"
   },
   {
    "id": "corricorri:amalfi_urban_trail-16418",
@@ -476,6 +476,7 @@
   },
   {
    "id": "podistiche:xiii-coelmo-napoli-city-half-marathon-2027",
+   "sito": "podistiche.it",
    "nome": "XIII^ COELMO Napoli City Half Marathon",
    "data": "2027-02-21",
    "ora": "09:00",
@@ -491,8 +492,7 @@
    "lat": 40.853785,
    "lon": 14.248865,
    "annullata": false,
-   "controllata": "2026-12-15T02:55:06+00:00",
-   "sito": "podistiche.it"
+   "controllata": "2026-12-22T12:40:20+00:00"
   },
   {
    "id": "corricorri:beach_trail_di_positano-14636",
@@ -516,6 +516,7 @@
   },
   {
    "id": "podistiche:xi-alle-falde-del-vesuvio-2027",
+   "sito": "podistiche.it",
    "nome": "XI Alle falde del Vesuvio",
    "data": "2027-03-14",
    "ora": "08:45",
@@ -531,14 +532,14 @@
    "lat": 40.8350109,
    "lon": 14.5046343,
    "annullata": false,
-   "controllata": "2026-12-15T02:55:06+00:00",
-   "sito": "podistiche.it"
+   "controllata": "2026-12-22T12:40:20+00:00"
   },
   {
    "id": "podistiche:ii-san-marcellino-corre-2027",
+   "sito": "podistiche.it",
    "nome": "II^ San Marcellino Corre",
    "data": "2027-03-14",
-   "ora": "09:00",
+   "ora": "",
    "citta": "San Marcellino",
    "provincia": "CE",
    "luogo": "",
@@ -551,8 +552,7 @@
    "lat": 40.9864545,
    "lon": 14.1753318,
    "annullata": false,
-   "controllata": "2026-12-15T02:55:06+00:00",
-   "sito": "podistiche.it"
+   "controllata": "2026-12-22T12:40:20+00:00"
   },
   {
    "id": "corricorri:strapontecagnano-15033",
@@ -616,6 +616,7 @@
   },
   {
    "id": "podistiche:agropoli-paestum-half-marathon-2027",
+   "sito": "podistiche.it",
    "nome": "Agropoli Paestum Half Marathon",
    "data": "2027-04-11",
    "ora": "09:00",
@@ -631,11 +632,11 @@
    "lat": 40.3515508,
    "lon": 14.9965658,
    "annullata": false,
-   "controllata": "2026-12-15T02:55:06+00:00",
-   "sito": "podistiche.it"
+   "controllata": "2026-12-22T12:40:20+00:00"
   },
   {
    "id": "podistiche:xxvi-agropoli-paestum-half-marathon-2027",
+   "sito": "podistiche.it",
    "nome": "XXVI^ Agropoli Paestum Half Marathon",
    "data": "2027-04-11",
    "ora": "09:00",
@@ -651,8 +652,7 @@
    "lat": 40.3515508,
    "lon": 14.9965658,
    "annullata": false,
-   "controllata": "2026-12-15T02:55:06+00:00",
-   "sito": "podistiche.it"
+   "controllata": "2026-12-22T12:40:20+00:00"
   },
   {
    "id": "corricorri:trofeo_sant'elpidio-14638",
@@ -796,6 +796,7 @@
   },
   {
    "id": "podistiche:x-trail-dei-monti-ebolitani-2027",
+   "sito": "podistiche.it",
    "nome": "X^ Trail dei Monti Ebolitani",
    "data": "2027-05-02",
    "ora": "08:30",
@@ -811,8 +812,7 @@
    "lat": 40.61747,
    "lon": 15.05693,
    "annullata": false,
-   "controllata": "2026-12-15T02:55:06+00:00",
-   "sito": "podistiche.it"
+   "controllata": "2026-12-22T12:40:20+00:00"
   },
   {
    "id": "corricorri:stabia_sea_run-16096",
@@ -893,6 +893,26 @@
    "lon": 15.0564332,
    "annullata": false,
    "controllata": "2026-12-19T01:18:29+00:00"
+  },
+  {
+   "id": "corricorri:romito_trail-16712",
+   "sito": "CorriCorri",
+   "nome": "Romito Trail 2027",
+   "data": "2027-05-09",
+   "ora": "",
+   "citta": "Padula",
+   "provincia": "SA",
+   "luogo": "",
+   "distanzaKm": 30.0,
+   "tipo": "trail",
+   "competitiva": true,
+   "prezzo": null,
+   "organizzatore": "",
+   "link": "https://www.corricorri.com/romito_trail-16712",
+   "lat": 40.340576,
+   "lon": 15.6598207,
+   "annullata": false,
+   "controllata": "2026-12-22T12:40:20+00:00"
   },
   {
    "id": "corricorri:trofeo_citt%C3%A0_di_maddaloni-15035",
@@ -1075,26 +1095,6 @@
    "controllata": "2026-12-19T01:18:29+00:00"
   },
   {
-   "id": "podistiche:vi-elite-golden-race-sianese-2027",
-   "nome": "VI^ Elite Golden Race Sianese",
-   "data": "2027-09-12",
-   "ora": "09:00",
-   "citta": "Siano",
-   "provincia": "SA",
-   "luogo": "",
-   "distanzaKm": 5,
-   "tipo": "strada",
-   "competitiva": true,
-   "prezzo": null,
-   "organizzatore": "A.S.D. ATLETICA ERMES",
-   "link": "https://podistiche.it/gare/vi-elite-golden-race-sianese-2027",
-   "lat": 40.8041363,
-   "lon": 14.6904461,
-   "annullata": false,
-   "controllata": "2026-12-15T02:55:06+00:00",
-   "sito": "podistiche.it"
-  },
-  {
    "id": "corricorri:passiata_di_san_diodoro-14645",
    "sito": "CorriCorri",
    "nome": "53ª Passiata di San Diodoro",
@@ -1113,6 +1113,26 @@
    "lon": 14.8790915,
    "annullata": false,
    "controllata": "2026-12-19T01:18:29+00:00"
+  },
+  {
+   "id": "podistiche:vi-elite-golden-race-sianese-2027",
+   "sito": "podistiche.it",
+   "nome": "VI^ Elite Golden Race Sianese",
+   "data": "2027-09-12",
+   "ora": "",
+   "citta": "Siano",
+   "provincia": "SA",
+   "luogo": "",
+   "distanzaKm": 5,
+   "tipo": "strada",
+   "competitiva": true,
+   "prezzo": null,
+   "organizzatore": "A.S.D. ATLETICA ERMES",
+   "link": "https://podistiche.it/gare/vi-elite-golden-race-sianese-2027",
+   "lat": 40.8041363,
+   "lon": 14.6904461,
+   "annullata": false,
+   "controllata": "2026-12-22T12:40:20+00:00"
   },
   {
    "id": "podistiche:vesuvio-ultra-marathon-2027",
@@ -1236,9 +1256,10 @@
   },
   {
    "id": "podistiche:xii-telesia-half-marathon-telesia-21k-2027",
+   "sito": "podistiche.it",
    "nome": "XII^ Telesia Half Marathon - Telesia 21K",
    "data": "2027-10-03",
-   "ora": "09:00",
+   "ora": "",
    "citta": "Telese Terme",
    "provincia": "BN",
    "luogo": "",
@@ -1251,11 +1272,11 @@
    "lat": 41.2164141,
    "lon": 14.5270004,
    "annullata": false,
-   "controllata": "2026-12-15T02:55:06+00:00",
-   "sito": "podistiche.it"
+   "controllata": "2026-12-22T12:40:20+00:00"
   },
   {
    "id": "podistiche:40a-marcia-aido-2027",
+   "sito": "podistiche.it",
    "nome": "40ª Marcia AIDO",
    "data": "2027-10-24",
    "ora": "08:00",
@@ -1271,11 +1292,11 @@
    "lat": 41.0523895,
    "lon": 14.8563559,
    "annullata": false,
-   "controllata": "2026-12-15T02:55:06+00:00",
-   "sito": "podistiche.it"
+   "controllata": "2026-12-22T12:40:20+00:00"
   },
   {
    "id": "podistiche:discovery-2027",
+   "sito": "podistiche.it",
    "nome": "Discovery",
    "data": "2027-10-24",
    "ora": "08:00",
@@ -1291,11 +1312,11 @@
    "lat": 40.8358559,
    "lon": 14.2485652,
    "annullata": false,
-   "controllata": "2026-12-15T02:55:06+00:00",
-   "sito": "podistiche.it"
+   "controllata": "2026-12-22T12:40:20+00:00"
   },
   {
    "id": "podistiche:neapolis-sea-run-2027",
+   "sito": "podistiche.it",
    "nome": "Neapolis Sea Run",
    "data": "2027-10-24",
    "ora": "08:00",
@@ -1311,11 +1332,11 @@
    "lat": 40.8358559,
    "lon": 14.2485652,
    "annullata": false,
-   "controllata": "2026-12-15T02:55:06+00:00",
-   "sito": "podistiche.it"
+   "controllata": "2026-12-22T12:40:20+00:00"
   },
   {
    "id": "podistiche:vii-neapolis-half-marathon-2027",
+   "sito": "podistiche.it",
    "nome": "VII^ Neapolis Half Marathon",
    "data": "2027-10-24",
    "ora": "08:00",
@@ -1331,11 +1352,11 @@
    "lat": 40.8358559,
    "lon": 14.2485652,
    "annullata": false,
-   "controllata": "2026-12-15T02:55:06+00:00",
-   "sito": "podistiche.it"
+   "controllata": "2026-12-22T12:40:20+00:00"
   },
   {
    "id": "podistiche:vii-neapolis-marathon-2027",
+   "sito": "podistiche.it",
    "nome": "VII^ Neapolis Marathon",
    "data": "2027-10-24",
    "ora": "08:00",
@@ -1351,28 +1372,7 @@
    "lat": 40.8358559,
    "lon": 14.2485652,
    "annullata": false,
-   "controllata": "2026-12-15T02:55:06+00:00",
-   "sito": "podistiche.it"
-  },
-  {
-   "id": "podistiche:xxxii-strasalerno-half-marathon-2027",
-   "nome": "XXXII^ Strasalerno Half Marathon",
-   "data": "2027-10-31",
-   "ora": "09:00",
-   "citta": "Salerno",
-   "provincia": "SA",
-   "luogo": "",
-   "distanzaKm": 21.097,
-   "tipo": "strada",
-   "competitiva": true,
-   "prezzo": null,
-   "organizzatore": "ASD ATLETICA VIS NOVA",
-   "link": "https://podistiche.it/gare/xxxii-strasalerno-half-marathon-2027",
-   "lat": 40.6803601,
-   "lon": 14.7594542,
-   "annullata": false,
-   "controllata": "2026-12-15T02:55:06+00:00",
-   "sito": "podistiche.it"
+   "controllata": "2026-12-22T12:40:20+00:00"
   },
   {
    "id": "corricorri:trail_del_mare-16449",
@@ -1415,24 +1415,44 @@
    "controllata": "2026-12-19T01:18:29+00:00"
   },
   {
+   "id": "podistiche:xxxii-strasalerno-half-marathon-2027",
+   "sito": "podistiche.it",
+   "nome": "XXXII^ Strasalerno Half Marathon",
+   "data": "2027-10-31",
+   "ora": "",
+   "citta": "Salerno",
+   "provincia": "SA",
+   "luogo": "",
+   "distanzaKm": 21.097,
+   "tipo": "strada",
+   "competitiva": true,
+   "prezzo": null,
+   "organizzatore": "ASD ATLETICA VIS NOVA",
+   "link": "https://podistiche.it/gare/xxxii-strasalerno-half-marathon-2027",
+   "lat": 40.6803601,
+   "lon": 14.7594542,
+   "annullata": false,
+   "controllata": "2026-12-22T12:40:20+00:00"
+  },
+  {
    "id": "podistiche:xii-mezza-maratona-intle-citta-di-caserta-reggia-reggia-2027",
+   "sito": "podistiche.it",
    "nome": "XII^ Mezza Maratona Int.le Citta' di Caserta \"Reggia-Reggia\"",
    "data": "2027-11-21",
-   "ora": "09:00",
+   "ora": "",
    "citta": "Caserta",
    "provincia": "CE",
    "luogo": "",
    "distanzaKm": 21.097,
    "tipo": "strada",
-   "competitiva": null,
+   "competitiva": true,
    "prezzo": null,
    "organizzatore": "ASD REGGIA RUNNING",
    "link": "https://podistiche.it/gare/xii-mezza-maratona-intle-citta-di-caserta-reggia-reggia-2027",
    "lat": 41.0720517,
    "lon": 14.3312907,
    "annullata": false,
-   "controllata": "2026-12-15T02:55:06+00:00",
-   "sito": "podistiche.it"
+   "controllata": "2026-12-22T12:40:20+00:00"
   }
  ],
  "doppioni": [
@@ -1458,6 +1478,7 @@
   },
   {
    "id": "podistiche:12-corsa-di-santo-stefano-2026-6b0750a5d57d2",
+   "sito": "podistiche.it",
    "nome": "12^ Corsa di Santo Stefano",
    "data": "2026-12-26",
    "ora": "08:30",
@@ -1473,8 +1494,7 @@
    "lat": 40.9258935,
    "lon": 14.2338056,
    "annullata": false,
-   "controllata": "2026-12-15T02:55:06+00:00",
-   "sito": "podistiche.it"
+   "controllata": "2026-12-22T12:40:20+00:00"
   },
   {
    "id": "corricorri:brindiamo_insieme-15073",
