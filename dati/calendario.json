@@ -12,7 +12,7 @@
   }
  ],
  "regione": "Campania",
- "aggiornatoIl": "2026-12-22T12:40:20+00:00",
+ "aggiornatoIl": "2026-12-23T12:17:41+00:00",
  "gare": [
   {
    "id": "podistiche:12-corsa-di-santo-stefano-2026",
@@ -1575,6 +1575,26 @@
    "lon": 14.804475,
    "annullata": false,
    "controllata": "2026-12-19T01:30:20+00:00"
+  },
+  {
+   "id": "corricorri:trofeo_della_befana-16932",
+   "sito": "CorriCorri",
+   "nome": "38ª Trofeo della Befana",
+   "data": "2027-01-06",
+   "ora": "09:00",
+   "citta": "Acerra",
+   "provincia": "NA",
+   "luogo": "",
+   "distanzaKm": 9.9,
+   "tipo": "strada",
+   "competitiva": true,
+   "prezzo": null,
+   "organizzatore": "A.S.D. Libertas Atletica 88 Acerra",
+   "link": "https://www.corricorri.com/trofeo_della_befana-16932",
+   "lat": 40.9517222,
+   "lon": 14.3772037,
+   "annullata": false,
+   "controllata": "2026-12-23T12:17:41+00:00"
   },
   {
    "id": "corricorri:vietri_e_dintorni-16443",
