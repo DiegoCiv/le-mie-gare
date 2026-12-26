@@ -12,7 +12,7 @@
   }
  ],
  "regione": "Campania",
- "aggiornatoIl": "2026-12-26T11:39:34+00:00",
+ "aggiornatoIl": "2026-12-26T20:51:26+00:00",
  "gare": [
   {
    "id": "podistiche:12-corsa-di-santo-stefano-2026",
@@ -952,7 +952,7 @@
    "lat": 40.039308,
    "lon": 15.2909364,
    "annullata": false,
-   "controllata": "2026-12-19T01:18:29+00:00"
+   "controllata": "2026-12-26T20:51:26+00:00"
   },
   {
    "id": "corricorri:corsalonga_sangiovannese-15216",
@@ -972,7 +972,7 @@
    "lat": 40.0507456,
    "lon": 15.4482126,
    "annullata": false,
-   "controllata": "2026-12-19T01:18:29+00:00"
+   "controllata": "2026-12-26T20:51:26+00:00"
   },
   {
    "id": "corricorri:faito_short_trail-15946",
@@ -992,7 +992,7 @@
    "lat": 41.0811111,
    "lon": 14.5442407,
    "annullata": false,
-   "controllata": "2026-12-19T01:18:29+00:00"
+   "controllata": "2026-12-26T20:51:26+00:00"
   },
   {
    "id": "corricorri:faito_x_trail-14643",
@@ -1012,7 +1012,7 @@
    "lat": 40.6614983,
    "lon": 14.4275013,
    "annullata": false,
-   "controllata": "2026-12-19T01:18:29+00:00"
+   "controllata": "2026-12-26T20:51:26+00:00"
   },
   {
    "id": "corricorri:faito_x_trail-14643@10km",
@@ -1032,7 +1032,7 @@
    "lat": 40.6614983,
    "lon": 14.4275013,
    "annullata": false,
-   "controllata": "2026-12-19T01:18:29+00:00"
+   "controllata": "2026-12-26T20:51:26+00:00"
   },
   {
    "id": "corricorri:cardile_corri-15217",
@@ -1052,7 +1052,7 @@
    "lat": 40.2705057,
    "lon": 15.2447139,
    "annullata": false,
-   "controllata": "2026-12-19T01:18:29+00:00"
+   "controllata": "2026-12-26T20:51:26+00:00"
   },
   {
    "id": "corricorri:corri_per_sant'agostino-14644",
@@ -1072,7 +1072,7 @@
    "lat": 41.0820867,
    "lon": 14.2541872,
    "annullata": false,
-   "controllata": "2026-12-19T01:18:29+00:00"
+   "controllata": "2026-12-26T20:51:26+00:00"
   },
   {
    "id": "corricorri:strapollese-15038",
@@ -1092,7 +1092,7 @@
    "lat": 40.5148399,
    "lon": 15.4948137,
    "annullata": false,
-   "controllata": "2026-12-19T01:18:29+00:00"
+   "controllata": "2026-12-26T20:51:26+00:00"
   },
   {
    "id": "corricorri:passiata_di_san_diodoro-14645",
@@ -1105,14 +1105,14 @@
    "luogo": "",
    "distanzaKm": 13.0,
    "tipo": "strada",
-   "competitiva": null,
+   "competitiva": true,
    "prezzo": null,
    "organizzatore": "",
    "link": "https://www.corricorri.com/passiata_di_san_diodoro-14645",
    "lat": 41.3091933,
    "lon": 14.8790915,
    "annullata": false,
-   "controllata": "2026-12-19T01:18:29+00:00"
+   "controllata": "2026-12-26T20:51:26+00:00"
   },
   {
    "id": "podistiche:vi-elite-golden-race-sianese-2027",
@@ -1225,14 +1225,14 @@
    "luogo": "",
    "distanzaKm": 10.0,
    "tipo": "strada",
-   "competitiva": true,
+   "competitiva": null,
    "prezzo": null,
    "organizzatore": "",
    "link": "https://www.corricorri.com/camerota_live-15039",
    "lat": 40.000475,
    "lon": 15.3720773,
    "annullata": false,
-   "controllata": "2026-12-19T01:18:29+00:00"
+   "controllata": "2026-12-26T20:51:26+00:00"
   },
   {
    "id": "corricorri:le_sette_cappelle-15218",
@@ -1252,7 +1252,7 @@
    "lat": 40.3374857,
    "lon": 15.5624589,
    "annullata": false,
-   "controllata": "2026-12-19T01:18:29+00:00"
+   "controllata": "2026-12-26T20:51:26+00:00"
   },
   {
    "id": "podistiche:xii-telesia-half-marathon-telesia-21k-2027",
@@ -1392,7 +1392,7 @@
    "lat": 40.2805085,
    "lon": 14.9544695,
    "annullata": false,
-   "controllata": "2026-12-19T01:18:29+00:00"
+   "controllata": "2026-12-26T20:51:26+00:00"
   },
   {
    "id": "corricorri:trail_del_mare-16449@11km",
@@ -1412,7 +1412,7 @@
    "lat": 40.2805085,
    "lon": 14.9544695,
    "annullata": false,
-   "controllata": "2026-12-19T01:18:29+00:00"
+   "controllata": "2026-12-26T20:51:26+00:00"
   },
   {
    "id": "podistiche:xxxii-strasalerno-half-marathon-2027",
@@ -1874,7 +1874,7 @@
    "lat": 40.8388939,
    "lon": 14.4781532,
    "annullata": false,
-   "controllata": "2026-12-19T01:18:29+00:00"
+   "controllata": "2026-12-26T20:51:26+00:00"
   },
   {
    "id": "corricorri:vesuvio_ultra_marathon-15040@21,097km",
@@ -1894,7 +1894,7 @@
    "lat": 40.8388939,
    "lon": 14.4781532,
    "annullata": false,
-   "controllata": "2026-12-19T01:18:29+00:00"
+   "controllata": "2026-12-26T20:51:26+00:00"
   },
   {
    "id": "corricorri:vesuvio_ultra_marathon-15040@43km",
@@ -1914,7 +1914,7 @@
    "lat": 40.8388939,
    "lon": 14.4781532,
    "annullata": false,
-   "controllata": "2026-12-19T01:18:29+00:00"
+   "controllata": "2026-12-26T20:51:26+00:00"
   },
   {
    "id": "corricorri:neapolis_marathon-14790",
@@ -1927,14 +1927,14 @@
    "luogo": "",
    "distanzaKm": 42.195,
    "tipo": "strada",
-   "competitiva": true,
+   "competitiva": null,
    "prezzo": null,
    "organizzatore": "",
    "link": "https://www.corricorri.com/neapolis_marathon-14790",
    "lat": 40.8517746,
    "lon": 14.2681244,
    "annullata": false,
-   "controllata": "2026-12-19T01:30:20+00:00"
+   "controllata": "2026-12-26T20:51:26+00:00"
   },
   {
    "id": "corricorri:neapolis_marathon-14790@11km",
@@ -1947,14 +1947,14 @@
    "luogo": "",
    "distanzaKm": 11.0,
    "tipo": "strada",
-   "competitiva": true,
+   "competitiva": null,
    "prezzo": null,
    "organizzatore": "",
    "link": "https://www.corricorri.com/neapolis_marathon-14790",
    "lat": 40.8517746,
    "lon": 14.2681244,
    "annullata": false,
-   "controllata": "2026-12-19T01:30:20+00:00"
+   "controllata": "2026-12-26T20:51:26+00:00"
   },
   {
    "id": "corricorri:neapolis_marathon-14790@21,097km",
@@ -1967,14 +1967,14 @@
    "luogo": "",
    "distanzaKm": 21.097,
    "tipo": "strada",
-   "competitiva": true,
+   "competitiva": null,
    "prezzo": null,
    "organizzatore": "",
    "link": "https://www.corricorri.com/neapolis_marathon-14790",
    "lat": 40.8517746,
    "lon": 14.2681244,
    "annullata": false,
-   "controllata": "2026-12-19T01:30:20+00:00"
+   "controllata": "2026-12-26T20:51:26+00:00"
   },
   {
    "id": "corricorri:strasalerno-14883",
@@ -1987,14 +1987,14 @@
    "luogo": "",
    "distanzaKm": 21.097,
    "tipo": "strada",
-   "competitiva": true,
+   "competitiva": null,
    "prezzo": null,
    "organizzatore": "",
    "link": "https://www.corricorri.com/strasalerno-14883",
    "lat": 40.6824408,
    "lon": 14.7680961,
    "annullata": false,
-   "controllata": "2026-12-19T01:30:20+00:00"
+   "controllata": "2026-12-26T20:51:26+00:00"
   }
  ]
 }
